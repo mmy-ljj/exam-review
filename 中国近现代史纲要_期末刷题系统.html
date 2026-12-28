@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《中国近现代史纲要》期末复习与智能刷题系统</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --accent: #b91c1c;
+    --accent-soft: #fef2f2;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --radius: 14px;
+    --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    --q-font: 17px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #263244;
+    --primary: #60a5fa;
+    --primary-hover: #3b82f6;
+    --primary-soft: rgba(59,130,246,0.16);
+    --accent: #f87171;
+    --accent-soft: rgba(239,68,68,0.14);
+    --success: #34d399;
+    --success-soft: rgba(16,185,129,0.16);
+    --danger: #f87171;
+    --danger-soft: rgba(239,68,68,0.16);
+    --warn: #fbbf24;
+    --warn-soft: rgba(245,158,11,0.16);
+    --shadow: 0 8px 28px rgba(0,0,0,0.38);
+  }
+  [data-font="large"] { --q-font: 20px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.65; min-height: 100vh;
+    background-image: radial-gradient(circle at 12% 8%, rgba(37,99,235,0.06), transparent 36%), radial-gradient(circle at 88% 12%, rgba(185,28,28,0.05), transparent 32%);
+  }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .q-anim { animation: fadeSlide .18s ease; }
+  .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+
+  /* 顶部导航 */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.03);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .brand-badge { background: var(--primary-soft); color: var(--primary); font-size: 12px; padding: 2px 9px; border-radius: 999px; font-weight: 700; }
+  .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .top-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 7px 12px; border-radius: 9px; font-size: 13px; cursor: pointer;
+    transition: all .15s ease; font-weight: 500; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn.active, .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn.primary:hover { background: var(--primary-hover); color: #fff; }
+  .btn.success { background: var(--success); color: #fff; border-color: var(--success); }
+  .btn.danger { color: var(--danger); border-color: var(--danger); }
+  .btn.danger:hover { background: var(--danger-soft); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .container { max-width: 1280px; margin: 18px auto; padding: 0 16px 48px; }
+  .layout { display: grid; grid-template-columns: 310px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px;
+  }
+  .sidebar { display: flex; flex-direction: column; gap: 14px; }
+  .section-title { font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: .4px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* 进度条与统计 */
+  .progress-wrap { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0 12px; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--primary), var(--success)); width: 0%; transition: width .3s ease; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; }
+  .stat-val { font-size: 18px; font-weight: 800; }
+  .stat-lbl { font-size: 11px; color: var(--muted); }
+
+  select, input[type="text"], textarea {
+    width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 13px; outline: none; font-family: inherit;
+  }
+  select:focus, input[type="text"]:focus, textarea:focus { border-color: var(--primary); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chip {
+    padding: 5px 10px; font-size: 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); cursor: pointer; user-select: none;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .switch-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; padding: 5px 0; color: var(--text); }
+  .switch-row input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+
+  .sheet-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-height: 240px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+  .sheet-grid::-webkit-scrollbar { width: 6px; }
+  .sheet-grid::-webkit-scrollbar-track { background: transparent; }
+  .sheet-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+  .sheet-grid::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  .sheet-item {
+    height: 30px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .sheet-item.current { border: 2px solid var(--primary); font-weight: 800; }
+  .sheet-item.ok { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+  .sheet-item.bad { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+
+  /* 题目主区 */
+  .q-meta {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .tag { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--primary-soft); color: var(--primary); }
+  .tag.multiple { background: var(--warn-soft); color: var(--warn); }
+  .tag.judge { background: var(--success-soft); color: var(--success); }
+  .combo-badge { background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+
+  .q-text { font-size: var(--q-font); font-weight: 600; margin-bottom: 18px; }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .opt-btn {
+    text-align: left; padding: 13px 15px; border-radius: 11px; border: 1.5px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: calc(var(--q-font) - 2px); cursor: pointer;
+    display: flex; gap: 10px; align-items: flex-start; transition: all .15s ease;
+  }
+  .opt-btn:hover { border-color: var(--primary); }
+  .opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .opt-btn.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); font-weight: 600; }
+  .opt-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+  .opt-key {
+    min-width: 26px; height: 26px; border-radius: 7px; background: var(--surface); border: 1px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+
+  .exp-box {
+    margin-top: 14px; padding: 14px 16px; border-radius: 11px;
+    background: var(--surface-2); border-left: 4px solid var(--primary);
+  }
+  .exp-box.ok { border-left-color: var(--success); }
+  .exp-box.bad { border-left-color: var(--danger); }
+  .exp-ans { font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+  .exp-body { font-size: 14.5px; color: var(--text); }
+
+  .note-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .nav-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .hint { font-size: 12px; color: var(--muted); }
+
+  /* 模拟考横幅 & 报告 */
+  .exam-banner {
+    background: var(--warn-soft); border: 1px solid var(--warn); color: var(--warn);
+    padding: 12px 16px; border-radius: 11px; margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700;
+  }
+  .exam-setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 14px; }
+  .exam-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+
+  /* 历史时间轴 & 速查表 */
+  .timeline { position: relative; padding-left: 26px; display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+  .timeline::before { content: ""; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 3px; background: var(--primary-soft); border-radius: 3px; }
+  .tl-item { position: relative; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+  .tl-item::before { content: ""; position: absolute; left: -22px; top: 16px; width: 11px; height: 11px; border-radius: 50%; background: var(--primary); border: 2px solid var(--surface); }
+  .tl-year { font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+  .tl-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .tl-desc { font-size: 13.5px; color: var(--muted); }
+
+  .ref-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+  .ref-table th, .ref-table td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+  .ref-table th { background: var(--surface-2); font-weight: 700; color: var(--primary); }
+
+  /* 统计诊断 */
+  .diag-row { display: grid; grid-template-columns: 220px 1fr 110px 175px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  @media (max-width: 760px) { .diag-row { grid-template-columns: 1fr; gap: 6px; } }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a href="./期末复习总入口.html" class="btn" style="padding:4px 9px;font-size:12px;text-decoration:none;">← 总入口</a>
+    <span class="brand-dot"></span>
+    <span>《中国近现代史纲要》智能复习系统</span>
+    <span class="brand-badge" id="totalBadge">433 题</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="btn active" id="navQuiz" onclick="switchView('quiz')">🎯 刷题中心</button>
+    <button class="btn" id="navExam" onclick="switchView('exam')">📝 模拟考场</button>
+    <button class="btn" id="navTimeline" onclick="switchView('timeline')">⏳ 历史时间轴与速查</button>
+    <button class="btn" id="navStats" onclick="switchView('stats')">📊 薄弱章节诊断</button>
+  </div>
+  <div class="top-tools">
+    <button class="btn" id="studyBtn" onclick="toggleStudyMode()">背题: 关</button>
+    <button class="btn" onclick="toggleFontSize()">字号</button>
+    <button class="btn" onclick="toggleTheme()">深色/浅色</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 1. 刷题中心 -->
+  <div class="layout" id="viewQuiz">
+    <aside class="sidebar">
+      <div class="card">
+        <div class="section-title"><span>总体进度</span><span id="progressPct">0%</span></div>
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-val" id="statDone">0</div><div class="stat-lbl">已刷</div></div>
+          <div class="stat-box"><div class="stat-val" style="color:var(--success)" id="statRate">0%</div><div class="stat-lbl">正确率</div></div>
+          <div class="stat-box"><div class="stat-val" style="color:var(--danger)" id="statWrong">0</div><div class="stat-lbl">错题本</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">筛选与刷题设置</div>
+        <select id="chapterSelect" onchange="applyFilters()"></select>
+        <div class="chip-row" id="typeChips">
+          <span class="chip active" data-type="all" onclick="setType('all')">全部</span>
+          <span class="chip" data-type="single" onclick="setType('single')">单选</span>
+          <span class="chip" data-type="multiple" onclick="setType('multiple')">多选</span>
+          <span class="chip" data-type="judge" onclick="setType('judge')">判断</span>
+          <span class="chip" data-type="undone" onclick="setType('undone')">未做</span>
+          <span class="chip" data-type="wrong" onclick="setType('wrong')">错题本</span>
+          <span class="chip" data-type="star" onclick="setType('star')">收藏夹</span>
+        </div>
+        <input type="text" id="searchInput" placeholder="搜索题干、解析或个人笔记..." oninput="applyFilters()" style="margin-bottom:8px;" />
+        <div class="switch-row"><label for="swAutoNext">答对自动跳转下一题</label><input type="checkbox" id="swAutoNext" onchange="savePrefs()" /></div>
+        <div class="switch-row"><label for="swShuffleOpt">随机打乱选项顺序</label><input type="checkbox" id="swShuffleOpt" onchange="savePrefs(); renderQuestion();" /></div>
+        <div class="switch-row"><label for="swAutoRemoveWrong">错题做对后自动移出</label><input type="checkbox" id="swAutoRemoveWrong" onchange="savePrefs()" /></div>
+        <div class="switch-row"><label for="swSound">答题音效反馈</label><input type="checkbox" id="swSound" onchange="savePrefs()" /></div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="btn" style="flex:1" onclick="jumpFirstUndone()">跳到未做</button>
+          <button class="btn" style="flex:1" onclick="shuffleList()">乱序刷题</button>
+          <button class="btn danger" onclick="resetProgress()">清空</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>答题卡</span><span id="sheetCounter">0 / 0</span></div>
+        <div class="legend">
+          <span><i style="background:var(--success);"></i>答对</span>
+          <span><i style="background:var(--danger);"></i>答错</span>
+          <span><i style="background:var(--surface-2);border:1px solid var(--border);"></i>未做</span>
+          <span><i style="border:2px solid var(--primary);"></i>当前</span>
+        </div>
+        <div class="sheet-grid" id="sheetGrid"></div>
+      </div>
+    </aside>
+
+    <main class="card" id="mainCard"></main>
+  </div>
+
+  <!-- 2. 模拟考场 -->
+  <div id="viewExam" class="hidden">
+    <div class="card" id="examLobby">
+      <h2 style="font-size:20px;margin-bottom:6px;">📝 期末模拟考场</h2>
+      <p class="hint">模拟真实闭卷考试环境，交卷后自动评分、分析薄弱章节，并将错题自动收录至错题本。</p>
+      <div class="exam-setup-grid">
+        <div class="exam-card">
+          <div>
+            <span class="tag">标准期末卷</span>
+            <h3 style="margin:8px 0 4px;">全真模拟 50 题</h3>
+            <p class="hint">单选 25 题 + 多选 15 题 + 判断 10 题，每题 2 分，满分 100 分，限时 45 分钟。</p>
+          </div>
+          <button class="btn primary" onclick="startExam('standard')">开始标准模拟考</button>
+        </div>
+        <div class="exam-card">
+          <div>
+            <span class="tag multiple">考前极速测</span>
+            <h3 style="margin:8px 0 4px;">极速冲刺 25 题</h3>
+            <p class="hint">单选 15 题 + 多选 5 题 + 判断 5 题，每题 4 分，满分 100 分，限时 20 分钟。</p>
+          </div>
+          <button class="btn primary" onclick="startExam('quick')">开始极速冲刺</button>
+        </div>
+        <div class="exam-card">
+          <div>
+            <span class="tag judge">精准提分</span>
+            <h3 style="margin:8px 0 4px;">错题本专项重考</h3>
+            <p class="hint">从你的错题本中抽取最多 30 题组成专项试卷，彻底消灭历史错题！</p>
+          </div>
+          <button class="btn primary" onclick="startExam('wrong')">开始错题重考</button>
+        </div>
+        <div class="exam-card">
+          <div>
+            <span class="tag">章节过关测</span>
+            <h3 style="margin:8px 0 4px;">单章全卷测试</h3>
+            <p class="hint" style="margin-bottom:8px;">抽取指定章节的全部单选、多选与判断题进行闭卷计时测试（满分 100 分，限时 30 分钟）。</p>
+            <select id="examChapterSelect"></select>
+          </div>
+          <button class="btn primary" onclick="startChapterExam(Number(document.getElementById('examChapterSelect').value))">开始本章测试</button>
+        </div>
+      </div>
+    </div>
+    <div class="layout hidden" id="examArena" style="margin-top:0;">
+      <aside class="sidebar">
+        <div class="card">
+          <div class="section-title"><span>考试计时</span><span id="examModeLabel" class="tag">考场</span></div>
+          <div id="examTimer" style="font-size:28px;font-weight:800;color:var(--accent);text-align:center;margin:4px 0 8px;">45:00</div>
+          <div class="switch-row" style="margin-bottom:8px;"><label for="swExamAutoNext">单选/判断选完自动下一题</label><input type="checkbox" id="swExamAutoNext" checked /></div>
+          <button class="btn primary" style="width:100%;justify-content:center;" id="examSubmitBtn" onclick="submitExam()">立即交卷</button>
+          <button class="btn" style="width:100%;justify-content:center;margin-top:8px;" onclick="exitExam()">返回考场大厅</button>
+        </div>
+        <div class="card">
+          <div class="section-title"><span>考场答题卡</span><span id="examSheetCounter">0 / 0</span></div>
+          <div class="legend">
+            <span><i style="background:var(--success);"></i>已答/对</span>
+            <span><i style="background:var(--warn);"></i>标记疑难</span>
+            <span><i style="background:var(--danger);"></i>答错</span>
+            <span><i style="border:2px solid var(--primary);"></i>当前</span>
+          </div>
+          <div class="sheet-grid" id="examSheetGrid"></div>
+        </div>
+      </aside>
+      <main style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card hidden" id="examReportCard"></div>
+        <div class="card" id="examMainCard"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 3. 历史时间轴与速查 -->
+  <div id="viewTimeline" class="hidden" style="display:flex;flex-direction:column;gap:18px;">
+    <div class="card">
+      <h2 style="font-size:19px;margin-bottom:4px;">⏳ 中国近现代史核心时间轴（1840–新时代）</h2>
+      <p class="hint">按时间串联 10 章高频必考节点，考前 5 分钟理清全部历史脉络。</p>
+      <div class="timeline" id="timelineContainer"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:19px;margin-bottom:4px;">📑 期末高频条约与重要会议速查表</h2>
+      <p class="hint">最容易张冠李戴的条约与党史重要会议，一表对比记住。</p>
+      <table class="ref-table">
+        <thead><tr><th>时间</th><th>重要条约 / 会议</th><th>核心内容与历史意义（必背考点）</th></tr></thead>
+        <tbody id="refTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 4. 薄弱章节诊断 -->
+  <div id="viewStats" class="hidden" style="display:flex;flex-direction:column;gap:18px;">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <div>
+          <h2 style="font-size:19px;">📊 各章掌握度与薄弱点诊断</h2>
+          <p class="hint">根据你的刷题记录实时分析，一键直达薄弱章节突击。</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" onclick="exportBackup()">导出进度备份</button>
+          <button class="btn" onclick="document.getElementById('importFile').click()">导入进度</button>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </div>
+      </div>
+      <div id="diagContainer"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RAW_CHAPTERS = [{"chapter": 1, "title": "第一章 反对外国侵略的斗争", "single": [{"num": 1, "question": "中国开始进入半殖民地半封建社会是在（     ）。", "options": {"A": "第二次鸦片战争后", "B": "八国联军侵华战争后", "C": "第一次鸦片战争后", "D": "中日甲午战争后"}, "type": "single", "answer": "C", "explanation": "1840年第一次鸦片战争后，《南京条约》等不平等条约的签订使中国独立主权和领土完整遭到破坏，中国社会性质开始转变为半殖民地半封建社会。"}, {"num": 2, "question": "资本-帝国主义列强不能灭亡和瓜分近代中国的最根本原因是（     ）。", "options": {"A": "资本-帝国主义列强之间的矛盾", "B": "晚清政府的军事抵抗", "C": "中国资产阶级开始登上历史舞台", "D": "中国人民不屈不挠的反侵略斗争"}, "type": "single", "answer": "D", "explanation": "帝国主义列强之间的矛盾只是外部条件，而中国人民不屈不挠的反侵略斗争才是使其无法灭亡和瓜分近代中国的最根本原因。"}, {"num": 3, "question": "魏源在其（     ）中，提出了“师夷长技以制夷”的思想，主张学习外国先进的军事和科学技术，以期富国强兵，抵御外国侵略，开创了中国近代向西方学习的新风。", "options": {"A": "《盛世危言》", "B": "《海国图志》", "C": "《四洲志》", "D": "《夷情备采》"}, "type": "single", "answer": "B", "explanation": "1843年魏源编成《海国图志》，提出“师夷长技以制夷”，开创了向西方学习的新风；《四洲志》为林则徐组织编译，《盛世危言》作者是郑观应。"}, {"num": 4, "question": "中国在半殖民地半封建社会时期反侵略斗争失败的最根本原因是（     ）。", "options": {"A": "思想文化保守", "B": "军事装备落后", "C": "社会制度腐败", "D": "经济技术落后"}, "type": "single", "answer": "C", "explanation": "近代反侵略战争失败的原因主要有社会制度腐败和经济技术落后，其中清政府统治的腐朽、社会制度腐败是最根本原因，经济技术落后则是重要原因。"}, {"num": 5, "question": "资本-帝国主义列强侵略中国的主要目的是（     ）。", "options": {"A": "强迫中国成为其附属国", "B": "掠夺资源", "C": "开辟市场", "D": "开拓疆土"}, "type": "single", "answer": "A", "explanation": "列强侵华的根本目的是强迫中国成为其附属国，进而把中国变成殖民地或半殖民地；开辟市场、掠夺资源均服从于其对华政治控制与经济奴役的总体目标。"}, {"num": 6, "question": "中国近代史以鸦片战争为起点，主要是因为（     ）。", "options": {"A": "中国长期闭关锁国状况被打破", "B": "中国社会性质开始发生根本变化", "C": "中国第一次被西方国家打败", "D": "民族矛盾取代了阶级矛盾"}, "type": "single", "answer": "B", "explanation": "社会性质是划分历史时期的根本依据。鸦片战争前中国是独立封建国家，战后逐步沦为半殖民地半封建社会，社会性质和主要矛盾发生根本变化。"}, {"num": 7, "question": "鸦片战争以清政府的失败而告终。1842年8月29日，清政府与英国签订的不平等条约是（     ）。", "options": {"A": "中英《南京条约》", "B": "中美《望厦条约》", "C": "中英《虎门条约》", "D": "中法《黄埔条约》"}, "type": "single", "answer": "A", "explanation": "1842年8月29日清政府与英国签订中国近代史上第一个不平等条约《南京条约》；《虎门条约》签于1843年，《望厦条约》《黄埔条约》签于1844年。"}, {"num": 8, "question": "帝国主义列强对中国争夺和瓜分的图谋达到高潮是在（     ）。", "options": {"A": "甲午战争以后", "B": "第二次鸦片战争以后", "C": "中法战争以后", "D": "第一次鸦片战争以后"}, "type": "single", "answer": "A", "explanation": "1895年中日甲午战争清朝战败并签订《马关条约》，暴露了清政府的虚弱，随后列强掀起抢占租借地、划分势力范围的狂潮，瓜分图谋达到高潮。"}, {"num": 9, "question": "鸦片战争后，中国经济逐渐被卷入世界资本主义市场，其对中国的影响不包括（     ）。", "options": {"A": "封建地主土地所有制瓦解", "B": "自给自足的自然经济逐步解体", "C": "西方的先进生产技术逐步传入中国", "D": "英国对华输出商品激增"}, "type": "single", "answer": "A", "explanation": "鸦片战争后外国商品倾销和先进技术传入加速了自然经济解体，但列强勾结封建势力，封建地主土地所有制及封建剥削根基并未瓦解，反而长期保留。"}, {"num": 10, "question": "小农经济是中国封建社会的基本生产结构，其主要特征是（     ）。", "options": {"A": "个体家庭为单位并与家庭手工业牢固结合的商业资本主义经济", "B": "以家族为单位的集体经济", "C": "以机器为生产工具的工场经济", "D": "个体家庭为单位并与家庭手工业牢固结合的自给自足的自然经济"}, "type": "single", "answer": "D", "explanation": "中国封建社会小农经济以个体家庭为生产单位，耕织结合、男耕女织，生产主要满足自身需要，是一种自给自足的自然经济。"}, {"num": 11, "question": "1860年沙俄借口“调停有功”，迫使清政府签订（    ），将乌苏里江以东40万平方公里的中国领土划为俄国。", "options": {"A": "《天津条约》", "B": "《北京条约》", "C": "《中俄勘分西北界约记》", "D": "《瑷珲条约》"}, "type": "single", "answer": "B", "explanation": "1860年中俄《北京条约》割占乌苏里江以东约40万平方公里领土；1858年《瑷珲条约》割占黑龙江以北60多万平方公里，《勘分西北界约记》签于1864年。"}, {"num": 12, "question": "19世纪70年代以后，王韬、薛福成、马建忠、郑观应等人不仅主张学习西方的科学技术，同时也要求吸纳西方的政治、经济学说。他们的共同特点是要求（     ）。", "options": {"A": "学习资本主义的科学技术", "B": "推翻满清政府，建立中华民国", "C": "保留满清政府的皇权，发展资本主义经济", "D": "反对外国侵略、希望中国独立富强，有一定程度反对封建专制的民主思想"}, "type": "single", "answer": "D", "explanation": "王韬、郑观应等属于早期维新派，主张学习西方政治制度和“商战”，既反对外国侵略、追求独立富强，又要求设议院，带有反封建专制的民主思想。"}, {"num": 13, "question": "强行割去中国台湾全岛及所有附属各岛屿和澎湖列岛的不平等条约是（     ）。", "options": {"A": "《虎门条约》", "B": "《黄埔条约》", "C": "《马关条约》", "D": "《辛丑条约》"}, "type": "single", "answer": "C", "explanation": "1895年中日《马关条约》规定割让辽东半岛、台湾全岛及所有附属各岛屿、澎湖列岛给日本，赔款白银二亿两，大大加深了中国半殖民地化程度。"}, {"num": 14, "question": "西方列强对中国的侵略，首先和主要的是（     ）。", "options": {"A": "政治控制", "B": "经济掠夺", "C": "军事侵略", "D": "文化渗透"}, "type": "single", "answer": "C", "explanation": "西方列强对中国的侵略涵盖军事、政治、经济和文化方面，其中首先和主要的是军事侵略，通过发动侵华战争和签订不平等条约打开中国大门。"}, {"num": 15, "question": "近代中国的社会性质是（     ）。", "options": {"A": "资本主义社会", "B": "半殖民地半封建社会", "C": "殖民地社会", "D": "封建社会"}, "type": "single", "answer": "B", "explanation": "自1840年鸦片战争后至1949年新中国成立前，中国既保留了部分主权形式又受帝国主义支配，封建经济仍占优势但资本主义有所发展，属于半殖民地半封建社会。"}, {"num": 16, "question": "严复1898年翻译出版的《天演论》所宣传的思想是（     ）。", "options": {"A": "物竞天择、适者生存", "B": "师夷长技以制夷", "C": "振兴中华", "D": "中学为体、西学为用"}, "type": "single", "answer": "A", "explanation": "1898年严复翻译赫胥黎《天演论》，宣传“物竞天择，适者生存”的进化论思想，警醒国人若不图强变法就会亡国灭种，极大推动了维新思潮。"}, {"num": 17, "question": "中国民族资产阶级对外国资本主义和本国封建主义（     ）。", "options": {"A": "只反对本国封建主义，不反对外国资本主义", "B": "是完全依赖、坚决追随的", "C": "是完全对立、坚决反对的", "D": "既有矛盾、斗争的一面，又有依赖、妥协的一面"}, "type": "single", "answer": "D", "explanation": "中国民族资产阶级诞生于半殖民地半封建社会，受双重压迫因而具有革命性，但因资金技术薄弱且与旧势力联系密切，又具有软弱性和妥协性。"}, {"num": 18, "question": "在近代中国，争取民族独立和人民解放的最终目的是（     ）。", "options": {"A": "实现国家繁荣富强和人民共同富裕", "B": "充分发展近代民族工商业", "C": "废除列强同中国签订的一切不平等条约", "D": "推翻封建专制制度"}, "type": "single", "answer": "A", "explanation": "近代中国两大历史任务中，争取民族独立、人民解放是前提和基础，其最终目的是破除发展障碍，实现国家繁荣富强和人民共同富裕。"}, {"num": 19, "question": "近代史上外国在中国（   ）建立了第一块租界地。", "options": {"A": "广州", "B": "福州", "C": "上海", "D": "宁波"}, "type": "single", "answer": "C", "explanation": "1845年英国驻沪领事巴富尔迫使上海道台划定洋泾浜以北地段作为英租界，这是近代史上外国列强在中国设立的第一块租界。"}, {"num": 20, "question": "19世纪末资本主义进入帝国主义阶段之后，其对中国进行殖民剥削的主要形式是（     ）。", "options": {"A": "商品输出", "B": "资本输出", "C": "垄断商品倾销", "D": "掠夺廉价劳动力"}, "type": "single", "answer": "B", "explanation": "19世纪末自由资本主义向垄断资本主义过渡后，列强对华经济掠夺从甲午战前的商品输出为主转向资本输出为主，如设厂、修路、借款等。"}, {"num": 21, "question": "1900年，外国列强发动了侵略中国的（     ）。", "options": {"A": "第二次鸦片战争", "B": "甲午战争", "C": "八国联军侵华战争", "D": "中法战争"}, "type": "single", "answer": "C", "explanation": "1900年英、美、俄、日、法、德、意、奥八国借口镇压义和团运动发动八国联军侵华战争，次年迫使清政府签订《辛丑条约》。"}, {"num": 22, "question": "近代历史上中国人民第一次大规模反侵略的武装斗争是（     ）。", "options": {"A": "太平天国的反侵略斗争", "B": "义和团抗击八国联军的斗争", "C": "三元里人民的抗英斗争", "D": "台湾人民的反割台斗争"}, "type": "single", "answer": "C", "explanation": "1841年5月广州三元里人民自发组织平英团抗击英军，是近代史上中国人民第一次大规模反侵略武装斗争，展现了不畏强暴的爱国精神。"}, {"num": 23, "question": "最早提出大力发展民族工商业，同西方国家进行“商战”，设立议院，实行“君民共主”制度等主张的著作是（   ）。", "options": {"A": "《筹海篇》", "B": "《四洲志》", "C": "《海国图志》", "D": "《盛世危言》"}, "type": "single", "answer": "D", "explanation": "《盛世危言》系早期维新派郑观应1894年所著，最早系统提出发展民族工商业与西方“商战”、设议院实行“君民共主”等维新主张。"}, {"num": 24, "question": "在中国近代史上规定允许外国人在中国办工厂的条约是（     ）。", "options": {"A": "《北京条约》", "B": "《马关条约》", "C": "《天津条约》", "D": "《南京条约》"}, "type": "single", "answer": "B", "explanation": "1895年《马关条约》首次允许日本人在中国通商口岸开设工厂，列强依据“利益均沾”援引该条款，标志着列强对华经济侵略进入资本输出新阶段。"}, {"num": 25, "question": "1858年，俄国侵略者强迫黑龙江将军奕山签订（   ），将黑龙江以北60万平方公里的中国领土强行霸占。", "options": {"A": "《北京条约》", "B": "《中俄勘分西北界约记》", "C": "《天津条约》", "D": "《瑷珲条约》"}, "type": "single", "answer": "D", "explanation": "1858年沙俄趁英法联军侵华之际武力威逼黑龙江将军奕山签订《瑷珲条约》，强占黑龙江以北60多万平方公里领土，将乌苏里江以东划为共管。"}, {"num": 26, "question": "近代中国社会性质和社会的两大主要矛盾决定两大历史任务是（     ）。", "options": {"A": "反对不平等的条约", "B": "反对帝国主义、反对封建主义", "C": "争取民族独立、人民解放和实现国家富强、人民幸福", "D": "反对腐朽的社会制度束缚生产力的发展"}, "type": "single", "answer": "C", "explanation": "近代半殖民地半封建社会性质及帝国主义与中华民族、封建主义与人民大众的矛盾，决定了两大历史任务是争取民族独立人民解放、实现国家富强人民幸福。"}, {"num": 27, "question": "中华民族开始有了普遍的民族意识的觉醒是在（     ）。", "options": {"A": "第一次鸦片战争以后", "B": "中法战争以后", "C": "第二次鸦片战争以后", "D": "中日甲午战争以后"}, "type": "single", "answer": "D", "explanation": "鸦片战争后林则徐、魏源等少数先驱开始睁眼看世界，而1895年中日甲午战争惨败及瓜分危机爆发后，中华民族才真正开始普遍的民族意识觉醒。"}, {"num": 28, "question": "粉碎帝国主义列强瓜分和灭亡中国图谋的事件是（     ）。", "options": {"A": "义和团运动", "B": "三国干涉还辽", "C": "辛亥革命", "D": "戊戌变法"}, "type": "single", "answer": "A", "explanation": "义和团运动虽然带有盲目排外等局限并最终失败，但沉重打击了帝国主义侵略势力，使其意识到“瓜分一事，实为下策”，粉碎了列强瓜分中国的图谋。"}], "multiple": [{"num": 1, "question": "鸦片战争以后，西方资本主义列强对中国进行赤裸裸的文化侵略，主要表现在（     ）。", "options": {"A": "建立教堂，派遣大批传教士到中国传教", "B": "包庇教徒不法行为，强迫中国教民抛弃传统礼俗", "C": "宣扬“种族优劣论”，制造侵略有理的舆论", "D": "创办中外文报刊，为帝国主义侵略进行辩护"}, "type": "multiple", "answer": "ABCD", "explanation": "西方列强通过派遣传教士设教堂、包庇教民干预中国内政、创办报刊及宣扬“种族优劣论”和“黄祸论”等进行文化渗透，企图麻痹中国人民反抗意志。"}, {"num": 2, "question": "中国封建社会前后延续了两千多年，中国的封建社会的特点有（     ）。", "options": {"A": "经济上，封建土地所有制占主导地位", "B": "政治上，实行高度中央集权的封建君主专制制度", "C": "文化上，以儒家思想为核心", "D": "社会结构上，是族权与政权相结合的封建宗法等级制度"}, "type": "multiple", "answer": "ABCD", "explanation": "中国两千多年封建社会具有四大基本特点：经济上地主土地所有制占主导，政治上高度中央集权君主专制，社会结构上族权与政权结合，文化上儒家思想为核心。"}, {"num": 3, "question": "资本-帝国主义列强通过军事侵略和不平等条约对中国进行政治控制，表现在（     ）。", "options": {"A": "操纵中国外交", "B": "勾结清政府，镇压中国人民的反抗斗争", "C": "享有领事裁判权，把持中国海关", "D": "控制中国内政"}, "type": "multiple", "answer": "ABCD", "explanation": "列强通过不平等条约攫取领事裁判权、把持中国海关行政权，操纵清政府内政与外交，并勾结清廷镇压太平天国等人民反抗，逐步控制中国政治。"}, {"num": 4, "question": "近代中国人民的反侵略战争（     ）。", "options": {"A": "沉重地打击了资本-帝国主义列强的侵华野心", "B": "使我们的国家和民族历尽劫难、屡遭侵略而不亡", "C": "反侵略战争的失败，从反面教育了中国人民，极大地促进了中国人的思考、探索和奋起，反侵略战争的过程是中华民族逐步觉醒的过程", "D": "它表现出来的爱国主义精神，铸成了中华民族的民族魂"}, "type": "multiple", "answer": "ABCD", "explanation": "近代反侵略斗争沉重打击了列强侵华野心使中国免于灭亡，反侵略的失败从反面促进了民族觉醒，其中凝聚的爱国主义精神更铸成了中华民族的民族魂。"}, {"num": 5, "question": "近代中国社会的主要矛盾有（     ）。", "options": {"A": "帝国主义和人民大众的矛盾", "B": "资产阶级和无产阶级的矛盾", "C": "封建主义和人民大众的矛盾", "D": "帝国主义和中华民族的矛盾"}, "type": "multiple", "answer": "CD", "explanation": "在半殖民地半封建社会，占支配地位的两大主要矛盾是帝国主义和中华民族的矛盾、封建主义和人民大众的矛盾，前者是最主要的矛盾。"}, {"num": 6, "question": "近代以来，中华民族面临的两大历史任务的相互关系是（     ）。", "options": {"A": "两个任务既相互区别又紧密联系", "B": "前一个任务为后一个任务扫除障碍", "C": "两大历史任务的主题、内容与实现方式都不一样", "D": "后一个任务是前一个任务的最终目的和必然要求"}, "type": "multiple", "answer": "ABCD", "explanation": "争取民族独立人民解放与实现国家富强人民幸福主题内容不同但紧密相连：前者为后者扫清障碍、创造前提，后者是前者的最终目的和必然要求。"}, {"num": 7, "question": "西方列强在华的经济掠夺手段包括（     ）。", "options": {"A": "操纵中国的经济命脉", "B": "剥夺中国关税自主权", "C": "对华倾销商品和资本输出", "D": "控制中国通商口岸"}, "type": "multiple", "answer": "ABCD", "explanation": "列强在华经济掠夺主要表现为控制通商口岸、剥夺中国关税自主权、对华倾销商品与资本输出，以及通过银行、铁路和借贷等途径操纵中国经济命脉。"}, {"num": 8, "question": "中国半殖民地半封建社会的基本特征是（     ）。", "options": {"A": "中国自然经济的基础虽然遭到破坏，但封建剥削制度的根基依然在广大地区保持着", "B": "帝国主义不但逐步操纵了中国的财政和经济命脉，而且逐步控制了中国的政治", "C": "中国的封建势力日益衰败并同外国侵略势力勾结", "D": "近代中国各地区经济、政治和文化的发展不平衡"}, "type": "multiple", "answer": "ABCD", "explanation": "半殖民地半封建社会特征包括：封建剥削根基依然保留、列强操纵中国经济命脉并控制政治、封建势力日益衰败并勾结列强、各地政治经济文化发展极不平衡。"}, {"num": 9, "question": "《辛丑条约》对中国社会的影响（  ）。", "options": {"A": "中国半殖民地半封建社会形成", "B": "清朝政府彻底成为帝国主-义统治中国的工具", "C": "它是帝国主义列强强加给中国的一个不平等条约", "D": "中国半殖民地半封建社会统治秩序完全确立"}, "type": "multiple", "answer": "ABCD", "explanation": "1901年《辛丑条约》是列强强加给中国的不平等条约，清政府承诺严禁人民反帝，彻底沦为“洋人的朝廷”，标志着半殖民地半封建社会统治秩序完全确立。"}, {"num": 10, "question": "资本-帝国主义对中国的入侵（     ）。", "options": {"A": "是决定近代中国社会性质、革命性质的重要依据", "B": "是产生近代中国社会基本矛盾和各种社会矛盾的主要根源", "C": "为中国带来了资本主义的先进生产方式", "D": "是近代中国社会贫困落后的根本原因"}, "type": "multiple", "answer": "ABD", "explanation": "资本-帝国主义入侵是决定近代中国社会和革命性质的重要依据，是产生主要矛盾和贫困落后的根源；列强旨在阻止而非推动中国独立发展资本主义，故C错误。"}], "judge": [{"num": 1, "question": "没有林则徐领导的禁烟运动，英国也会寻找其他借口发动侵华战争。", "type": "judge", "answer": "正确", "explanation": "因为对外侵略是一切帝国主义的本质特征，掠夺是一切资产阶级的生存原则。在西方资本主义发展时期，中国清政府实行闭关自守政策，西方资产阶级为了寻找更为广阔的殖民地市场，必然要寻找各种借口发动侵略战争，以便打开掠夺中国的大门。战争是帝国主义政策的继续。"}, {"num": 2, "question": "近代中国社会贫穷落后的根源是中国资本主义未能得到充分发展。", "type": "judge", "answer": "错误", "explanation": "因为近代中国社会贫穷落后的根源是帝国主义和封建主义的统治和压迫。帝国主义和封建主义相互勾结，残酷地镇压人民的反抗斗争，完全剥夺了中国人民的民主自由权利，严重阻碍了中国社会的进步；帝国主义和封建主义的压迫，阻碍了中国民族资本主义的发展，使中国未能走上独立发展资本主义的道路；帝国主义和封建主义的残酷压迫和剥削也窒息了人民发展生产的可能性。"}, {"num": 3, "question": "西方殖民主义势力来到东方，是为了使东方国家成为独立的资本主义社会。", "type": "judge", "answer": "错误", "explanation": "殖民主义是适应西方资本主义的发展要求而产生的，它随着资本主义生产方式的演进而发展，是西方强国对亚洲、非洲、美洲、大洋洲等地区人民的剥削、掠夺和压迫、奴役。它是为资产阶级剥削国内外人民、建立资本主义的世界体系服务的。\n西方殖民主义势力来到东方，并不是为了使东方国家成为独立的资本主义社会，而是为了把它们纳入资本主义的世界体系，成为殖民地、半殖民地，成为自己在经济上、政治上的附庸。"}, {"num": 4, "question": "近代中国是一个半殖民地半封建社会，近代中国的所有地区，在所有时期都是半殖民地。", "type": "judge", "answer": "错误", "explanation": "近代中国是一个半殖民地半封建社会，这是近代中国的基本国情。但由此推出“近代中国的所有地区，在所有时期都是半殖民地”是错误的。\n鸦片战争以后，中国进入近代社会。随着列强的侵略，中国的主权一步步沦丧，完全丧失了独立的地位，在相当程度上被殖民地化了。但由于中国人民的抗争，中国仍然维持着独立国家和政府的名义，还有一定的主权。同时，外国资本主义列强用武力打开中国的门户，把中国卷入了世界资本主义经济体系和世界市场之中。中国出现了资本主义生产关系，中国已经不是完全的封建社会了。但在中国农村，封建的生产关系在社会经济生活中依然占据着明显的优势。这样，中国的经济既不再是完全的封建经济，也不是完全的资本主义经济，而成为半殖民地半封建的经济了。所以说，近代中国是一个半殖民地半封建社会。\n中国半殖民地半封建社会及其特征，是随着资本-帝国主义侵略的扩大，资本-帝国主义与中国封建势力结合的加深而逐渐形成的。它有一个演变的过程，而且在不同历史阶段和不同地区有所差别。在某些时期，中国的某些地区甚至沦为帝国主义直接统治的殖民地，如香港、台湾和九一八事变之后的东北就是这种情况。而在新民主主义革命时期，中国共产党建立的革命根据地则是新民主主义性质的社会。因此说近代中国所有地区所有时期都是半殖民地是不准确的。"}, {"num": 5, "question": "经济技术落后的中国不可能取得反侵略战争的胜利。", "type": "judge", "answer": "错误", "explanation": "经济技术落后是中国反侵略战争失败的重要原因，但经济技术落后并不意味着在战争中一定打败仗。因为“武器是战争的重要的因素，但不是决定的因素。决定的因素是人不是物”。中国的反侵略战争一再失败，不仅仅因为武器装备的落后，更由于统治阶级实行错误的方针、政策，并压制人民群众的反侵略斗争，即社会制度腐败。"}, {"num": 6, "question": "帝国主义列强并没有能够实现瓜分中国的图谋，这缘于帝国主义列强之间的矛盾和互相制约。", "type": "judge", "answer": "错误", "explanation": "帝国主义列强之间的矛盾和互相制约，是列强并没能实现瓜分中国图谋的一个重要原因。但列强之间的矛盾和妥协，并不是瓜分中国的阴谋破产的根本原因。因为帝国主义列强在世界各地争夺殖民地时，都存在着利害冲突，它们在瓜分非洲和东南亚时，都是如此。它们或者通过协商，或者直接采取战争的手段，还是把非洲、东南亚地区等瓜分了。帝国主义列强不能灭亡和瓜分中国，最根本的原因是中华民族进行的不屈不挠的反侵略斗争。"}, {"num": 7, "question": "近代中国社会的主要矛盾是帝国主义和中华民族的矛盾。", "type": "judge", "answer": "错误", "explanation": "这种表述不准确。近代中国半殖民地半封建社会的矛盾，呈现出错综复杂的状况。其中有中华民族与资本-帝国主义的矛盾、农民与地主阶级的矛盾、资产阶级与地主阶级的矛盾、无产阶级与资产阶级的矛盾、封建统治阶级内部各集团派系的矛盾、各帝国主义国家在中国争夺的矛盾，等等。在这些社会矛盾中，占支配地位的主要矛盾是帝国主义和中华民族的矛盾、封建主义与人民大众的矛盾。帝国主义和中华民族的矛盾是近代中国社会最主要的矛盾，但这对矛盾和封建主义和人民大众的矛盾是交织在一起的。帝国主义勾结、扶植封建势力作为它们统治中国的支柱，除了帝国主义割占的地区和直接管理的租界、租借地以外，它们主要是通过中国政府当局和各地的官僚、军阀来统治中国人民。"}]}, {"chapter": 2, "title": "第二章 对国家出路的早期探索", "single": [{"num": 1, "question": "资产阶级思想与封建主义思想在中国的第一次正面交锋是（     ）。", "options": {"A": "维新派与守旧派的论战", "B": "洋务派与守旧派的争论", "C": "革命派与维新派的论战", "D": "“问题与主义”之争"}, "type": "single", "answer": "A", "explanation": "戊戌变法前，维新派与守旧派围绕要不要变法、兴民权行君主立宪、废八股兴西学展开论战，实质是资产阶级思想与封建主义思想的首次正面交锋。"}, {"num": 2, "question": "19世纪60年代，面对内忧外患，封建统治阶级中的部分成员如奕䜣、曾国藩、李鸿章、左宗棠、张之洞等，以“自强”“求富”为目标，主张仿造西方的武器装备和学习西方的科学技术，这些官员被称为（     ）。", "options": {"A": "维新派", "B": "地主阶级改革派", "C": "洋务派", "D": "顽固派"}, "type": "single", "answer": "C", "explanation": "第二次鸦片战争后，面对内忧外患，清廷内部以奕䜣、曾国藩、李鸿章、左宗棠、张之洞等为代表的开明官僚主张“自强”“求富”，被称为洋务派。"}, {"num": 3, "question": "对洋务派兴办洋务事业的指导思想最先作出比较完整表述的是（     ）。", "options": {"A": "冯桂芬", "B": "曾国藩", "C": "李鸿章", "D": "奕䜣"}, "type": "single", "answer": "A", "explanation": "1861年冯桂芬在《校邠庐抗议》中提出“以中国之伦常名教为原本，辅以诸国富强之术”，最先对“中学为体，西学为用”的洋务指导思想作出完整表述。"}, {"num": 4, "question": "维新派代表了哪一个阶级的利益和要求（     ）。", "options": {"A": "农民阶级", "B": "地主阶级", "C": "工人阶级", "D": "资产阶级"}, "type": "single", "answer": "D", "explanation": "甲午战争后民族资本主义初步发展，以康有为、梁启超等为代表的维新派主张兴民权、设议院、发展资本主义，政治上代表新兴民族资产阶级的利益。"}, {"num": 5, "question": "太平天国由盛转衰的分水岭是（     ）。", "options": {"A": "北伐失利", "B": "天京事变", "C": "金田起义", "D": "天京城外的破围战"}, "type": "single", "answer": "B", "explanation": "1856年太平天国领导集团发生内讧即“天京事变”，东王杨秀清、北王韦昌辉被杀，翼王石达开出走，严重削弱实力，成为太平天国由盛转衰的转折点。"}, {"num": 6, "question": "洋务运动失败的标志是（     ）。", "options": {"A": "北洋海军全军覆没", "B": "英法联军攻占北京", "C": "八国联军入侵北京", "D": "义和团运动兴起"}, "type": "single", "answer": "A", "explanation": "1894—1895年中日甲午战争中，清政府苦心经营的北洋海军在威海卫战役中全军覆没，宣告了历时三十余年以“自强”“求富”为目标的洋务运动彻底破产。"}, {"num": 7, "question": "在19世纪60年代到90年代，洋务派兴办洋务事业的主要目的是（     ）。", "options": {"A": "发展中国的民族资本主义经济", "B": "是为了反对西方列强的侵略，捍卫国家的主权独立和民族尊严", "C": "在维护和巩固清王朝的前提下，学习西方近代工业和技术", "D": "学习西方资本主义的政治制度，推翻封建社会"}, "type": "single", "answer": "C", "explanation": "洋务派属地主阶级开明官僚，兴办洋务的根本目的是镇压农民起义、增强国防以维护和巩固清朝封建统治，并非为了在中国发展独立的资本主义。"}, {"num": 8, "question": "资产阶级新文化开始打破封建文化独占文化阵地的局面的起点是（     ）。", "options": {"A": "新文化运动", "B": "维新运动", "C": "洋务运动", "D": "辛亥革命"}, "type": "single", "answer": "B", "explanation": "戊戌维新运动期间，维新派办报刊、设学会、兴学堂，传播西方政治学说与科学文化，使资产阶级新文化开始打破封建文化独占文化阵地的局面。"}, {"num": 9, "question": "19世纪60年代，清朝统治集团中倡导洋务的首领人物是（     ）。", "options": {"A": "曾国藩", "B": "李鸿章", "C": "奕䜣", "D": "张之洞"}, "type": "single", "answer": "C", "explanation": "19世纪60年代，恭亲王奕䜣任总理衙门和军机处大臣，是清朝中央统治集团中倡导洋务的首领人物；曾国藩、李鸿章、张之洞主要为地方督抚代表。"}, {"num": 10, "question": "康有为在戊戌维新时期撰写的宣传变法维新主张的理论著作是（     ）。", "options": {"A": "《新学伪经考》", "B": "《仁学》", "C": "《变法通义》", "D": "《救亡决论》"}, "type": "single", "answer": "A", "explanation": "康有为撰写《新学伪经考》《孔子改制考》等著作，借“托古改制”动摇封建顽固派恪守祖训的理论根基；《仁学》为谭嗣同所著，《变法通义》属梁启超。"}, {"num": 11, "question": "戊戌维新运动发生在（     ）。", "options": {"A": "中日甲午战争后", "B": "八国联军侵华战争后", "C": "中法战争后", "D": "鸦片战争后"}, "type": "single", "answer": "A", "explanation": "1895年中日甲午战争战败后民族危机空前严重，康有为发动“公车上书”揭开维新序幕，1898年光绪帝颁布《明定国是》诏，掀起戊戌维新运动。"}, {"num": 12, "question": "洋务运动时期，当时国内最大的造船厂是（     ）。", "options": {"A": "上海江南制造总局", "B": "天津机器局", "C": "湖北枪炮厂", "D": "福州船政局"}, "type": "single", "answer": "D", "explanation": "1866年左宗棠创办、沈葆桢主持的福州船政局（马尾船政局）是当时国内规模最大的造船厂；上海江南制造总局则是当时国内最大的兵工厂。"}, {"num": 13, "question": "中国近代教育的开启者是（     ）。", "options": {"A": "资产阶级革命派", "B": "洋务派", "C": "早期维新思想家", "D": "维新派"}, "type": "single", "answer": "B", "explanation": "洋务派创办了京师同文馆等三十余所新式学堂（翻译、军事、技术学堂），并率先派遣官派留学生赴欧美学习，开启了中国近代新式教育。"}, {"num": 14, "question": "太平天国后期，由洪仁玕提出的带有鲜明资本主义色彩的改革与建设方案是（     ）。", "options": {"A": "《原道救世歌》", "B": "《天朝田亩制度》", "C": "《原道觉世训》", "D": "《资政新篇》"}, "type": "single", "answer": "D", "explanation": "1859年洪仁玕提出《资政新篇》，主张发展近代工矿交通、银行法制和学习西方政治经济文化，是中国近代史上第一个具有资本主义色彩的改革方案。"}, {"num": 15, "question": "与以往农民战争相比，太平天国运动新的时代特点表现在（     ）。 ①运动规模空前巨大                 \t\t ②反封建同时反侵略 ③《天朝田亩制度》的平均主义思想    \t ④《资政新编》的资本主义色彩", "options": {"A": "③④", "B": "②④", "C": "①②", "D": "①③"}, "type": "single", "answer": "B", "explanation": "规模巨大和平均主义思想在古代农民战争中已有体现；太平天国的新时代特点在于肩负反封建与反侵略双重任务，并颁布了具资本主义色彩的《资政新篇》。"}, {"num": 16, "question": "戊戌维新运动失败的主要原因是（     ）。", "options": {"A": "维新派自身的局限和以慈禧太后为首的强大的守旧势力的反对", "B": "维新派把希望完全寄托在一个没有实权的皇帝身上", "C": "中国民族资本主义经济力量十分弱小", "D": "没有发动群众的支持"}, "type": "single", "answer": "A", "explanation": "戊戌维新失败既因以慈禧太后为首的封建守旧势力过于强大并发动政变，更源于民族资产阶级软弱性所决定的维新派自身局限，如脱离群众、依赖无实权皇帝。"}, {"num": 17, "question": "在戊戌政变中被杀害的戊戌六君子为首的是（     ）。", "options": {"A": "杨深秀", "B": "谭嗣同", "C": "刘光第", "D": "康广仁"}, "type": "single", "answer": "B", "explanation": "1898年9月慈禧太后发动戊戌政变，谭嗣同、刘光第、林旭、杨锐、杨深秀、康广仁六人遇害，史称“戊戌六君子”，其中以留京就义的谭嗣同为首。"}, {"num": 18, "question": "《天朝田亩制度》是最能体现太平天国社会理想和这次农民起义特色的纲领性文件。它要解决的中心问题是（     ）。", "options": {"A": "土地问题", "B": "兴民权", "C": "推翻清王朝统治", "D": "发展资本主义工商业"}, "type": "single", "answer": "A", "explanation": "《天朝田亩制度》确立“凡天下田，天下人同耕”原则，按人口和年龄平均分配土地，核心是废除封建地主土地所有制，解决农民最迫切的土地问题。"}, {"num": 19, "question": "洋务派兴办洋务事业的指导思想是（     ）。", "options": {"A": "“救亡图存”", "B": "“中学为体，西学为用”", "C": "“适者生存”", "D": "“能变则全，不变则亡”"}, "type": "single", "answer": "B", "explanation": "洋务派提出“中学为体，西学为用”，即以中国封建伦理纲常和政治制度为根本，辅以西方近代科学技术与机器生产来维护清王朝统治。"}, {"num": 20, "question": "洋务运动时期，面对内忧外患，奕䜣的主张是（     ）。", "options": {"A": "“师夷长技以制夷”", "B": "“但求外敦和好，内要自强”", "C": "“变者天下之公理也”", "D": "“灭发、捻为先，治俄次之，治英又次之”"}, "type": "single", "answer": "D", "explanation": "1861年奕䜣上奏提出“灭发、捻为先，治俄次之，治英又次之”，主张先借洋人之力镇压太平军和捻军，再图自强，体现了洋务派内政优先的策略。"}, {"num": 21, "question": "标志着中国民族资产阶级开始登上政治舞台的运动是（     ）。", "options": {"A": "保路运动", "B": "戊戌维新运动", "C": "国会请愿运动", "D": "洋务运动"}, "type": "single", "answer": "B", "explanation": "甲午战争后民族资本主义初步发展，资产阶级维新派领导戊戌维新运动，提出设议院、行宪政等政治诉求，标志着中国民族资产阶级正式登上历史政治舞台。"}, {"num": 22, "question": "太平天国运动最主要的历史功绩是（     ）。", "options": {"A": "打击了西方资本主义的侵略", "B": "提出了发展资本主义的方案", "C": "达到了中国农民战争的最高峰", "D": "加速了清王朝的衰落和崩溃"}, "type": "single", "answer": "D", "explanation": "太平天国运动历时14年、席卷半个中国，沉重打击了清王朝的统治机器，动摇了封建统治根基，其最主要历史功绩在于加速了清王朝的衰落和崩溃。"}, {"num": 23, "question": "太平天国失败的根本原因是（     ）。", "options": {"A": "没有科学理论的指导", "B": "对外国资本主义列强侵华野心的警惕性不够", "C": "脱离广大的人民群众", "D": "缺乏先进阶级的领导"}, "type": "single", "answer": "D", "explanation": "农民阶级不是先进生产力的代表，无法克服小生产者狭隘、保守、宗派及平均主义等局限，缺乏先进阶级及其科学理论领导是太平天国失败的根本原因。"}, {"num": 24, "question": "从1898年6月11日到9月21日，光绪帝颁布了一系列变法上谕，史称（     ）。", "options": {"A": "百日维新", "B": "自强求富", "C": "公车上书", "D": "戊戌政变"}, "type": "single", "answer": "A", "explanation": "1898年6月11日（戊戌年）光绪帝颁布“明定国是”诏宣布变法，至9月21日慈禧太后发动政变止，历时共103天，史称“百日维新”。"}, {"num": 25, "question": "维新派的目的是要在中国建立（     ）。", "options": {"A": "君主立宪制", "B": "开明君主专制", "C": "民主共和制度", "D": "汉族皇帝的新王朝"}, "type": "single", "answer": "A", "explanation": "康有为、梁启超等资产阶级维新派主张通过自上而下的改良变法，保留清朝皇帝名义同时开设议院、制定宪法，在中国建立君主立宪制的资本主义国家。"}, {"num": 26, "question": "戊戌维新运动实际上是一次（     ）。", "options": {"A": "资产阶级性质的改良运动", "B": "资产阶级性质的革命运动", "C": "思想启蒙运动", "D": "政治改革运动"}, "type": "single", "answer": "A", "explanation": "戊戌维新由资产阶级维新派主导，试图在不根本推翻清王朝的前提下依靠光绪帝推行自上而下的变革以发展资本主义，本质上是一场资产阶级改良运动。"}, {"num": 27, "question": "戊戌变法具有进步意义，主要是因为维新派（     ）。", "options": {"A": "把救亡图存作为变法的首要目标", "B": "提倡新学，猛烈抨击封建的思想文化", "C": "以日、俄为师，推行戊戌新政", "D": "提出变封建专制制度为君主立宪制度"}, "type": "single", "answer": "D", "explanation": "相比洋务派只学西方器物技术，维新派明确提出改变封建专制政体、实行君主立宪并发展资本主义的政治纲领，推动了中国政治近代化与思想启蒙。"}, {"num": 28, "question": "以下关于《天朝田亩制度》和《资政新篇》的说法，正确的是（     ）。", "options": {"A": "都具有反封建的进步性", "B": "都代表了近代中国社会发展方向", "C": "都有利于中国资本主义的发展", "D": "都主张学习西方先进制度"}, "type": "single", "answer": "A", "explanation": "《天朝田亩制度》否定封建土地所有制，《资政新篇》主张学习西方改革封建政经体制，二者均具反封建进步性；但前者落后空想，后者未实施且代表资本主义方向。"}], "multiple": [{"num": 1, "question": "《资政新篇》在政治方面的主要内容是（    ）。", "options": {"A": "“禁朋党之弊”", "B": "加强中央集权", "C": "学习西方，制定法律、制度", "D": "提倡向皇帝上书言事"}, "type": "multiple", "answer": "ABC", "explanation": "《资政新篇》在政治上主张“禁朋党之弊”、加强中央集权，同时倡导学习西方制定法律制度、设新闻官广开言路；“向皇帝上书言事”为戊戌变法内容。"}, {"num": 2, "question": "戊戌维新运动发生的历史背景是（     ）。", "options": {"A": "资产阶级的改良思想迅速高涨", "B": "19世纪90年代以后中国民族资本主义有了初步发展", "C": "甲午战争的惨败造成了新的民族危机，激发了新的民族觉醒", "D": "新兴民族资产阶级迫切要求在中国发展资本主义"}, "type": "multiple", "answer": "ABCD", "explanation": "甲午战败引发空前民族危机并激发民族觉醒，19世纪90年代民族资本主义初步发展使新兴民族资产阶级迫切要求发展实业，加之改良思想高涨，共同促成维新运动。"}, {"num": 3, "question": "洋务运动的历史作用有（     ）。", "options": {"A": "给当时的中国带来了新的知识，使人们打开了眼界", "B": "对中国的早期工业和民族资本主义的发展起了某些促进作用", "C": "开办了一批新式学堂，派出了最早的官派留学生，这是中国近代教育的开始", "D": "对旧观念有冲击的作用"}, "type": "multiple", "answer": "ABCD", "explanation": "洋务运动虽未使中国走上富强，但引进了西方近代科技知识、冲击了封建守旧观念，创办新式学堂与留学教育开启近代教育，客观上刺激了早期工业和民族资本主义发展。"}, {"num": 4, "question": "太平天国农民战争爆发的历史背景有（     ）。", "options": {"A": "由于西方资本主义的入侵，民族危机加深", "B": "由于西方资本主义的入侵，中国的农业和家庭手工业相结合的自然经济逐渐解体", "C": "各级官吏在征收钱粮时往往浮收勒扣，横征暴敛，农民的负担更为加重", "D": "鸦片贸易在战后进一步泛滥，导致白银外流、银贵钱贱的现象更加严重，又额外增加了农民的负担"}, "type": "multiple", "answer": "ABCD", "explanation": "鸦片战争后列强入侵加深民族危机，洋货输入加速自然经济解体导致大量农民破产，加之鸦片贸易泛滥造成银贵钱贱、清朝官吏横征暴敛，激化了社会矛盾。"}, {"num": 5, "question": "《天朝田亩制度》不切实际的空想性质主要体现在（     ）。", "options": {"A": "它描绘的是一种理想天国", "B": "它描绘的是一个没有商品交换的和绝对平均的社会", "C": "它描绘的仍然是闭塞的自给自足的自然经济", "D": "它描绘的是小农业和家庭手工业相结合的传统生活方式"}, "type": "multiple", "answer": "ABCD", "explanation": "《天朝田亩制度》力图在生产力低下的小农与家庭手工业结合基础上，废除商品交换、实行绝对平均分配，这种闭塞的理想天国违背社会发展规律，具有空想性。"}, {"num": 6, "question": "关于维新派与守旧派论战表述正确的有（     ）。", "options": {"A": "论战所涉及的领域十分广泛，进一步开阔了新型知识分子的眼界", "B": "西方资产阶级社会政治学说在中国得到进一步的传播", "C": "解放了人们长期受到束缚的思想", "D": "资产阶级思想与封建主义思想在中国的第一次正面交锋"}, "type": "multiple", "answer": "ABCD", "explanation": "维新派与守旧派论战实质是资产阶级思想与封建主义思想在中国的首次正面交锋，广泛传播了西方社会政治学说，开阔了知识分子眼界，起了思想解放和舆论准备作用。"}, {"num": 7, "question": "洋务派举办的洋务事业主要有（     ）。", "options": {"A": "兴办近代企业", "B": "“仿行预备立宪”", "C": "创办新式学堂，派遣留学生", "D": "建立新式海陆军"}, "type": "multiple", "answer": "ACD", "explanation": "洋务派举办的洋务事业主要包括兴办近代军事和民用企业、建立新式海陆军、创办新式学堂与派遣留学生三方面；“仿行预备立宪”是20世纪初清末“新政”内容。"}, {"num": 8, "question": "近代对国家出路的早期探索是（     ）。", "options": {"A": "洋务运动", "B": "维新运动", "C": "太平天国农民战争", "D": "新文化运动"}, "type": "multiple", "answer": "ABC", "explanation": "《纲要》第二章“对国家出路的早期探索”主要指辛亥革命前农民阶级太平天国运动、地主阶级洋务运动与资产阶级维新运动；新文化运动属于五四前后思想解放运动。"}, {"num": 9, "question": "洋务运动失败的主要原因有（     ）。", "options": {"A": "洋务运动具有封建性", "B": "洋务运动支持资本主义的发展", "C": "洋务企业的管理具有腐朽性", "D": "洋务运动对外国具有依赖性"}, "type": "multiple", "answer": "ACD", "explanation": "洋务运动失败的主因包括：以“中体西用”为指导具有封建性，技术资金等对外国具有依赖性，官督商办企业管理具有腐朽性；洋务派并未真心支持民间民族资本主义。"}, {"num": 10, "question": "“百日维新”的内容主要有（     ）。", "options": {"A": "保护、奖励农工商业和交通采矿业", "B": "创设京师大学堂，各省书院改为高等学堂", "C": "改革行政机构，裁撤闲散、重叠机构", "D": "裁减旧式绿营兵，改练新式陆军"}, "type": "multiple", "answer": "ABCD", "explanation": "“百日维新”诏书涵盖政治（裁撤冗员、广开言路）、经济（鼓励农工商矿）、文教（创设京师大学堂、改革科举）及军事（裁减绿营、改练新式陆军）等多方面改革。"}], "judge": [{"num": 1, "question": "《资政新篇》是一个具有资本主义色彩的方案。", "type": "judge", "answer": "正确", "explanation": "1859年，洪仁玕所提出的《资政新篇》，其主要内容是：在政治方面，主张加强中央集权，并学习西方，制定法律、制度。在经济方面，主张发展近代工矿、交通、邮政、银行等事业，奖励科技发明和机器制造，提倡资本主义的雇佣劳动制度。在思想文化方面，设立新闻馆，破除陈规陋习，提倡兴办学校、医院和社会福利事业。在外交方面，主张同外国平等交往、自由通商，但严禁鸦片进口，强调外国人不得干涉天朝内政。\n限于当时的历史条件，《资政新篇》未能实施。尽管如此，但仍然不能否认它的重大历史意义。因为它是近代中国第一个从政治、经济、文化以至社会生活等方面全面向西方学习的纲领性文献，在近代中国先进人物向西方寻找救国救民真理的历程中，是一个里程碑。"}, {"num": 2, "question": "太平军所进行的战争，是一次反对清政府腐朽统治和地主阶级压迫、剥削的正义战争。", "type": "judge", "answer": "正确", "explanation": "1843年，洪秀全为了反对清政府的腐朽统治，撷取原始基督教教义中反映下层民众要求的平等思想和某些宗教仪式，从农民斗争的需要出发，加以改造，创立了拜上帝教。随后，他从家乡广东进入广西，利用拜上帝教发动和组织群众。\n1851年1月，洪秀全率拜上帝教教众在广西省桂平县金田村发动起义，建号太平天国。随后，太平军从广西经湖南、湖北、江西、安徽，一直打到江苏，席卷6省。太平军在进军的征途中，坚决镇压和打击官僚、豪绅、地主，焚烧衙门、粮册、田契、借券，有力地冲击了封建统治秩序。太平军纪律严明，所过之处，“以攫得衣物散给贫者……谓将来概免租赋三年”。这使太平军受到群众的欢迎和拥护。因此，太平天国起义得到了迅速的发展。1853年3月，占领南京，定为首都，改名天京，正式宣告太平天国农民政权的建立。\n因此，太平军所进行的战争，是一次反对清政府腐朽统治和地主阶级压迫、剥削的正义战争。"}, {"num": 3, "question": "维新派与守旧派的论战，主要围绕“要不要变法；要不要兴民权、设议院，实行君主立宪；要不要废八股、改科举和兴西学”等问题展开。", "type": "judge", "answer": "正确", "explanation": "维新派和守旧派之间的论战主要围绕以下三个问题展开：\n第一，要不要变法。守旧势力坚持“祖宗之法不可变”，而维新派则根据西方进化论的观点，认为自然界和人类社会都是不断发展变化的。他们提出，“变者天下之公理也”。只有维新变法，革除积弊，才能挽救中国所面临的危亡局面，以图求存和自强。\n第二，要不要兴民权、设议院，实行君主立宪。守旧派认为，“民权之说无一益而有百害”。维新派运用西方资产阶级政治学说，对封建专制制度进行批判，认为只有兴民权、设议院，实行君主立宪，才是当时中国理想的政治方案。\n第三，要不要废八股、改科举和兴西学。守旧派把西方近代科学技术斥之为“奇技淫巧”。维新派痛斥科举制度是统治者“牢笼天下”的愚民政策，要求废八股、改科举和兴西学。\n维新派和守旧派的论战，实质上是资产阶级思想与封建主义思想在中国的第一次正面交锋。论战涉及的领域十分广泛。通过这场论战，进一步开阔了知识分子的眼界，解放了思想，为维新变法运动作了思想舆论的准备。"}, {"num": 4, "question": "戊戌维新是一场资产阶级性质的改良运动。", "type": "judge", "answer": "正确", "explanation": "第一，从背景和条件来看：戊戌变法是在民族危机空前严重，民族资本主义初步发展，民族资产阶级开始作为一支新的力量登上政治舞台的背景和条件下发生的，其目的是挽救民族危亡、发展资本主义。因而它是一场资产阶级性质的运动。\n第二，从纲领和内容来看：光绪帝在变法过程中颁布了一系列变法法令，尤其是政治、经济方面的措施，适应了资产阶级参与政权、发展资本主义的要求，具有明显的资本主义性质。"}, {"num": 5, "question": "洋务运动并未实现中国向现代社会的转型，因此对其评价不宜过高。", "type": "judge", "answer": "错误", "explanation": "洋务运动的主流，并不是要使中国朝着独立的资本主义方向发展，这是因为：首先，洋务运动具有封建性。其次，洋务运动对西方列强具有依赖性。再次，洋务运动具有腐朽性。但是，洋务运动利用国家权力集中力量优先发展军事工业，同时也发展若干民用工业，在客观上对中国的早期工业和民族资本主义的发展起了某些促进作用。\n尽管洋务运动不可能将中国引向独立的资本主义道路，但仍然应肯定其在中国现代化进程中的贡献和地位。"}, {"num": 6, "question": "洋务派主张改变封建科举制度，以培养洋务人才。", "type": "judge", "answer": "错误", "explanation": "洋务运动的指导思想是“中学为体，西学为用”，只主张学习和引进西方的近代军事和工业等方面的科技，不主张变革中国的封建政治上层建筑。因而洋务派虽然主张培养洋务人才，但不愿意改变封建科举制度。"}]}, {"chapter": 3, "title": "第三章 辛亥革命与君主专制制度的终结", "single": [{"num": 1, "question": "1905年11月，在同盟会机关报《民报》发刊词中，孙中山将同盟会的纲领概括为民族主义、民权主义、民生主义，后被称为三民主义，其中民权主义的内容是（     ）。", "options": {"A": "平均地权", "B": "节约资本", "C": "创立民国", "D": "驱除鞑虏，恢复中华"}, "type": "single", "answer": "C", "explanation": "1905年11月《民报》发刊词中，“创立民国”对应民权主义，即推翻帝制建共和；“驱除鞑虏，恢复中华”属民族主义，“平均地权”属民生主义。"}, {"num": 2, "question": "武昌起义前同盟会领导的影响最大的武装起义是（     ）。", "options": {"A": "黄花岗起义", "B": "南昌起义", "C": "萍浏醴起义", "D": "镇南关起义"}, "type": "single", "answer": "A", "explanation": "1911年4月27日黄兴率队发动广州起义（黄花岗起义），是武昌起义前同盟会领导的影响最大的武装起义；萍浏醴起义为首次，镇南关起义在1907年。"}, {"num": 3, "question": "中国历史上第一个比较完整而明确的资产阶级民主革命纲领是（     ）。", "options": {"A": "《变法通义》", "B": "《天朝田亩制度》", "C": "《资政新篇》", "D": "三民主义学说"}, "type": "single", "answer": "D", "explanation": "1905年孙中山提出的三民主义学说，是中国近代史上第一个比较完整而明确的资产阶级民主革命纲领；《天朝田亩制度》与《资政新篇》属太平天国文献。"}, {"num": 4, "question": "袁世凯窃夺辛亥革命成果后，1914年5月炮制了（     ）。", "options": {"A": "《戒严法》", "B": "《钦定宪法大纲》", "C": "《中华民国约法》", "D": "《暂行新刑律》"}, "type": "single", "answer": "C", "explanation": "1914年5月袁世凯炮制《中华民国约法》（“袁记约法”），以总统制取代内阁制、取消国会，为复辟帝制铺路；《钦定宪法大纲》系清政府1908年颁布。"}, {"num": 5, "question": "标志着以慈禧太后为首的清政府已彻底放弃了抵抗外国侵略者的念头，甘为“洋人的朝廷”的不平等条约是（     ）。", "options": {"A": "《南京条约》", "B": "《马关条约》", "C": "《辛丑条约》", "D": "《北京条约》"}, "type": "single", "answer": "C", "explanation": "1901年清政府签订《辛丑条约》，承诺严禁中国人民反帝斗争，标志着以慈禧太后为首的清政府彻底放弃抵抗，甘当帝国主义统治中国的“洋人的朝廷”。"}, {"num": 6, "question": "中国的资产阶级民主革命是以孙中山为代表的（     ）首先发动的。", "options": {"A": "小资产阶级", "B": "资产阶级革命派", "C": "资产阶级维新派", "D": "大地主大资产阶级"}, "type": "single", "answer": "B", "explanation": "中国资产阶级民主革命由孙中山为代表的资产阶级革命派首先发动，他们主张用武装起义推翻清政府；维新派主张君主立宪的改良道路，未发动民主革命。"}, {"num": 7, "question": "三民主义中，民生主义在当时指的是（     ）。", "options": {"A": "驱除鞑虏，恢复中华", "B": "创立民国", "C": "平均地权", "D": "无处不均匀，无人不饱暖"}, "type": "single", "answer": "C", "explanation": "1905年三民主义中，民生主义的核心内容是“平均地权”，即核定地价、涨价归公，旨在解决土地与社会贫富问题；D项出自太平天国《天朝田亩制度》。"}, {"num": 8, "question": "1905年至1907年间，围绕中国究竟是采用革命手段还是改良方式这个问题，革命派与改良派展开了一场大论战，双方论战的焦点是（     ）。", "options": {"A": "要不要以革命手段推翻清王朝", "B": "要不要平均地权", "C": "要不要推翻帝制，实行共和", "D": "要不要进行社会革命"}, "type": "single", "answer": "A", "explanation": "1905—1907年革命派与改良派论战围绕三大问题展开，其中最核心的焦点是要不要以革命手段推翻清王朝，而推翻帝制与社会革命则是论战的另外两项议题。"}, {"num": 9, "question": "中华民国南京临时政府是（     ）。", "options": {"A": "无产阶级占主导地位的政权", "B": "各阶级联合执政的政府", "C": "资产阶级共和国性质的革命政权", "D": "大地主大资产阶级专制政府"}, "type": "single", "answer": "C", "explanation": "1912年成立的南京临时政府是资产阶级共和国性质的革命政权，资产阶级革命派在人员构成与施政纲领上占主导地位，集中体现了资产阶级的政治经济诉求。"}, {"num": 10, "question": "1912年1月1日，孙中山在（     ）宣誓就职，宣告中华民国正式成立。", "options": {"A": "北京", "B": "上海", "C": "南京", "D": "广州"}, "type": "single", "answer": "C", "explanation": "1912年1月1日，孙中山在南京宣誓就任临时大总统，宣告中华民国临时政府正式成立，改用公历，以中华民国纪年，1912年为民国元年。"}, {"num": 11, "question": "以孙中山为代表的资产阶级革命派发动资产阶级民主革命，这个阶级的阶级基础是（     ）。", "options": {"A": "反对外来势力的力量", "B": "小资产阶级的力量", "C": "农民阶级的力量", "D": "民族资产阶级"}, "type": "single", "answer": "D", "explanation": "19世纪末20世纪初中国民族资本主义初步发展，民族资产阶级队伍壮大，成为资产阶级革命派发动民主革命的阶级基础；小资产阶级与知识分子是重要力量。"}, {"num": 12, "question": "挫败袁世凯复辟帝制阴谋的运动是（     ）。", "options": {"A": "二次革命", "B": "第二次护法运动", "C": "护国运动", "D": "第一次护法运动"}, "type": "single", "answer": "C", "explanation": "1915年底袁世凯复辟帝制，蔡锷等人在云南组织护国军发起护国运动，迫使袁世凯取消帝制；二次革命旨在反袁独裁，两次护法运动旨在维护《临时约法》。"}, {"num": 13, "question": "清末“预备立宪”的根本目的在于（    ）。", "options": {"A": "发展资本主义", "B": "延续清政府的统治", "C": "仿效欧美政体", "D": "缓和阶级矛盾"}, "type": "single", "answer": "B", "explanation": "1906年清政府宣布“预备仿行宪政”，其根本目的在于抵制革命、消除危机、延续清王朝摇摇欲坠的封建专制统治，1911年“皇族内阁”暴露了其骗局本质。"}, {"num": 14, "question": "辛亥革命的失败是指（     ）。", "options": {"A": "没有完成反帝反封建的任务", "B": "没有推翻清政府的统治", "C": "没有打击帝国主义的在华势力", "D": "没有促进中国革命的向前发展"}, "type": "single", "answer": "A", "explanation": "辛亥革命虽推翻清王朝、建立民国，但胜利果实被袁世凯窃取，没有完成反帝反封建的根本任务，中国半殖民地半封建社会的性质没有得到根本改变。"}, {"num": 15, "question": "标志着中国资产阶级民主革命进入了一个新阶段的是（     ）。", "options": {"A": "三民主义的提出", "B": "中国同盟会的成立", "C": "广州起义", "D": "兴中会的成立"}, "type": "single", "answer": "B", "explanation": "1905年8月在东京成立的中国同盟会是近代中国第一个领导资产阶级革命的全国性政党，它的成立标志着中国资产阶级民主革命进入了一个新的历史阶段。"}, {"num": 16, "question": "袁世凯建立的北洋军阀政权代表的是（     ）。", "options": {"A": "无产阶级和广大人民的利益", "B": "大地主和买办资产阶级的利益", "C": "大资产阶级的利益", "D": "民族资本家和中小资产阶级的利益"}, "type": "single", "answer": "B", "explanation": "袁世凯窃取辛亥革命果实后建立北洋军阀政权，在政治上实行专制独裁，对外投靠帝国主义，其政权本质上代表帝国主义支持下的大地主和买办资产阶级利益。"}, {"num": 17, "question": "1917年6月，（　　）率军北上，拥清废帝溥仪复辟。", "options": {"A": "张勋", "B": "冯国璋", "C": "康有为", "D": "段祺瑞"}, "type": "single", "answer": "A", "explanation": "1917年6月，北洋军阀张勋借调停“府院之争”率军入京，联合康有为拥立清废帝溥仪复辟，史称“张勋复辟”；随后被段祺瑞组织的“讨逆军”迅速镇压。"}, {"num": 18, "question": "“驱除鞑虏，恢复中华，创立民国，平均地权”是同盟会的（    ）。", "options": {"A": "思想主张", "B": "政治纲领", "C": "文化主张", "D": "社会生活纲领"}, "type": "single", "answer": "B", "explanation": "1905年中国同盟会成立时，以“驱除鞑虏，恢复中华，创立民国，平均地权”十六字作为政治纲领，后经孙中山在《民报》发刊词中阐发为三民主义学说。"}, {"num": 19, "question": "包括孙中山在内许多中国革命先驱者早年也曾尝试采取和平的手段来推进中国的变革与进步。下列历史事实中反映孙中山先生这一尝试的是（   ）。", "options": {"A": "1905年8月20日，孙中山和黄兴、宋教仁等人在日本东京成立中国同盟会", "B": "1905年至1907年间，围绕中国究竟是采用革命手段还是改良方式这个问题，革命派与改良派进行论战", "C": "1894年11月，孙中山在檀香山组建了兴中会", "D": "1894年，孙中山北上京津上书李鸿章，提出“人能尽其才，地能尽其利，物能尽其用，货能畅其流”的主张"}, "type": "single", "answer": "D", "explanation": "1894年孙中山北上天津上书李鸿章，提出“人能尽其才”等改良建议，是其早年和平改革的尝试；遭冷遇后他转向武装革命，同年在檀香山创立兴中会。"}, {"num": 20, "question": "1905年11月，孙中山将同盟会纲领概括为民族、民权、民生三大主义的文章是（     ）。", "options": {"A": "《革命军》", "B": "《民报》发刊词", "C": "《警世钟》", "D": "《猛回头》"}, "type": "single", "answer": "B", "explanation": "1905年11月，孙中山在同盟会机关报《民报》发刊词中首次将同盟会十六字纲领概括为民族、民权、民生三大主义；《革命军》等则是早期的革命宣传书籍。"}, {"num": 21, "question": "科举制是清政府在（    ）中废除的。", "options": {"A": "戊戌变法", "B": "“预备仿行宪政”", "C": "洋务运动", "D": "清末“新政”"}, "type": "single", "answer": "D", "explanation": "1901年起清政府推行“新政”，并在1905年下诏宣布自1906年起正式废除延续千年的科举制度；戊戌变法仅废除八股改试策论，并未彻底废除科举。"}, {"num": 22, "question": "三民主义中，民族主义包括（    ）。", "options": {"A": "创立民国", "B": "平均地权", "C": "联俄、联共、扶助农工", "D": "驱除鞑虏，恢复中华"}, "type": "single", "answer": "D", "explanation": "旧三民主义中，民族主义即“驱除鞑虏，恢复中华”，意在推翻清政府统治、实现民族独立；“创立民国”属民权，“平均地权”属民生，C项属三大政策。"}, {"num": 23, "question": "1911年，掀起辛亥革命高潮的起义是（     ）。", "options": {"A": "河口起义", "B": "广州起义", "C": "惠州起义", "D": "武昌起义"}, "type": "single", "answer": "D", "explanation": "1911年10月10日湖北新军中的共进会与文学社发动武昌起义，迅速席卷全国各省，掀起了辛亥革命的高潮；惠州、河口、广州起义均发生在此之前。"}, {"num": 24, "question": "辛亥革命失败的根本原因是（     ）。", "options": {"A": "中外反动势力的联合镇压", "B": "没有发动人民群众", "C": "中国封建势力的强大", "D": "在帝国主义时代，在半殖民地半封建的中国，资本主义的建国方案是行不通的"}, "type": "single", "answer": "D", "explanation": "辛亥革命失败固然受中外反动势力联合镇压及未发动群众等主客观因素影响，但根本原因在于帝国主义时代半殖民地半封建的中国，资本主义建国方案行不通。"}, {"num": 25, "question": "资产阶级革命派开展护国运动的主要原因是（     ）。", "options": {"A": "袁世凯解散国会", "B": "袁世凯指使刺杀宋教仁", "C": "袁世凯复辟帝制", "D": "袁世凯强迫国会选举他为正式大总统"}, "type": "single", "answer": "C", "explanation": "1915年12月袁世凯公然接受帝位、改元“洪宪”，悍然复辟帝制，激起全国人民强烈反对，蔡锷、唐继尧等在云南宣布独立，发动了旨在反帝制的护国运动。"}, {"num": 26, "question": "中国历史上第一部具有资产阶级共和国宪法性质的法典是（     ）。", "options": {"A": "《中华民国约法》", "B": "《中华民国临时约法》", "C": "《钦定宪法大纲》", "D": "《试训政纲领》"}, "type": "single", "answer": "B", "explanation": "1912年3月南京临时参议院颁布《中华民国临时约法》，确立主权在民、三权分立与国民平等原则，是中国历史上第一部资产阶级共和国宪法性质的法典。"}, {"num": 27, "question": "“平均地权”，就是孙中山所说的（    ）。", "options": {"A": "民族革命", "B": "社会革命", "C": "经济革命", "D": "政治革命"}, "type": "single", "answer": "B", "explanation": "孙中山将三民主义与三大革命对应：民族主义对应民族革命，民权主义对应政治革命（创立民国），民生主义的“平均地权”旨在消除贫富悬殊，即社会革命。"}, {"num": 28, "question": "20世纪中国第一次历史性巨变是（     ）。", "options": {"A": "新文化运动", "B": "辛亥革命", "C": "洋务运动", "D": "戊戌变法"}, "type": "single", "answer": "B", "explanation": "20世纪中国发生了三次历史性巨变：第一次是辛亥革命推翻帝制、建立共和；第二次是新中国成立与社会主义制度确立；第三次是改革开放与现代化建设。"}], "multiple": [{"num": 1, "question": "袁世凯称帝败亡之后，中国陷入了军阀割据的局面，造成这种局面的深刻原因是（    ）。", "options": {"A": "尊孔复古思潮猖獗", "B": "袁世凯炮制了《中华民国约法》", "C": "帝国主义国家在中国采取划分势力范围的分裂剥削政策", "D": "中国主要是地方性的农业经济而没有形成统一的资本主义市场"}, "type": "multiple", "answer": "CD", "explanation": "军阀割据的深刻根源有二：社会经济上，中国以地方性自给农业经济为主，未形成统一资本主义市场；外部环境上，各帝国主义划分势力范围并分别扶植代理人。"}, {"num": 2, "question": "孙中山发动的武装反袁的“二次革命”失败的原因有（    ）。", "options": {"A": "国民党内部意见不一致", "B": "国民党具有强烈的宗派性", "C": "国民党方面缺乏兵力和财力", "D": "北洋军阀在军事上占绝对优势"}, "type": "multiple", "answer": "ACD", "explanation": "1913年“二次革命”迅速失败，原因在于国民党内部意见分歧且组织涣散，同时缺乏足够的兵力与财力支撑，而袁世凯掌控的北洋军阀在军事上占绝对优势。"}, {"num": 3, "question": "辛亥革命的发生具有历史的必然性，它是（    ）。", "options": {"A": "社会矛盾激化的结果", "B": "中国人民争取民族独立、振兴中华深切愿望的集中反映", "C": "民族危机加深的结果", "D": "中国人民为救亡图存而前赴后继顽强斗争的集中体现"}, "type": "multiple", "answer": "ABCD", "explanation": "辛亥革命爆发具有深刻的历史必然性：它既是20世纪初民族危机空前加深、社会矛盾急剧激化的产物，也是中国人民争取民族独立、救亡图存顽强斗争的集中体现。"}, {"num": 4, "question": "革命派驳斥改良派认为革命要“杀人流血”“破坏一切”而不可革命的说法，指出（    ）。", "options": {"A": "不进行革命，容忍清王朝在中国的统治，中国人民将长期地遭受难堪的痛苦和作出更大的牺牲", "B": "人们在革命过程中所付出的努力，乃至作出的牺牲，是以换取历史的进步作为补偿的", "C": "进行革命，固然会有牺牲", "D": "不是“国民恶劣”，而是“政府恶劣”"}, "type": "multiple", "answer": "ABC", "explanation": "革命派针对改良派“革命招致流血破坏”的论调，指出革命虽有牺牲，但能以短暂代价换取历史进步，若容忍清廷统治人民将遭更大痛苦；D项属驳斥“民智未开论”。"}, {"num": 5, "question": "辛亥革命的历史意义是（     ）。", "options": {"A": "结束了统治中国两千多年的封建君主专制制度，建立了中国历史上第一个资产阶级共和政府", "B": "推翻了封建势力的政治代表、帝国主义在中国的代理人清王朝的统治，沉重打击了中外反动势力", "C": "推动了中国人民的思想解放", "D": "促使中国的社会经济、思想习惯和社会风俗等方面发生了新的积极变化"}, "type": "multiple", "answer": "ABCD", "explanation": "辛亥革命推翻清王朝统治，终结两千多年封建君主专制，建立首个资产阶级共和政体，沉重打击中外反动势力，并推动了思想解放与社会经济、风俗的积极变革。"}, {"num": 6, "question": "1912年3月中华民国临时参议院颁布的《中华民国临时约法》是中国历史上第一部具有资产阶级共和国宪法性质的法典。毛泽东曾称赞它“带有革命性、民主性”。其“革命性、民主性”主要体现在（     ）。", "options": {"A": "它不承认清政府与列强签订的一切不平等条约", "B": "它以根本大法的形式废除了封建君主专制制度", "C": "它规定中华民国之主权属于国民全体", "D": "它规定中华民国国民一律平等"}, "type": "multiple", "answer": "BCD", "explanation": "《临时约法》以根本大法形式废除封建君主专制，规定主权属于国民全体、国民一律平等及各项自由权利，体现革命性与民主性；临时政府曾承认清廷既有条约，故排除A。"}, {"num": 7, "question": "革命派与改良派的论战暴露了革命派在思想理论方面的弱点，具体表现在（  ）", "options": {"A": "不敢彻底地反帝", "B": "所说的“国民”，主要指资产阶级及其知识分子，不是广大群众", "C": "具有封建性", "D": "对地主阶级持妥协态度"}, "type": "multiple", "answer": "ABD", "explanation": "革命派与改良派论战暴露了其阶级局限：不敢提出彻底反帝口号、忽视广大群众而仅把“国民”限于资产阶级及知识分子、缺乏彻底反封建勇气而对地主阶级妥协。"}, {"num": 8, "question": "资产阶级革命派的骨干力量是（     ）。", "options": {"A": "小资产阶级知识分子", "B": "工农阶级", "C": "地主阶级", "D": "资产阶级知识分子"}, "type": "multiple", "answer": "AD", "explanation": "近代中国资产阶级革命派以民族资产阶级为阶级基础，而其骨干力量主要是一批接收了西方民主思想、忧国忧民的资产阶级知识分子和小资产阶级知识分子。"}, {"num": 9, "question": "袁世凯篡夺辛亥革命胜利果实的主要原因是（     ）。", "options": {"A": "资产阶级的软弱性", "B": "袁世凯假意赞成共和", "C": "帝国主义和国内封建势力的支持", "D": "袁世凯拥有强大的军事力量"}, "type": "multiple", "answer": "ABCD", "explanation": "袁世凯能窃取革命果实，既因其手握北洋重兵并施展假意赞成共和的两面手法，也获帝国主义与国内封建势力支持，更根源于中国民族资产阶级自身的软弱妥协性。"}, {"num": 10, "question": "辛亥革命与戊戌变法的不同之处是，辛亥革命（      ）。", "options": {"A": "以挽救民族危机、发展资本主义为目的", "B": "没有改变中国的社会性质", "C": "采用了革命的方式", "D": "改变了中国的国体"}, "type": "multiple", "answer": "CD", "explanation": "两者皆以挽救危亡、发展资本主义为目标且均未改变社会性质；不同之处在于，辛亥革命采取武装暴力革命手段，并推翻帝制建立共和，根本改变了中国的国体。"}], "judge": [{"num": 1, "question": "袁世凯的去世是造成北洋军阀迅速分裂的根本原因。", "type": "judge", "answer": "错误", "explanation": "袁世凯去世，北洋军阀失去总头目，固然是造成北洋军阀迅速分裂的重要原因，但根本上在于帝国主义划分势力范围的分裂剥削政策和地方性农业经济为军阀割据提供了物质基础。"}, {"num": 2, "question": "孙中山所说的政治革命就是民权主义。", "type": "judge", "answer": "正确", "explanation": "民权主义的内容是“创立民国”，即推翻封建君主专制制度，建立资产阶级民主共和国。这就是孙中山所说的政治革命。政治革命的目的是建立民国。"}, {"num": 3, "question": "《中华民国临时约法》是中国历史上第一部具有资产阶级共和国宪法性质的法典。", "type": "judge", "answer": "正确", "explanation": "《中华民国临时约法》规定，“中华民国之主权属于国民全体而以参议院、临时大总统、国务员、法院行使其统治权”。《中华民国临时约法》规定，法院行使司法权，参议院行使立法权，参议院有弹劾大总统和国务员的权力。《中华民国临时约法》还规定，中华民国国民一律平等，享有人身、财产、集会、结社、出版、言论等自由，享有请愿、陈诉、考试、选举和被选举等民主权利。这样，《中华民国临时约法》以根本大法的形式废除了两千年来的封建君主专制制度，确认了资产阶级共和国的政治制度。因此，它是中国历史上第一部具有资产阶级共和国宪法性质的法典。"}, {"num": 4, "question": "中国同盟会政纲是中国近代史上第一次提出的彻底的反帝反封建的革命纲领。", "type": "judge", "answer": "错误", "explanation": "中国同盟会政纲是一个比较完全的资产阶级民主革命纲领，但不是一个彻底的资产阶级民主革命纲领。它没有提出明确反帝的口号，缺乏彻底反对封建主义的内容，又缺乏依靠和发动人民的精神。中国共产党第二次全国代表大会提出的民主革命纲领是中国近代史上第一次提出的彻底的反帝反封建的民主革命纲领。"}]}, {"chapter": 4, "title": "第四章 开天辟地的大事变", "single": [{"num": 1, "question": "在五四运动中，（    ）发挥了决定性的作用。", "options": {"A": "学生群众", "B": "知识分子", "C": "民族资产阶级", "D": "工人阶级"}, "type": "single", "answer": "D", "explanation": "1919年6月5日起上海等地的工人阶级举行大规模政治罢工，成为五四运动后期的主力军，迫使北洋政府释放被捕学生并拒签和约，发挥了决定性作用。"}, {"num": 2, "question": "（    ）是中国民主革命的基本动力和主要依靠。", "options": {"A": "买办性的大资产阶级", "B": "地主阶级", "C": "民族资产阶级", "D": "工人、农民和城市小资产阶级"}, "type": "single", "answer": "D", "explanation": "在半殖民地半封建的中国，工人、农民和城市小资产阶级受压迫最深、人数最多，是中国民主革命的基本动力和主要依靠力量；民族资产阶级具有两面性。"}, {"num": 3, "question": "第一次国共合作后建立的军队叫做（    ）。", "options": {"A": "新四军", "B": "新式陆军", "C": "国民革命军", "D": "八路军"}, "type": "single", "answer": "C", "explanation": "1925年7月广州国民政府成立后，将所辖各军统一整编为国民革命军，成为北伐战争的武装主力；八路军与新四军是全民族抗战爆发后红军改编而成的。"}, {"num": 4, "question": "在民主革命时期，知识分子走向社会、与工农群众结合开始于（     ）。", "options": {"A": "五卅运动时期", "B": "一二·九运动时期", "C": "五四运动时期", "D": "戊戌变法时期"}, "type": "single", "answer": "C", "explanation": "五四运动中，青年学生和先进知识分子目睹工人阶级的伟大力量，开始走出书斋、深入工厂农村创办工人夜校与刊物，开启了知识分子与工农群众结合的历程。"}, {"num": 5, "question": "北伐战争对准的军阀是（     ）。 ①吴佩孚\t②孙传芳\t③张作霖\t④段祺瑞", "options": {"A": "②③④", "B": "①③④", "C": "①②③", "D": "①②③④"}, "type": "single", "answer": "C", "explanation": "1926年7月国民革命军出师北伐，主要打击帝国主义支持的北洋三大军阀势力，即盘踞两湖的吴佩孚、割据东南的孙传芳和盘踞东北及京津的张作霖。"}, {"num": 6, "question": "最能体现五四运动性质的口号是（     ）。", "options": {"A": "外争国权，内惩国贼", "B": "还我青岛", "C": "废除“二十一条”", "D": "拒绝在和约上签字"}, "type": "single", "answer": "A", "explanation": "“外争国权，内惩国贼”既反对帝国主义强权掠夺（反帝），又要求惩办曹汝霖、章宗祥、陆宗舆等亲日卖国军阀官僚（反封建），最全面体现了五四运动的性质。"}, {"num": 7, "question": "中国新民主主义革命必须实现的首要任务是（     ）。", "options": {"A": "反对帝国主义，打破外国垄断资本的控制", "B": "反对民族资本主义、改造民族资本", "C": "反对封建主义，进行土地制度的彻底改革", "D": "反对官僚资本主义、没收官僚资本"}, "type": "single", "answer": "A", "explanation": "近代中国最主要的矛盾是帝国主义与中华民族的矛盾，帝国主义也是封建势力的总后台，因此反对帝国主义、推翻其压迫与垄断控制是新民主主义革命的首要任务。"}, {"num": 8, "question": "对1924－1927年大革命性质的正确表述是（     ）。", "options": {"A": "资产阶级领导的反帝反封建的资产阶级民主革命", "B": "无产阶级领导的新民主主义革命", "C": "革命统一战线领导的反帝反封建的民主主义革命", "D": "中共领导的无产阶级革命"}, "type": "single", "answer": "C", "explanation": "1924—1927年大革命以国共合作为基础，是由工人、农民、城市小资产阶级和民族资产阶级组成的革命统一战线共同领导的反帝反封建的资产阶级民主革命。"}, {"num": 9, "question": "新旧民主主义革命的根本区别是（     ）。", "options": {"A": "革命性质不同", "B": "所处时代不同", "C": "领导阶级不同", "D": "领导方法不同"}, "type": "single", "answer": "C", "explanation": "新旧民主主义革命的革命对象与任务均是反帝反封建，但根本区别在于领导阶级不同：旧民主主义革命由资产阶级领导，新民主主义革命则由无产阶级领导。"}, {"num": 10, "question": "新文化运动兴起的标志是（     ）。", "options": {"A": "蔡元培“兼容并包”办学方针的采用", "B": "陈独秀在上海创办《青年杂志》", "C": "李大钊发表《庶民的胜利》", "D": "民主与科学口号的提出"}, "type": "single", "answer": "B", "explanation": "1915年9月陈独秀在上海创办《青年杂志》（后改名《新青年》），高举民主与科学两面大旗向封建礼教宣战，标志着中国近代史上新文化运动的正式兴起。"}, {"num": 11, "question": "使第一次工人运动由高潮转向低潮的事件是（     ）。", "options": {"A": "上海工人罢工", "B": "二七惨案", "C": "长辛店工人罢工", "D": "五卅惨案"}, "type": "single", "answer": "B", "explanation": "1923年2月7日军阀吴佩孚血腥镇压京汉铁路工人大罢工，制造“二七惨案”，使1922年1月至1923年2月的第一次工人运动高潮暂时转入低潮。"}, {"num": 12, "question": "中国共产党早期组织领导的第一个工会是（     ）。", "options": {"A": "武汉工会", "B": "上海机器工会", "C": "长辛店工人俱乐部", "D": "长沙工会"}, "type": "single", "answer": "B", "explanation": "1920年11月，上海共产党早期组织领导成立了上海机器工会，这是中国共产党早期组织领导建立的第一个工会，并创办《伙友》周刊开展工人运动。"}, {"num": 13, "question": "在1919年五四运动至1949年新中国成立以前这个时期，中国的社会性质是（    ）。", "options": {"A": "半殖民地半封建社会", "B": "新民主主义社会", "C": "资本主义社会", "D": "社会主义社会"}, "type": "single", "answer": "A", "explanation": "1919年至1949年虽进入新民主主义革命时期，但革命任务尚未完成，帝国主义侵略与封建剥削依然存在，中国整体上仍处于半殖民地半封建社会状态。"}, {"num": 14, "question": "马克思主义与中国工人运动相结合过程的体现是（     ）。", "options": {"A": "先进知识分子与农民群众相结合", "B": "农民群众与工人群众相结合", "C": "小资产阶级与工人群众相结合", "D": "先进知识分子与工人群众相结合"}, "type": "single", "answer": "D", "explanation": "马克思主义不会自发产生于工人运动中，必须由掌握科学理论的先进知识分子深入工人群众开展宣传与组织工作，这一过程集中体现为知识分子与工人群众相结合。"}, {"num": 15, "question": "1920年8月，陈独秀、李汉俊、李达等人在（     ）成立了中国工人阶级政党最早的组织。", "options": {"A": "武汉", "B": "广州", "C": "上海", "D": "北京"}, "type": "single", "answer": "C", "explanation": "1920年8月，陈独秀、李汉俊、李达等人在上海法租界成立共产党早期组织（初称“共产党”），成为中国工人阶级政党最早的组织，随后各地相继组建。"}, {"num": 16, "question": "毛泽东在《反对党八股》中指出，前期新文化运动的领导人物“对于现状，对于历史，对于外国事物，……所谓坏就是绝对的坏，一切皆坏；所谓的好，就是绝对的好，一切皆好”。造成这种状况的主要原因是他们（     ）。", "options": {"A": "没有马克思主义的批判精神", "B": "没有接受俄国十月革命的经验", "C": "脱离广大人民群众", "D": "一定程度上受到封建思想的束缚"}, "type": "single", "answer": "A", "explanation": "前期新文化运动倡导者仍属资产阶级激进民主主义者，尚未掌握马克思主义唯物辩证法这一科学批判武器，因此在对待中西文化问题上容易产生形式主义的绝对化偏向。"}, {"num": 17, "question": "在长时间里，（    ）是半殖民地半封建的中国社会中占统治地位的力量。", "options": {"A": "工人阶级", "B": "地主阶级与买办性的大资产阶级", "C": "农民阶级", "D": "民族资产阶级"}, "type": "single", "answer": "B", "explanation": "在半殖民地半封建的近代中国，地主阶级和依附于帝国主义的买办性大资产阶级相互勾结，共同构成反动统治阶级，长期掌握国家政权并压迫人民大众。"}, {"num": 18, "question": "宋庆龄说：“孙中山和共产党之间具有历史意义的合作不是偶然的，它是当时的国际局势和中国本身的内部条件造成的。”这里说的“内部条件”，主要是指（     ）。", "options": {"A": "中国共产党总结了经验教训正在积极寻找同盟者", "B": "国民党是中国各政党中比较革命的民主派", "C": "一战后，中国民族工业重新受到列强压制", "D": "“打倒列强，除军阀”成为全国人民的共同心愿"}, "type": "single", "answer": "D", "explanation": "1924年国共合作的国内条件在于帝国主义与北洋军阀的黑暗统治激起全国民愤，“打倒列强，除军阀”成为全国人民的共同心愿，为革命统一战线奠定了基础。"}, {"num": 19, "question": "下列属于中共一大通过的党纲内容的是（     ）。", "options": {"A": "统一中国为真正的民主共和国", "B": "联合共产国际", "C": "消除内乱，打倒军阀", "D": "推翻帝国主义压迫"}, "type": "single", "answer": "B", "explanation": "1921年中共一大通过的首个党纲明确提出推翻资产阶级、实行无产阶级专政、废除私有制及联合共产国际（第三国际）；消除内乱、反帝反封建均由中共二大提出。"}, {"num": 20, "question": "新文化运动对中国革命产生的最深刻的影响是（     ）。", "options": {"A": "后期传播社会主义思想，成为知识分子拯救国家改造社会的思想武器", "B": "弘扬了民主和科学，推动了自然科学发展", "C": "动摇封建思想的统治地位", "D": "对五四运动的爆发起了宣传作用"}, "type": "single", "answer": "A", "explanation": "十月革命后新文化运动发展为以传播马克思主义为主流的思想运动，为李大钊等先进知识分子提供了救国改造的思想武器，孕育了中国共产党的诞生。"}, {"num": 21, "question": "在1919年五四运动至1949年新中国成立以前这个时期，反帝反封建斗争的主力是（    ）。", "options": {"A": "农民", "B": "民族资产阶级", "C": "工人", "D": "知识分子"}, "type": "single", "answer": "A", "explanation": "在半殖民地半封建的近代中国，农民占全国人口绝大多数且受帝国主义和封建主义残酷压榨，是无产阶级最可靠的同盟军，也是反帝反封建民主革命的主力军。"}, {"num": 22, "question": "1922年7月，中国共产党第二次全国代表大会第一次明确提出（     ）。", "options": {"A": "同中国国民党建立统一战线的策略", "B": "彻底的反帝反封建的民主革命纲领", "C": "坚持共产党领导权和巩固工农联盟的总方针", "D": "发动武装起义、开展土地革命的策略方针"}, "type": "single", "answer": "B", "explanation": "1922年7月中共二大科学分析了中国社会性质与革命对象，制定了党的最低纲领，在中国近代史上第一次明确提出了彻底的反帝反封建的民主革命纲领。"}, {"num": 23, "question": "北伐战争期间，中国人民取得反帝斗争的一次重大胜利的事件是（     ）。", "options": {"A": "汉口、九江人民收回英租界", "B": "废除不平等条约", "C": "废除领事裁判权", "D": "收回关税自主权"}, "type": "single", "answer": "A", "explanation": "1927年1月，在北伐军胜利进军和高涨的群众运动推动下，汉口、九江人民英勇斗争并由武汉国民政府正式收回两地英租界，是北伐期间反帝斗争的重大胜利。"}, {"num": 24, "question": "1924-1926年的中国国民党是一个（     ）。", "options": {"A": "工人、农民和小资产阶级的政治联盟", "B": "民族资产阶级的政党", "C": "工人、农民、城市小资产阶级和民族资产阶级的革命联盟", "D": "官僚资产阶级的政党"}, "type": "single", "answer": "C", "explanation": "1924年国民党一大接受反帝反封建主张并实行“联俄、联共、扶助农工”三大政策，允许共产党员以个人身份加入，使其改组为四个革命阶级的统一战线联盟。"}, {"num": 25, "question": "中国共产党第一次提出明确的反帝反封建的民主革命纲领是在（     ）。", "options": {"A": "中共“一大”会议上", "B": "《新青年》创刊号上", "C": "中共“二大”会议上", "D": "中共“三大”会议上"}, "type": "single", "answer": "C", "explanation": "1922年7月召开的中共二大区分了党的最高纲领与最低纲领，首次明确提出“消除内乱，打倒军阀”和“推翻国际帝国主义压迫”的彻底反帝反封建民主革命纲领。"}, {"num": 26, "question": "标志着中国新民主主义革命开端的是（     ）。", "options": {"A": "中国共产党的诞生", "B": "五四运动", "C": "新文化运动", "D": "辛亥革命"}, "type": "single", "answer": "B", "explanation": "1919年五四运动中中国工人阶级以独立姿态登上政治舞台，运动兼具彻底的反帝反封建性质并促进了马克思主义传播，标志着中国新民主主义革命的伟大开端。"}, {"num": 27, "question": "第一次国共合作正式形成的标志是（     ）。", "options": {"A": "中共一大的成功召开", "B": "中共二大的成功召开", "C": "国民党一大的成功召开", "D": "国民党二大的成功召开"}, "type": "single", "answer": "C", "explanation": "1924年1月在广州召开的国民党一大通过包含反帝反封建内容的新三民主义，确立“联俄、联共、扶助农工”三大政策，标志着第一次国共合作正式形成。"}, {"num": 28, "question": "第一次国共合作终于全面破裂的历史事件是（     ）。", "options": {"A": "“四一二”政变", "B": "“七一五”政变", "C": "马日事变", "D": "夏斗寅叛乱"}, "type": "single", "answer": "B", "explanation": "1927年“四一二”政变使大革命遭受局部失败，而同年7月15日汪精卫在武汉召开“分共”会议、发动“七一五”政变，则标志着第一次国共合作全面破裂。"}], "multiple": [{"num": 1, "question": "第一次国共合作得以实现的条件有（     ）。", "options": {"A": "“打倒列强除军阀”成为全国人民的共同愿望", "B": "中国国民党在当时各政党中“比较是革命的民主派”", "C": "中国共产党需要团结各种力量作为革命同盟军", "D": "共产国际提出了实行国共合作的建议"}, "type": "multiple", "answer": "ABCD", "explanation": "国共合作的实现源于时代合力：“打倒列强除军阀”成为全国民意，孙中山领导的国民党是当时比较革命的民主派，中共积极寻找同盟军，且共产国际提出了促进合作的建议。"}, {"num": 2, "question": "中国早期马克思主义思想运动的特点有（     ）。", "options": {"A": "注意从中国的实际出发，学习、运用马克思主义的理论", "B": "开始提出知识分子应当同劳动群众相结合的思想", "C": "重视对马克思主义基本理论的学习", "D": "明确地同第二国际的社会民主主义划清界限"}, "type": "multiple", "answer": "ABCD", "explanation": "中国早期马克思主义运动具备四大鲜明特点：重视基本理论学习、注意结合中国实际运用理论、开始提出知识分子同劳动群众结合，并明确同第二国际机会主义划清界限。"}, {"num": 3, "question": "在近代中国，民族资本主义经济的发展受到多方面的阻碍，主要有（    ）。", "options": {"A": "官僚资本的排挤", "B": "外国资本的压迫", "C": "军阀官僚政府的压榨", "D": "封建生产关系的束缚"}, "type": "multiple", "answer": "ABCD", "explanation": "在半殖民地半封建社会中，中国民族资本主义夹缝求生，主要受四大障碍压制：外国资本的经济侵略与压迫、官僚资本的排挤兼并、封建生产关系束缚及军阀官僚苛捐压榨。"}, {"num": 4, "question": "中国特殊的国情，决定了中国的资产阶级分成了两个部分，这两部分是（     ）。", "options": {"A": "一部分是小资产阶级", "B": "另一部分是中国的民族资产阶级", "C": "一部分是依附于外国垄断资本的买办性的大资产阶级", "D": "一部分是帝国主义资产阶级"}, "type": "multiple", "answer": "BC", "explanation": "半殖民地半封建的特殊国情使中国资产阶级分为两部分：一是依附帝国主义、代表反动生产关系的买办性大资产阶级，二是受压迫又具两面性的民族资产阶级。"}, {"num": 5, "question": "中国共产党一大提出的基本观点有（     ）。", "options": {"A": "大会确定党的名称为“中国共产党”", "B": "党的纲领是：以无产阶级革命军队推翻资产阶级，采用无产阶级专政以达到阶级斗争的目的--消灭阶级，废除资本私有制，以及联合第三国际等", "C": "大会在讨论实际工作计划时，决定首先集中精力组织工人", "D": "大会选举产生了由陈独秀、张国焘、李达组成的党的领导机构-一中央局，以陈独秀为书记"}, "type": "multiple", "answer": "ABCD", "explanation": "1921年中共一大确定党名为“中国共产党”，制定实行无产阶级专政、消灭私有制及联合第三国际的党纲，决定中心工作为组织工人，并选举陈独秀任中央局书记。"}, {"num": 6, "question": "1924年1月，中国国民党一大举行。大会通过的宣言对三民主义作出了新的解释，其具体的内容是（     ）。", "options": {"A": "在民族主义中突出了反帝的内容，强调对外实行中华民族的独立，同时主张国内各民族一律平等", "B": "在民生主义中则提出了“平均地权”和“节制资本”两大原则", "C": "大会实际上确定了联俄、联共、扶助农工三大革命政策", "D": "在民权主义中强调了民主权利应“为一般平民所共有”"}, "type": "multiple", "answer": "ABD", "explanation": "国民党一大宣言对新三民主义的阐释包括：民族主义突出反帝与国内民族平等，民权主义强调权利为平民共有，民生主义提出平均地权与节制资本；C项属大会确立的三大政策。"}, {"num": 7, "question": "在新民主主义革命时期，有三种建国方案可由中国人民在政治实践中选择，但从根本上说可供中国人民选择的方案主要是：（      ）。", "options": {"A": "创建新民主主义的新中国", "B": "继续维持半殖民地半封建的旧中国", "C": "在中国建立社会主义国家", "D": "在中国建立资产阶级共和国"}, "type": "multiple", "answer": "AB", "explanation": "近代虽存在三种建国方案，但资产阶级共和国方案在半殖民地半封建中国行不通，故从根本上可供选择的只是维持半殖民地半封建旧中国或建立新民主主义新中国。"}, {"num": 8, "question": "五四爱国运动突破学生、知识分子的狭小范围，参加者还有（     ）。", "options": {"A": "工人阶级", "B": "小资产阶级", "C": "地主阶级", "D": "民族资产阶级"}, "type": "multiple", "answer": "ABD", "explanation": "1919年6月五四运动中心由北京转向上海后，迅速突破青年学生范围，发展为以工人阶级为主力，包括城市小资产阶级和民族资产阶级共同参与的全国规模爱国运动。"}, {"num": 9, "question": "五四运动与以往民主主义革命的显著区别有（     ）。", "options": {"A": "表现了反帝反封建的彻底性", "B": "在十月革命的影响下发生", "C": "促进了马克思主义在中国的传播及其与中国工人运动的结合", "D": "有广泛的群众基础"}, "type": "multiple", "answer": "ABCD", "explanation": "五四运动发生于十月革命影响下，展现彻底的反帝反封建精神，拥有工人、学生等广泛群众基础，并促进了马克思主义传播及其与工人运动结合，开创了新民主主义革命。"}, {"num": 10, "question": "1924年1月，中国国民党第一次全国代表大会确立的三大政策是（     ）。", "options": {"A": "联共", "B": "平均地权", "C": "联俄", "D": "扶助农工"}, "type": "multiple", "answer": "ACD", "explanation": "1924年1月国民党一大实际上确立了“联俄、联共、扶助农工”三大革命政策，成为新三民主义的灵魂与国共合作的重要实践基础；“平均地权”属民生主义原则。"}], "judge": [{"num": 1, "question": "新三民主义是国共合作的政治基础。", "type": "judge", "answer": "正确", "explanation": "因为民族主义突出了反对帝国主义的内容,强调对外争取中华民族的完全独立，同时主张国内各民族一律平等；民权主义强调民权为一般平民所共有,不应为“少数人所得而私”，民生主义在“平均地权”基础上增加了“节制资本”的原则，并提出改善工农的生活状况。新三民主义和中共在民主革命时期的纲领在基本原则上是一致的，因此成为国共合作的政治基础。"}, {"num": 2, "question": "五四运动是中国新民主主义革命的开端。", "type": "judge", "answer": "正确", "explanation": "五四运动是在新的社会历史条件下发生的，它具有以辛亥革命为代表的旧民主主义革命所不具备的一些特点。主要是：\n第一，五四运动表现了反帝反封建的彻底性。这表明，中国人民反帝反封建的斗争提升到一个新的水平线上了。\n第二，五四运动是一次真正的群众运动。以辛亥革命为代表的旧民主主义革命的根本弱点之一，是没有广泛地动员和组织群众；而五四运动则是学生、工人、小资产阶级和民族资产阶级广泛参与的群众性的革命运动。\n第三，五四运动促进了马克思主义在中国的传播及其与中国工人运动的结合。巴黎和会上中国的外交失败，有力地打破了人们对于资本主义列强的幻想，先进分子转而倾向于社会主义；中国先进的知识分子在运动中充分领略了工人阶级的伟大力量，从而促使他们在行动上探索马克思主义与中国工人运动相结合的方式，促进工人阶级进一步认识自己的历史使命。这样，五四运动就为1921年中国共产党的成立作了思想上和干部上的准备。\n正因为五四运动具备了上述新的历史特点，它也就成了中国革命的新阶段即新民主主义革命阶段的开端。"}, {"num": 3, "question": "五四运动分为两个发展阶段。", "type": "judge", "answer": "正确", "explanation": "从5月4日到学生的爱国行动遭到北洋政府的严厉镇压是第一阶段，运动的主体是青年学生。5月4日，北京十几所学校的学生3000余人在天安门前集会，举行游行示威。学生的爱国行动受到北洋军阀政府的严厉镇压。遭到镇压以后是第二阶段，运动的中心从北京转到上海，运动的主力从学生转为工人。6月5日，上海工人2万余人开始罢工，揭开了工人罢工的序幕。五四运动越出知识分子这一狭小的范围，形成了一个以工人阶级为主力，包括城市小资产阶级和民族资产阶级在内的全国规模的具有广泛群众性的爱国政治运动。"}, {"num": 4, "question": "新文化运动对资本主义持完全接受的态度。", "type": "judge", "answer": "错误", "explanation": "早期新文化运动时期，一部分先进分子在宣传西方资产阶级民主主义时，就已经开始对它有某种程度上的怀疑和保留的态度。\n第一，在帝国主义时代，资本主义制度的内在矛盾已经比较充分地暴露出来。\n第二，1914-1918年的第一次世界大战，以极端的形式进一步暴露了资本主义制度固有的不可克服的矛盾。\n第三，中国人学习西方的努力屡遭失败的事实，更使他们对资产阶级共和国方案在中国的可行性产生了极大的疑问。"}, {"num": 5, "question": "新文化运动的倡导者因批判孔学而否定中国传统文化。", "type": "judge", "answer": "错误", "explanation": "新文化运动的倡导者并没有因为批判孔学就否定中国的全部传统文化。\n第一，他们指出，孔学并不等于全部国学。“非孔学之小，实国学范围之大也”。\n第二，他们并没有否定孔学的历史作用。\n第三，他们也没有把孔学说得一无是处。他们批判孔学，是为了指明它在根本上已经不适于现代生活，是为了反对孔学对人们的思想禁锢，是为了动摇孔学的绝对权威的地位，从而使人们敢于冲破封建思想的牢笼，去进行独立思考，以求得“真实合理的信仰”。"}, {"num": 6, "question": "十月革命推动中国先进分子从资产阶级民主主义转向社会主义。", "type": "judge", "answer": "正确", "explanation": "1917年俄国爆发的十月社会主义革命，推动中国的先进分子把自己的目光从西方转向东方，从资产阶级民主主义转向社会主义。\n第一，十月革命给予中国一个启示：经济文化落后的国家也可以用社会主义思想指引自己走向解放道路。\n第二，十月革命诞生的社会主义俄国号召反对帝国主义，并以新的平等态度对待中国，有力地推动了社会主义思潮在中国的传播。\n第三，十月革命中俄国工人、农民和士兵的广泛发动并由此赢得胜利的事实给予中国的先进分子以新的革命方法的启示，推动他们去研究这个革命所遵循的主义。"}, {"num": 7, "question": "自从有了中国共产党，中国革命的面貌就焕然一新了。", "type": "judge", "answer": "正确", "explanation": "中国共产党的成立是近代中国社会经济、政治发展和思想演变的结果，是马克思主义同中国工人运动相结合的产物，中国共产党的成立具有划时代的意义，是中国历史上开天辟地的大事变，从此，中国革命的面貌就焕然一新了。\n第一，中国共产党的成立使中国革命有了坚强的领导核心，灾难沉重的中国人民有了可以依赖的组织者和领导者，中国革命从此在无产阶级的领导下，不断地向前发展，由民主主义革命向社会主义革命推进。\n第二，中国共产党的成立，使中国革命有了科学的指导思想，中国共产党是以马克思列宁主义为指导思想的政党，它把马克思主义同中国革命实践相结合，制定了正确的革命纲领和各种策略，为中国人民指明了斗争的目标和走向胜利的道路。\n第三，中国共产党的成立，使中国革命有了新的革命方法，并沟通了中国革命同世界无产阶级革命之间的联系，为中国革命获得广泛的国际援助和避免资本主义的前途提供了可能性。"}]}, {"chapter": 5, "title": "第五章 中国革命的新道路", "single": [{"num": 1, "question": "公开打出了“工农革命军”旗帜的起义是（     ）。", "options": {"A": "秋收起义", "B": "广州起义", "C": "平江起义", "D": "南昌起义"}, "type": "single", "answer": "A", "explanation": "1927年9月，毛泽东领导湘赣边界秋收起义，首次公开打出“工农革命军”旗帜；而此前南昌起义时仍沿用国民革命军第二方面军番号。"}, {"num": 2, "question": "开始了从大革命失败到土地革命战争兴起的转折的事件是（    ）。", "options": {"A": "秋收起义", "B": "八七会议召开", "C": "广州起义", "D": "南昌起义"}, "type": "single", "answer": "B", "explanation": "1927年8月7日召开的八七会议，彻底清算大革命后期的右倾错误，确定了土地革命和武装反抗国民党的方针，开启了向土地革命战争的转折。"}, {"num": 3, "question": "提出了以军事斗争作为党的工作重心的问题，提出“须知政权是由枪杆子中取得的”是（     ）。", "options": {"A": "周恩来", "B": "瞿秋白", "C": "蔡和森", "D": "毛泽东"}, "type": "single", "answer": "D", "explanation": "1927年8月在八七会议上，毛泽东深刻总结大革命失败教训，提出“须知政权是由枪杆子中取得的”，强调党应以军事斗争为工作重心。"}, {"num": 4, "question": "中共六大把（    ）视为革命高潮到来的决定条件。", "options": {"A": "工农红军的建立", "B": "武装反抗国民党", "C": "城市工作的复兴", "D": "农村根据地的建立"}, "type": "single", "answer": "C", "explanation": "1928年中共六大虽然明确了民主革命性质，但仍受共产国际影响坚持城市中心论，把城市工人运动和城市工作的复兴视为革命高潮的决定条件。"}, {"num": 5, "question": "指出“红军、游击队和红色区域的建立和发展，是半殖民地中国在无产阶级领导之下的农民斗争的最高形式”的文章是（    ）。", "options": {"A": "《井冈山的斗争》", "B": "《中国的红色政权为什么能够存在？》", "C": "《星星之火，可以燎原》", "D": "《反对本本主义》"}, "type": "single", "answer": "C", "explanation": "1930年1月毛泽东撰写《星星之火，可以燎原》，深刻阐述红军和红色政权是半殖民地农民斗争的最高形式，初步形成农村包围城市理论。"}, {"num": 6, "question": "从1927年到1930年上半年，中国共产党领导的农村革命根据地和红军得到了迅速发展，其根本措施是（     ）。", "options": {"A": "开展“打土豪，分田地”的土地革命", "B": "纠正“左”倾军事冒险计划", "C": "肃清右倾投降主义路线", "D": "工农武装割据波浪式推向全国"}, "type": "single", "answer": "A", "explanation": "深入开展“打土豪，分田地”的土地革命，满足了广大农民的土地诉求，充分调动其生产与参战积极性，是红军和根据地迅速发展的根本措施。"}, {"num": 7, "question": "1935年1月15日至17日，中共中央政治局在遵义召开扩大会议，会议全力解决了（     ）。", "options": {"A": "红军的前进方向问题", "B": "土地革命的政策问题", "C": "当时具有决定意义的军事和组织问题", "D": "党的政治路线问题"}, "type": "single", "answer": "C", "explanation": "长征途中的遵义会议在危急关头集中全力解决了当时具有决定意义的军事路线和组织领导问题，政治和思想路线问题则是到延安整风时才全面解决。"}, {"num": 8, "question": "1936年10月，中国工农红军第一、二、四方面军胜利会师于（     ）。", "options": {"A": "甘肃会宁、甘肃隆德将台堡（今属宁夏）地区", "B": "陕北保安地区", "C": "陕北洛川地区", "D": "陕北瓦窑堡地区"}, "type": "single", "answer": "A", "explanation": "1936年10月，红军第一、二、四方面军三大主力在甘肃会宁、隆德将台堡（今属宁夏）地区胜利会师，标志着中国工农红军长征胜利结束。"}, {"num": 9, "question": "对1927年后共产党领导的红军和根据地斗争经验的科学概括是（     ）。", "options": {"A": "坚持党的建设", "B": "坚持党对军队的领导", "C": "以城市为中心然后向农村发展", "D": "农村包围城市、武装夺取政权"}, "type": "single", "answer": "D", "explanation": "1927年后，党立足半殖民地半封建国情，总结红军与根据地斗争实践，科学概括出农村包围城市、武装夺取政权的中国革命新道路。"}, {"num": 10, "question": "确立党对人民军队的绝对领导这个根本原则是在（     ）。", "options": {"A": "古田会议", "B": "三湾改编", "C": "《中国革命战争的战略问题》", "D": "《战争和战略问题》"}, "type": "single", "answer": "A", "explanation": "1929年12月古田会议提出思想建党、政治建军原则，正式确立党对人民军队的绝对领导；此前1927年三湾改编则是“支部建在连上”的开端。"}, {"num": 11, "question": "毛泽东思想初步形成的标志是（     ）。", "options": {"A": "实事求是思想路线的提出", "B": "新民主主义革命理论科学体系的形成", "C": "中共七大确立毛泽东思想为党的指导思想", "D": "农村包围城市、武装夺取政权道路理论的提出"}, "type": "single", "answer": "D", "explanation": "农村包围城市、武装夺取政权道路理论的提出标志着毛泽东思想初步形成；其成熟标志是抗战时期新民主主义理论的系统阐明，七大则确立其指导地位。"}, {"num": 12, "question": "红军长征的起止时间是（     ）。", "options": {"A": "1934年10月-1935年10月", "B": "1935年10月-1936年10月", "C": "1934年10月-1935年5月", "D": "1934年10月-1936年10月"}, "type": "single", "answer": "D", "explanation": "1934年10月中央红军从瑞金出发开始长征，1935年10月到达陕北吴起镇，1936年10月三大主力会宁、将台堡会师标志着长征胜利结束。"}, {"num": 13, "question": "毛泽东在《中国的红色政权为什么能够存在？》和《井冈山的斗争》两篇文章中提出了（   ）", "options": {"A": "以农村包围城市、武装夺取政权道路的理论", "B": "实行党对军队绝对领导的原则", "C": "以乡村为中心的思想", "D": "工农武装割据的思想"}, "type": "single", "answer": "D", "explanation": "1928年毛泽东在《中国的红色政权为什么能够存在？》和《井冈山的斗争》中论证了红色政权存在条件，明确提出“工农武装割据”的重要思想。"}, {"num": 14, "question": "1931年1月至1935年1月，中国共产党内出现的主要错误倾向是（     ）。", "options": {"A": "右倾投降主义", "B": "“左”倾盲动主义", "C": "右倾保守主义", "D": "“左”倾教条主义"}, "type": "single", "answer": "D", "explanation": "1931年1月中共六届四中全会至1935年1月遵义会议前，党内居统治地位的是以王明为代表的“左”倾教条主义错误，导致第五次反“围剿”失利。"}, {"num": 15, "question": "打响了武装反抗国民党反动统治的第一枪的是（   ）。", "options": {"A": "广州起义", "B": "秋收起义", "C": "南昌起义", "D": "武昌起义"}, "type": "single", "answer": "C", "explanation": "1927年8月1日爆发的南昌起义打响了武装反抗国民党反动统治的第一枪，成为中国共产党独立领导武装斗争和创建人民军队的开端。"}, {"num": 16, "question": "点燃“工农武装割据”星星之火的是（     ）。", "options": {"A": "湘鄂西根据地的创建", "B": "井冈山根据地的创建", "C": "湘赣根据地的创建", "D": "陕甘宁根据地的创建"}, "type": "single", "answer": "B", "explanation": "1927年10月毛泽东率秋收起义部队创建井冈山农村革命根据地，为中国革命找到了正确落脚点，点燃了“工农武装割据”的星星之火。"}, {"num": 17, "question": "在根据地军民进行军事上反“围剿”作战的同时，国民党统治区的共产党人和进步文化界人士还在文化战线上开展了反“围剿”斗争，形成了声势浩大的（    ）。", "options": {"A": "左翼文化运动", "B": "新文化运动", "C": "右翼文化运动", "D": "文学革命"}, "type": "single", "answer": "A", "explanation": "20世纪30年代，中国共产党人在国统区团结鲁迅等进步文化界人士成立“左联”等组织，掀起声势浩大的左翼文化运动，开展文化反“围剿”。"}, {"num": 18, "question": "南昌起义的指挥者是（     ）。", "options": {"A": "毛泽东、周恩来、贺龙、叶挺、张太雷", "B": "周恩来、贺龙、叶挺、朱德、刘伯承", "C": "毛泽东、周恩来、贺龙、叶挺、朱德", "D": "周恩来、贺龙、叶挺、朱德、叶剑英"}, "type": "single", "answer": "B", "explanation": "1927年南昌起义由周恩来任前委书记，贺龙、叶挺、朱德、刘伯承共同指挥；此时毛泽东在湖南筹划秋收起义，张太雷后领导了广州起义。"}, {"num": 19, "question": "国民党的统治在全国范围内建立的标志是（  ）。", "options": {"A": "中原大战结束", "B": "宁汉合流", "C": "张学良“改旗易帜”", "D": "南京国民政府改组"}, "type": "single", "answer": "C", "explanation": "1928年12月29日，张学良在东北发出通告宣布“改旗易帜”，遵守三民主义并服从南京国民政府，标志着国民党在全国范围内建立起统治。"}, {"num": 20, "question": "提出“没有调查，没有发言权”的文章是（    ）。", "options": {"A": "《反对本本主义》", "B": "《星星之火，可以燎原》", "C": "《井冈山的斗争》", "D": "《论持久战》"}, "type": "single", "answer": "A", "explanation": "1930年5月毛泽东撰写《反对本本主义》，针对党内教条主义倾向提出“没有调查，没有发言权”，蕴含着实事求是思想路线的萌芽。"}, {"num": 21, "question": "毛泽东阐释了理论联系实际的重要性，提出了“中国革命斗争的胜利要靠中国同志了解中国情况”的重要文章是（     ）。", "options": {"A": "《反对本本主义》", "B": "《中国的红色政权为什么能够存在》", "C": "《井冈山的斗争》", "D": "《星星之火，可以燎原》"}, "type": "single", "answer": "A", "explanation": "1930年5月毛泽东在《反对本本主义》中提出“中国革命斗争的胜利要靠中国同志了解中国情况”，批驳教条主义，彰显独立自主精神。"}, {"num": 22, "question": "中国革命的主要形式是（    ）。", "options": {"A": "红军游击战争", "B": "农村包围城市", "C": "解决土地问题", "D": "城市武装暴动"}, "type": "single", "answer": "A", "explanation": "近代中国无议会民主条件且敌人统治薄弱环节在农村，这决定了土地革命时期中国革命必须以红军游击战争这一武装斗争为主要形式。"}, {"num": 23, "question": "国民党在全国范围内建立了自己的统治后，国民党代表的是（     ）。", "options": {"A": "封建地主阶级的利益", "B": "工人、农民的利益", "C": "城市小资产阶级的利益", "D": "地主阶级、买办性的大资产阶级利益"}, "type": "single", "answer": "D", "explanation": "1927年大革命失败后，国民党政权实质上转变为代表大地主阶级和买办性大资产阶级利益的政权，对内实行军事独裁，对外依赖帝国主义。"}, {"num": 24, "question": "1930年1月，毛泽东进一步阐述农村包围城市、武装夺取政权理论的文章是（     ）。", "options": {"A": "《井冈山的斗争》", "B": "《中国革命战争的战略问题》", "C": "《中国的红色政权为什么能够存在》", "D": "《星星之火，可以燎原》"}, "type": "single", "answer": "D", "explanation": "1930年1月毛泽东在《星星之火，可以燎原》中批驳“红旗到底打得多久”的悲观论调，进一步提出以乡村为中心、波浪式推进的革命道路理论。"}], "multiple": [{"num": 1, "question": "八七会议的主要内容有（     ）。", "options": {"A": "确定了土地革命的方针", "B": "确定了武装起义的方针", "C": "提出了“找着新道路”的任务", "D": "将共产党所掌握和影响的军队向南昌集中。"}, "type": "multiple", "answer": "ABC", "explanation": "1927年八七会议清算右倾错误，确定了土地革命和武装反抗国民党反动派的方针，并号召全党“找着新的道路”；向南昌集中军队是起义前的部署。"}, {"num": 2, "question": "毛泽东指出：“如果不帮助农民推翻封建地主阶级，就不能组成中国革命最强大的队伍而推翻帝国主义的统治。”其实质含义是（     ）。", "options": {"A": "没有农民阶级参加，中国革命就不能取胜", "B": "农民是中国革命最可靠的同盟军", "C": "农民阶级是中国革命的领导阶级", "D": "农民阶级反帝反封建态度最坚决，是新的社会生产力的代表者"}, "type": "multiple", "answer": "AB", "explanation": "农民占近代中国人口绝大多数，是无产阶级最可靠的同盟军和革命主力军，但农民受小生产局限不是领导阶级和先进生产力代表，领导阶级是无产阶级。"}, {"num": 3, "question": "古田会议的决议案规定红军（    ）。", "options": {"A": "必须加强政治工作", "B": "必须担负打仗、筹款和做群众工作的任务", "C": "必须绝对服从共产党的领导", "D": "是一个执行革命的政治任务的武装集团"}, "type": "multiple", "answer": "ABCD", "explanation": "1929年古田会议决议案划清了人民军队与旧军队的界限：明确红军是执行革命政治任务的武装集团，须绝对服从党的领导、加强政治工作并兼负三大任务。"}, {"num": 4, "question": "陈独秀右倾机会主义和王明“左”倾机会主义错误产生的共同原因是（     ）。", "options": {"A": "中国共产党在当时仍不够成熟，缺乏实践经验，缺乏对中国社会、中国革命基本问题的深刻认识", "B": "对革命急于求成", "C": "共产国际的错误指导", "D": "党的马克思主义理论准备不足，不善于将马克思列宁主义和中国实际全面、正确地结合起来。"}, "type": "multiple", "answer": "ACD", "explanation": "党处于幼年时期理论准备不足、实践经验欠缺、未能将马克思主义与中国实际相结合，加上共产国际的错误指导，是两者共同根源；“急于求成”仅属“左”倾。"}, {"num": 5, "question": "下列关于遵义会议的表述正确的是（     ）。", "options": {"A": "集中解决了当时具有决定意义的军事和组织问题", "B": "彻底清算了王明“左”倾错误路线", "C": "事实上确立了毛泽东在党中央和红军的领导地位", "D": "在最危急关头挽救了党、挽救了红军、挽救了中国革命"}, "type": "multiple", "answer": "ACD", "explanation": "遵义会议集中解决军事和组织问题，事实上确立毛泽东在党中央和红军的领导地位，挽救了党和红军；但政治、思想上彻底清算“左”倾错误是在延安整风。"}, {"num": 6, "question": "大革命失败后，中国共产党人和革命群众必须回答的两个根本性问题是（     ）。", "options": {"A": "敢不敢坚持革命", "B": "是否继续服从共产国际的领导", "C": "怎样坚持革命", "D": "是否坚持维护革命统一战线"}, "type": "multiple", "answer": "AC", "explanation": "1927年大革命失败后，面对白色恐怖与严峻危机，党面临“敢不敢坚持革命”和“怎样坚持革命”两大根本考题，进而开启武装反抗与新道路探索。"}, {"num": 7, "question": "开展土地革命，就是要（    ）。", "options": {"A": "让农民的田地可以自主租借买卖，别人不得侵犯", "B": "充分调动广大农民发展生产和参军参战的积极性", "C": "将农民已分得的田归农民个人私有", "D": "开展“打土豪，分田地”的斗争"}, "type": "multiple", "answer": "ABCD", "explanation": "土地革命通过“打土豪，分田地”废除封建土地所有制，明确分得土地归农民个人所有且可自主租借买卖，极大调动了农民发展生产和参军参战的积极性。"}, {"num": 8, "question": "遵义会议后，中共中央政治局成立的新的军事指挥小组成员有（     ）。", "options": {"A": "朱德", "B": "王稼祥", "C": "毛泽东", "D": "周恩来"}, "type": "multiple", "answer": "BCD", "explanation": "1935年3月遵义会议后不久，中共中央成立了由周恩来、毛泽东、王稼祥组成的新三人军事指挥小组，全权负责红军战略军事指挥（不含朱德）。"}, {"num": 9, "question": "长征精神的内涵是（    ）。", "options": {"A": "把全国人民和中华民族的根本利益看得高于一切，坚定革命的理想和信念，坚信正义事业必然胜利的精神", "B": "顾全大局、严守纪律、紧密团结的精神", "C": "坚持独立自主、实事求是，一切从实际出发的精神", "D": "为了救国救民，不怕任何艰难险阻，不惜付出一切牺牲的精神"}, "type": "multiple", "answer": "ABCD", "explanation": "伟大长征精神集中体现为坚定理想信念、不怕艰难险阻与牺牲、独立自主与实事求是、顾全大局严守纪律紧密团结，以及紧紧依靠人民群众的革命风范。"}, {"num": 10, "question": "1931年初，中国共产党确立了土地革命的阶级路线，其内容为（     ）。", "options": {"A": "在原耕地的基础上，实行抽多补少、抽肥补瘦", "B": "限制富农", "C": "保护中小工商业者，消灭地主阶级", "D": "依靠贫农、雇农，联合中农"}, "type": "multiple", "answer": "BCD", "explanation": "1931年确立的土地革命阶级路线是依靠贫雇农、联合中农、限制富农、保护中小工商业者、消灭地主阶级；“抽多补少、抽肥补瘦”则属于土地分配方法。"}], "judge": [{"num": 1, "question": "中国革命新道路的理论丰富和发展了马克思主义关于暴力革命的学说，为殖民地半殖民地国家人民的解放斗争提供了重要经验。", "type": "judge", "answer": "正确", "explanation": "毛泽东思想中农村包围城市、武装夺取政权道路的理论是马克思主义普遍原理与中国革命和建设的具体实践相结合的产物，是中国化的马克思主义，是马克思主义在中国发展的新阶段，在毛泽东思想中无处不体现着鲜明的中国特色。要革命就必须有革命的理论，没有革命的理论便没有革命的运动，近代中国80年革命失败的根本原因就是由于没有科学的革命理论指导。尽管在十月革命以后，马列主义传入中国，但是马列主义的传入和传播并不意味着中国革命面临的一切问题都迎刃而解，以毛泽东为代表的中国共产党人把马克思主义普遍原理与中国的特殊国情相结合，批评和抛弃了“城市中心论”的错误思想，坚持从中国的实际出发，以巨大的理论勇气和革命家的智慧，在实践中创造性地开辟了一条适合中国国情的具有中国特色的革命发展道路，形成了农村包围城市、武装夺取政权的革命发展道路理论。\n农村包围城市革命发展道路理论，丰富和发展了马克思主义关于暴力革命的学说，为殖民地半殖民地国家的人民革命斗争提供了重要经验。"}, {"num": 2, "question": "遵义会议标志着党开始在政治上走向成熟。", "type": "judge", "answer": "正确", "explanation": "1935年1月15日至17日，中共中央政治局扩大会议在遵义举行。这就是著名的遵义会议。会议集中全力解决具有决定意义的军事问题和组织问题。会议批评博古、李德在第五次反“围剿”中的错误。会议增选毛泽东为中央政治局常务委员，并委托张闻天起草《中央关于反对敌人五次“围剿”的总结的决议》。会后不久，中央政治局常委决定由张闻天代替博古负总的责任，并成立由毛泽东、周恩来、王稼祥组成的“三人团”，负责全军的军事行动。遵义会议开始确立以毛泽东为主要代表的马克思主义的正确路线在党中央的领导地位，在极其危急的情况下挽救了中国共产党、挽救了中国工农红军、挽救了中国革命。会议的一系列重大决策，是在中国共产党同共产国际联系中断的情况下，独立自主地作出的。遵义会议是党的历史上一个生死攸关的转折点。这为党和革命事业转危为安、不断打开新局面提供了最重要的保证。"}, {"num": 3, "question": "中华苏维埃共和国的性质是人民民主专政。", "type": "judge", "answer": "错误", "explanation": "中华苏维埃共和国性质是工农民主专政，实行工农兵代表大会制度，由乡、区、县、省和全国工农兵代表大会选举各级苏维埃政府，代表工农兵群众行使当家作主的权利。新中国成立之后，才建立了工人阶级领导的以工农联盟为基础的人民民主专政的国家，实行人民代表大会制度。人民民主专政的民主范围更广泛。"}, {"num": 4, "question": "八七会议是中国共产党历史上由大革命失败到土地革命战争兴起过程中的一次具有转折意义的会议。", "type": "judge", "answer": "正确", "explanation": "八七会议是第一次国内革命战争失败以后，在关系党和革命事业前途和命运的关键时刻，中共中央政治局于1927年8月7日在汉口召开的紧急会议。会议总结了大革命失败的经验教训，坚决纠正和结束了陈独秀的右倾投降主义错误。会议确定以土地革命和以武装反抗国民党反动统治为党在新时期的总方针，就国共两党关系、土地革命、武装斗争等问题进行了讨论，并把发动农民举行秋收起义作为党在当时的最主要任务。 总之，八七会议在我党历史上是一个转折点。它给正处在思想混乱和组织涣散中的中国共产党指明了新的出路，为挽救党和革命作出了巨大贡献。这是由大革命失败到土地革命战争兴起的历史性转变，党的工作重心由城市转向农村。"}, {"num": 5, "question": "南昌起义是中国共产党独立领导革命战争、创建人民军队、武装夺取政权的开端。", "type": "judge", "answer": "正确", "explanation": "1927年8月1日，以周恩来为书记的前敌委员会及贺龙、叶挺、朱德、刘伯承等人，率领共产党掌握或影响下的北伐军2万多人在南昌举行起义。这是中国共产党独立领导革命战争、创建人民军队和武装夺取政权的开端，打响了武装反抗国民党反动统治的第一枪。"}]}, {"chapter": 6, "title": "第六章 中华民族的抗日战争", "single": [{"num": 1, "question": "标志着毛泽东思想得到多方面展开而达到成熟的是（     ）。", "options": {"A": "新民主主义理论的系统阐明", "B": "社会主义改造理论的系统阐明", "C": "社会主义建设思想的系统阐述", "D": "农村包围城市，武装夺取政权道路理论的系统阐述"}, "type": "single", "answer": "A", "explanation": "抗战时期毛泽东发表《新民主主义论》等著作，系统阐明了新民主主义革命的理论、路线与纲领，标志着毛泽东思想得到多方面展开而达到成熟。"}, {"num": 2, "question": "在华北，以国民党为主体的正规战争结束，以共产党为主体的游击战争上升到主要地位是在（     ）。", "options": {"A": "广州失陷后", "B": "武汉失陷后", "C": "南京失陷后", "D": "太原失陷后"}, "type": "single", "answer": "D", "explanation": "1937年11月太原失陷后，国民党军队在华北的正规战基本结束，中国共产党领导的敌后游击战争在华北战局中上升到主要地位。"}, {"num": 3, "question": "中国人民抗日战争进入全民族抗战的新阶段是在（     ）。", "options": {"A": "卢沟桥事变爆发后", "B": "华北事变爆发后", "C": "“一·二八”事变爆发后", "D": "“九·一八”事变爆发后"}, "type": "single", "answer": "A", "explanation": "1937年7月7日卢沟桥事变爆发，日本全面侵华，全国军民奋起抵抗，标志着中国人民抗日战争进入全民族抗战的新阶段（九一八事变为局部抗战起点）。"}, {"num": 4, "question": "1941年延安整风运动中最主要的任务是（     ）。", "options": {"A": "反对党八股", "B": "反对官僚主义", "C": "反对宗派主义", "D": "反对主观主义"}, "type": "single", "answer": "D", "explanation": "延安整风运动围绕整顿学风、党风、文风展开，其中“反对主观主义以整顿学风”（重点反教条主义）是全党整风运动最主要的任务。"}, {"num": 5, "question": "在坚持灭亡中国的总方针下，日本调整侵华政策，对国民党政府采取（    ）的方针。", "options": {"A": "政治诱降为主、军事打击为辅", "B": "全面打击", "C": "速战速决", "D": "军事打击为主、政治诱降为辅"}, "type": "single", "answer": "A", "explanation": "1938年武汉、广州失陷后抗战进入相持阶段，日本战线过长且兵力匮乏，遂对国民党政府改取“政治诱降为主、军事打击为辅”方针，将主力转向敌后。"}, {"num": 6, "question": "1936年，东北各抗日武装统一为（     ）。", "options": {"A": "东北抗日联军", "B": "东北义勇军", "C": "抗日游击队", "D": "东北人民革命军"}, "type": "single", "answer": "A", "explanation": "1936年初，中共将东北人民革命军及其他反日武装统一改编为东北抗日联军，在白山黑水间长期坚持艰苦卓绝的敌后抗日游击战争。"}, {"num": 7, "question": "下列文献明确规定毛泽东思想为中国共产党指导思想的是（     ）。", "options": {"A": "中共遵义会议的决议", "B": "中共“一大”通过的党纲", "C": "中共“八七”会议的决定", "D": "中共“七大”通过的党章"}, "type": "single", "answer": "D", "explanation": "1945年中共七大通过的新党章正式将毛泽东思想确立为党的指导思想，实现了马克思主义中国化第一次历史性飞跃的制度确认。"}, {"num": 8, "question": "中国共产党领导的民主政权实行“三三制”原则是在（     ）。", "options": {"A": "解放战争时期", "B": "土地改革时期", "C": "大革命时期", "D": "抗日战争时期"}, "type": "single", "answer": "D", "explanation": "抗日战争时期，敌后抗日民主政权实行“三三制”原则，即政权人员中党员、左派进步分子、中间派各占三分之一，以团结各阶层共同抗日。"}, {"num": 9, "question": "毛泽东明确提出“马克思主义的中国化”命题是在（     ）。", "options": {"A": "中共六届六中全会", "B": "洛川会议", "C": "瓦窑堡会议", "D": "中共七大"}, "type": "single", "answer": "A", "explanation": "1938年中共六届六中全会上，毛泽东在所作《论新阶段》政治报告中首次明确提出“马克思主义的中国化”这一重要科学命题。"}, {"num": 10, "question": "1940年八路军在华北发动的大规模破袭进攻战是（     ）。", "options": {"A": "阳明堡战役", "B": "百团大战", "C": "平型关战役", "D": "忻口会战"}, "type": "single", "answer": "B", "explanation": "1940年8月，彭德怀指挥八路军在华北发动了105个团参战的百团大战，大举破袭日军交通线，沉重打击了日军的“囚笼政策”。"}, {"num": 11, "question": "抗战能够取得胜利的决定性因素是（     ）。", "options": {"A": "以爱国主义为核心的民族精神", "B": "国民政府正面战场的抗战", "C": "敌后战场军民的英勇抗战", "D": "世界反法西斯力量的援助"}, "type": "single", "answer": "A", "explanation": "教材明确指出，以爱国主义为核心的伟大民族精神是中国人民抗日战争胜利的决定性因素；中国共产党的领导则是抗战胜利的中流砥柱和关键。"}, {"num": 12, "question": "抗日民族统一战线中的顽固势力是指（     ）。", "options": {"A": "地方实力派", "B": "城市小资产阶级", "C": "民族资产阶级", "D": "大地主大资产阶级的抗日派"}, "type": "single", "answer": "D", "explanation": "统一战线中的顽固势力是指以蒋介石集团为代表的大地主大资产阶级抗日派（亲英美派）；民族资产阶级、开明绅士、地方实力派则属于中间势力。"}, {"num": 13, "question": "1938年5至6月间，毛泽东系统阐述抗日战争的特点、前途和发展规律的重要讲演是（     ）。", "options": {"A": "《抗日救国十大纲领》", "B": "《论持久战》", "C": "《中国革命和中国共产党》", "D": "《新民主主义论》"}, "type": "single", "answer": "B", "explanation": "1938年5至6月毛泽东作《论持久战》演讲，批驳“亡国论”和“速胜论”，系统阐明抗日战争的特点、持久战方针及战略三阶段发展规律。"}, {"num": 14, "question": "中共中央发表的《抗日救国十大纲领》指出，打倒日本帝国主义关键在于（     ）。", "options": {"A": "国民党正面战场应发挥主导作用", "B": "发动独立自主的游击战", "C": "坚持无产阶级的领导权", "D": "使抗战成为全面的全民族的抗战"}, "type": "single", "answer": "D", "explanation": "1937年8月洛川会议通过《抗日救国十大纲领》，贯彻全面抗战路线，指出打倒日本帝国主义的关键在于使抗战成为全面的全民族的抗战。"}, {"num": 15, "question": "通过《关于若干历史问题的决议》的会议是（     ）。", "options": {"A": "中共六届七中全会", "B": "中共六届六中全会", "C": "瓦窑堡会议", "D": "中共七大"}, "type": "single", "answer": "A", "explanation": "1945年4月中共六届七中全会通过《关于若干历史问题的决议》，科学总结建党以来的历史经验与路线是非，为中共七大召开作了充分的思想准备。"}, {"num": 16, "question": "抗日民族统一战线中的“中间势力”是指（     ）。", "options": {"A": "地主阶级、民族资产阶级和开明绅士", "B": "大地主、大资产阶级的亲日派", "C": "大地主、大资产阶级的亲英美派", "D": "民族资产阶级、开明绅士和地方实力派"}, "type": "single", "answer": "D", "explanation": "抗日民族统一战线中的“中间势力”是指民族资产阶级、开明绅士和地方实力派，党对其采取争取方针；顽固势力则指大地主大资产阶级抗日派。"}, {"num": 17, "question": "1937年8月，中国共产党通过《抗日救国十大纲领》的会议是（     ）。", "options": {"A": "瓦窑堡会议", "B": "洛川会议", "C": "中共六届六中全会", "D": "遵义会议"}, "type": "single", "answer": "B", "explanation": "1937年8月中共中央在陕北洛川召开政治局扩大会议，通过《抗日救国十大纲领》，正式确立全面抗战路线及开展敌后独立自主游击战的方针。"}, {"num": 18, "question": "1937年8月，红军主力奉命改编为国民革命军第八路军，其正、副总指挥分别是（     ）。", "options": {"A": "朱德、刘伯承", "B": "叶挺、项英", "C": "朱德、彭德怀", "D": "朱德、贺龙"}, "type": "single", "answer": "C", "explanation": "1937年8月红军主力改编为八路军，由朱德任总指挥、彭德怀任副总指挥（下辖115、120、129师）；叶挺、项英则分别是新四军正、副军长。"}, {"num": 19, "question": "1939年1月，国民党确定“防共、限共、溶共、反共”方针的会议是（     ）。", "options": {"A": "国民党五届三中全会", "B": "国民党临时全国代表大会", "C": "国民党五届五中全会", "D": "国民党五届六中全会"}, "type": "single", "answer": "C", "explanation": "1939年1月国民党五届五中全会设立“防共委员会”，确立“溶共、防共、限共、反共”方针，标志着国民党由抗战初期积极抗日转向消极抗日、积极反共。"}, {"num": 20, "question": "1935年12月，中国共产党确定抗日民族统一战线政策的会议是（     ）。", "options": {"A": "瓦窑堡会议", "B": "洛川会议", "C": "遵义会议", "D": "晋绥干部会议"}, "type": "single", "answer": "A", "explanation": "1935年12月瓦窑堡会议分析了华北事变后的阶级关系新变化，批评“左”倾关门主义，正式确定了建立抗日民族统一战线的策略方针。"}, {"num": 21, "question": "毛泽东在《论持久战》中指出，中国抗日战争取得胜利最关键的阶段是（     ）。", "options": {"A": "战略反攻阶段", "B": "战略防御阶段", "C": "战略决战阶段", "D": "战略相持阶段"}, "type": "single", "answer": "D", "explanation": "《论持久战》科学预见抗战经历防御、相持、反攻三阶段，其中战略相持阶段最为艰苦漫长，是敌我力量消长并实现由弱转强飞跃的最关键阶段。"}, {"num": 22, "question": "标志十年内战的局面结束，国内和平基本实现，成为时局转换的枢纽的是（     ）。", "options": {"A": "西安事变的和平解决", "B": "蒋介石发表庐山谈话", "C": "国民党五届三中全会的召开", "D": "中共瓦窑堡会议的召开"}, "type": "single", "answer": "A", "explanation": "1936年12月西安事变的和平解决，迫使蒋介石停止“剿共”并答应联共抗日，标志着十年内战基本结束与国内和平实现，成为时局转换的枢纽。"}, {"num": 23, "question": "1936年9月1日，中共中央发出党内指示，明确提岀党的总方针是（    ）。", "options": {"A": "“打倒日本帝国主义”", "B": "“反蒋抗日”", "C": "“逼蒋抗日”", "D": "“抗战、团结、民主”"}, "type": "single", "answer": "C", "explanation": "1936年9月1日中共中央发出《关于逼蒋抗日问题的指示》，将总方针从早先的“反蒋抗日”正式调整为“逼蒋抗日”，推动了抗日合作进程。"}, {"num": 24, "question": "在战略防御阶段，国民党实行的是片面抗战路线，在战略战术上采取的是（     ）。", "options": {"A": "积极防御", "B": "持久战", "C": "运动战", "D": "单纯的阵地防御战"}, "type": "single", "answer": "D", "explanation": "战略防御阶段国民党不愿发动民众，实行片面抗战路线，在军事上多采取单纯的阵地防御战，虽官兵英勇抵抗但战略被动，导致华北、东南大片国土失陷。"}, {"num": 25, "question": "在抗日战争中为国捐躯的八路军副参谋长是（     ）。", "options": {"A": "彭雪枫", "B": "杨靖宇", "C": "左权", "D": "赵尚志"}, "type": "single", "answer": "C", "explanation": "1942年5月八路军副参谋长左权在太行反“扫荡”战斗中壮烈殉国；彭雪枫是新四军将领，杨靖宇和赵尚志则是东北抗日联军著名爱国将领。"}, {"num": 26, "question": "全党确立一切从实际出发、理论联系实际、实事求是的马克思主义思想路线是在（     ）。", "options": {"A": "延安整风运动", "B": "遵义会议", "C": "中共七大", "D": "洛川会议"}, "type": "single", "answer": "A", "explanation": "延安整风运动深刻批判主观主义特别是教条主义，使一切从实际出发、理论联系实际、实事求是的马克思主义思想路线在全党范围内正式确立。"}, {"num": 27, "question": "抗日根据地建设的首要的、根本的任务是（     ）。", "options": {"A": "加强经济建设", "B": "加强政权建设", "C": "加强社会建设", "D": "加强文化建设"}, "type": "single", "answer": "B", "explanation": "抗日民主根据地建设包括政权、经济、文化等方面，其中加强抗日民主政权建设（实行“三三制”）是首要的、根本的任务。"}, {"num": 28, "question": "全民族抗战开始后中国军队取得第一次重大胜利，粉碎了日军不可战胜的神话的战役是（     ）。", "options": {"A": "台儿庄战役", "B": "雁门关伏击战", "C": "平型关大捷", "D": "奇袭阳明堡机场"}, "type": "single", "answer": "C", "explanation": "1937年9月八路军第115师在平型关伏击日军取得大捷，是全民族抗战爆发后中国军队取得的首次重大胜利，粉碎了“日军不可战胜”的神话。"}], "multiple": [{"num": 1, "question": "1938年，毛泽东发表《论持久战》的演讲，其内容包括（     ）。", "options": {"A": "系统地阐述了抗日战争的特点、前途和发展规律", "B": "科学地预测了抗战的发展进程", "C": "“民兵是胜利之本”", "D": "阐明了持久抗战的总方针"}, "type": "multiple", "answer": "ABCD", "explanation": "《论持久战》基于中日双方“敌强我弱”等四对矛盾特点，阐述持久抗战总方针，预见战略三阶段进程，并提出“兵民是胜利之本”的人民战争思想。"}, {"num": 2, "question": "中国人民抗日战争在世界反法西斯战争中的地位和作用，主要体现在（     ）。", "options": {"A": "为世界反法西斯战争的胜利作出了重大贡献", "B": "促进了中华民族的大团结，弘扬了中华民族的伟大精神", "C": "直接促使欧洲战场德、意法西斯阵营的溃败", "D": "是世界反法西斯战争的重要组成部分"}, "type": "multiple", "answer": "AD", "explanation": "中国战场是世界反法西斯战争的东方主战场和重要组成部分，长期牵制日军主力并作出巨大贡献；B项属国内历史意义，C项“直接促使德意溃败”不符合史实。"}, {"num": 3, "question": "中国共产党强调必须在统一战线中坚持独立自主的原则，表现在（     ）。", "options": {"A": "共产党必须保持在思想上、政治上和组织上的独立性", "B": "必须坚持对人民军队的绝对领导", "C": "放手发动群众，壮大人民力量", "D": "必须对国民党采取又团结又斗争、以斗争求团结的方针"}, "type": "multiple", "answer": "ABCD", "explanation": "抗日民族统一战线中的独立自主原则，实质是在不破裂战线前提下保持党在思想政治组织与军队上的独立性，放手发动群众，并对国民党又团结又斗争。"}, {"num": 4, "question": "统一战线的基础和抗日战争的主要依靠力量是（     ）。", "options": {"A": "城市小资产阶级", "B": "工人阶级", "C": "农民阶级", "D": "民族资产阶级"}, "type": "multiple", "answer": "ABC", "explanation": "工人阶级、农民阶级和城市小资产阶级构成抗日民族统一战线中的进步势力，是战线的基础和主要依靠力量；民族资产阶级属于中间势力。"}, {"num": 5, "question": "中国共产党在全民族抗战中发挥的中流砥柱作用主要体现在（     ）。", "options": {"A": "最大限度地动员全国军民共同抗战", "B": "制定了正确的战略和策略", "C": "科学阐明了抗日战争的规律和进程", "D": "积极倡导、促成并维护抗日民族统一战线"}, "type": "multiple", "answer": "ABCD", "explanation": "中国共产党在全民族抗战中的中流砥柱作用，集中体现为倡导并维护抗日民族统一战线、提出全面抗战路线与持久战战略，以及最大限度动员人民群众。"}, {"num": 6, "question": "在抗战时期，下列对游击战的地位表述正确的是（     ）。", "options": {"A": "游击战具有战略地位和全局性意义", "B": "在战略相持阶段，敌后游击战争成为主要的抗日作战方式", "C": "为抗战转入相持阶段起了关键性的作用", "D": "为人民军队进行战略反攻准备了条件"}, "type": "multiple", "answer": "ABCD", "explanation": "抗战时期中共将游击战上升到战略全局高度：既配合正面战场促成战略相持，又在相持阶段成为主要抗战方式，为最终展开局部乃至全国反攻准备了条件。"}, {"num": 7, "question": "抗日战争时期，中国共产党抗日民主根据地建设有（     ）。", "options": {"A": "减租减息，发展生产", "B": "“三三制”的民主政权建设", "C": "文化建设", "D": "干部教育"}, "type": "multiple", "answer": "ABCD", "explanation": "抗日民主根据地全面推进“三三制”民主政权建设、减租减息与大生产运动，同时重视根据地文化普及与干部教育，奠定了抗战胜利的物质与群众基础。"}, {"num": 8, "question": "毛泽东指出，中国共产党战胜敌人的主要法宝是（     ）。", "options": {"A": "党的建设", "B": "武装斗争", "C": "统一战线", "D": "群众路线"}, "type": "multiple", "answer": "ABC", "explanation": "1939年毛泽东在《〈共产党人〉发刊词》中明确指出：统一战线、武装斗争、党的建设是中国共产党在中国革命中战胜敌人的三个主要法宝。"}], "judge": [{"num": 1, "question": "中国抗日战争为世界反法西斯战争作出了重大贡献。", "type": "judge", "answer": "正确", "explanation": "中国人民抗日战争从一开始就具有拯救人类文明、保卫世界和平的重大意义，是世界反法西斯战争的重要组成部分，中国战场是世界反法西斯战争的东方主战场。\n中国的抗战牵制和削弱了日本的力量，使之不敢贸然北进，从而使苏联得以集中兵力对付德国，避免东西两面作战；同时也推迟了日本发动太平洋战争的时间，并使之在发动和进行战争时由于兵力不足而不能全力南进，从而减轻了美、英军队受到的压力。\n中国坚持持久抗战，抗击和牵制着日本陆军主力，并为同盟国军队实施战略反攻创造了有利条件。\n中国作为亚洲太平洋地区盟军对日作战的重要后方基地，还为盟国提供了大量战略物资和军事情报。\n总之，中国是全世界参加反法西斯战争的五个最大的国家之一。中国人民的抗日战争开展时间最早、持续时间最长。中国是在亚洲大陆上反对日本侵略者的主要国家。中国在抗日战争中，为了自己的解放，为了帮助各同盟国，付出了巨大的牺牲，作出了伟大的贡献。"}, {"num": 2, "question": "中国的新民主主义革命属于世界无产阶段社会主义革命的一部分，具有无产阶级社会主义革命的性质。", "type": "judge", "answer": "错误", "explanation": "中国的新民主主义革命发生在俄国十月革命之后，从革命阵线上说，它不再属于旧的世界资产阶级民主主义革命的范畴，而是属于世界无产阶级社会主义革命的一部分。中国的新民主主义革命主要是反帝反封建，不是一般地反对资本主义，因此，它的性质不是无产阶级社会主义的，而是资产阶级民主主义的；但是，它的目的又不是建立资产阶级专政，而是由新民主主义走向社会主义。"}, {"num": 3, "question": "西安事变的和平解决标志着抗日民族统一战线正式形成。", "type": "judge", "answer": "错误", "explanation": "1937年9月22日，国民党发表了《中国共产党为公布国共合作宣言》，次日，蒋介石就此发表谈话，承认中国共产党在全国的合法地位，以国共第二次合作为基础的抗日民族统一战线正式形成。西安事变和平解决成为国内时局转换的枢纽。"}, {"num": 4, "question": "抗日战争中游击战争并不具有战略地位。", "type": "judge", "answer": "错误", "explanation": "在抗日战争的初期和中期，游击战被提到战略的地位，具有全局性的意义。\n第一，在战略防御阶段，对停止日军的进攻、减轻正面战场压力、使战争转入相持阶段起了关键性的作用。\n第二，在战略相持阶段，敌后游击战争成为主要的抗日作战方式。在战略相持阶段，日军逐步将主要兵力用于打击敌后战场的人民军队，以保持和巩固其占领地。游击战能有效地削弱敌人、壮大自己，逐步改变敌强我弱的态势、为实行战略反攻准备条件。\n第三，游击战还为人民军队进行战略反攻准备了条件。"}, {"num": 5, "question": "抗日战争进入相持阶段以后，国民党政府反共倾向日益增长。", "type": "judge", "answer": "正确", "explanation": "抗日战争进入相持阶段后，日本对国民党政府采取政治诱降为主，军事打击为辅的方针。国民党在重申坚持持久抗战的同时，其对内外政策发生重大变化。国民党五届五中全会决定成立“防共委员会”，确定了“防共、限共、溶共、反共”的方针。这标志着国民党由片面抗战逐步转变为消极抗战。国民党顽固派连续发动三次反共高潮，抗日统一战线出现危机。"}, {"num": 6, "question": "毛泽东科学预见了抗日战争的发展进程，即抗日战争将经过战略防御、战略相持、战略反攻三个阶段，战略反攻阶段是最关键阶段。", "type": "judge", "answer": "错误", "explanation": "战略相持阶段是关键阶段，只要坚持持久抗战、坚持抗日民族统一战线，中国将在这个阶段获得转弱为强的力量。"}, {"num": 7, "question": "为了抗日民族统一战线的坚持、扩大和巩固，中国共产党制定了“发展进步势力、争取中间势力、孤立顽固势力”的策略总方针。", "type": "judge", "answer": "正确", "explanation": "面对国民党顽固派不断制造摩擦的局面，党正确制定了“发展进步势力、争取中间势力、孤立顽固势力”的策略总方针，成功巩固并扩大了抗日民族统一战线。"}, {"num": 8, "question": "“马克思主义的中国化”命题的提出是在党的六届七中全会上。", "type": "judge", "answer": "错误", "explanation": "在六届六中全会上，毛泽东明确指出：“马克思主义的中国化”命题。他强调：“马克思主义的中国化，使之在其每一表现中带着中国的特性，即是说，按照中国的特点去应用它，成为全党亟待了解并亟须解决的问题。”"}, {"num": 9, "question": "全民族抗战是中国人民抗日战争胜利的重要法宝。", "type": "judge", "answer": "正确", "explanation": "全民族抗战凝聚了全国各族人民、各党派及海外侨胞的伟力，形成了全民共赴国难的抗战洪流，是抗日战争取得最终胜利的重要法宝。"}, {"num": 10, "question": "1931年9月18日，九一八事变发生，日本全面侵华战争由此开始。", "type": "judge", "answer": "错误", "explanation": "1937年7月7日，卢沟桥事变（即七七事变）发生。日本全面侵华战争由此开始。"}]}, {"chapter": 7, "title": "第七章 为新中国而奋斗", "single": [{"num": 1, "question": "1946年1月10日，国共双方下达停战令。同日，政治协商会议开幕，其地点在（     ）。", "options": {"A": "北平", "B": "重庆", "C": "洛阳", "D": "南京"}, "type": "single", "answer": "B", "explanation": "1946年1月10日，国共双方达成停战协定，同日有各党派及社会贤达参加的政治协商会议在重庆开幕。"}, {"num": 2, "question": "1949年4月21日，毛泽东、朱德发布《向全国进军的命令》，中国人民解放军发起（     ）。", "options": {"A": "平津战役", "B": "渡江战役", "C": "济南战役", "D": "淮海战役"}, "type": "single", "answer": "B", "explanation": "1949年4月21日，毛泽东、朱德发布《向全国进军的命令》，人民解放军百万雄师强渡长江，发起渡江战役。"}, {"num": 3, "question": "中国的武装斗争实质上是工人阶级领导的（     ）。", "options": {"A": "农民战争", "B": "土地战争", "C": "政治革命", "D": "群众运动"}, "type": "single", "answer": "A", "explanation": "在半殖民地半封建的中国，农民占人口绝大多数且是革命主力军，因此中国的武装斗争实质上是无产阶级领导的农民战争。"}, {"num": 4, "question": "统一战线中存在的两个联盟中，基本的、主要的是（     ）。", "options": {"A": "与一部分大资产阶级的暂时的联盟", "B": "工人阶级同农民和其他劳动人民的联盟", "C": "劳动者与民族资产阶级的联盟", "D": "劳动者与非劳动者的联盟"}, "type": "single", "answer": "B", "explanation": "人民民主统一战线包含两个联盟，其中工人阶级同农民和其他劳动人民的联盟是基本的、主要的，决定着中国革命的前途。"}, {"num": 5, "question": "中国共产党指出，战胜蒋介石的政治基础是（     ）。", "options": {"A": "中共力量不断壮大", "B": "蒋介石多行不义必自毙", "C": "美国看着中共壮大，不会总站在国民党这边", "D": "人民解放战争所具有的爱国的正义的革命的性质，必然要获得全国人民的拥护"}, "type": "single", "answer": "D", "explanation": "中国共产党指出，人民解放战争具有爱国的、正义的、革命的性质，必然获得全国人民的拥护，这是战胜蒋介石的政治基础。"}, {"num": 6, "question": "重庆谈判期间，中共中央正式确定的战略方针是（     ）。", "options": {"A": "“让开大路，占领两厢”", "B": "“争取和平民主”", "C": "“向北发展，向南防御”", "D": "“向南发展，向北防御”"}, "type": "single", "answer": "C", "explanation": "1945年9月重庆谈判期间，中共中央正式确定“向北发展，向南防御”的战略方针，集中力量夺取东北战略基地。"}, {"num": 7, "question": "毛泽东在《论人民民主专政》一文中指出，人民民主专政的主要基础是（     ）。", "options": {"A": "工人和民族资产阶级的联盟", "B": "工人和农民的联盟", "C": "工人和城市小资产阶级的联盟", "D": "农民和民族资产阶级的联盟"}, "type": "single", "answer": "B", "explanation": "毛泽东在《论人民民主专政》中指出，人民民主专政的基础是工人、农民和城市小资产阶级的联盟，主要是工人和农民的联盟。"}, {"num": 8, "question": "（    ），全面内战爆发。", "options": {"A": "1947年2月", "B": "1945年底", "C": "1947年6月", "D": "1946年6月底"}, "type": "single", "answer": "D", "explanation": "1946年6月底，国民党军撕毁停战协定大举围攻中原解放区，标志全国性的全面内战正式爆发。"}, {"num": 9, "question": "毛泽东在回顾中国共产党走过的历史道路时指出：总结我们的经验，集中到一点就是（     ）。", "options": {"A": "加强共产党自身的建设", "B": "建立广泛的统一战线", "C": "坚持革命的武装斗争", "D": "建立人民民主专政"}, "type": "single", "answer": "D", "explanation": "毛泽东在《论人民民主专政》中总结党史经验指出，集中到一点就是工人阶级领导的以工农联盟为基础的人民民主专政。"}, {"num": 10, "question": "制定和通过了彻底实行土地改革的《中国土地法大纲》的是（     ）。", "options": {"A": "全国土地会议", "B": "中共七届二中全会", "C": "晋绥干部会议", "D": "中共七大"}, "type": "single", "answer": "A", "explanation": "1947年7月至9月，中共中央工委在西柏坡召开全国土地会议，制定并通过彻底废除封建土地制度的《中国土地法大纲》。"}, {"num": 11, "question": "解放战争时期，国民党统治区人民民主运动高涨的根本原因是（     ）。", "options": {"A": "中国共产党组织了反蒋统治的第二条战线", "B": "民主党派的联合斗争和人民起义遍及各地", "C": "国民党蒋介石集团的经济崩溃和政治危机", "D": "上海学生举行了声势浩大的“三反”斗争"}, "type": "single", "answer": "C", "explanation": "解放战争时期国统区人民民主运动高涨，其根本原因在于国民党蒋介石集团实行独裁内战政策所导致的经济崩溃与政治危机。"}, {"num": 12, "question": "对第三次国内革命战争时期反蒋斗争第二条战线的准确表述是（     ）。", "options": {"A": "国统区的地下斗争", "B": "国统区的工农运动", "C": "国统区的学生运动", "D": "国统区的民主运动"}, "type": "single", "answer": "D", "explanation": "解放战争时期的“第二条战线”，是指国统区内以学生运动为先导、社会各阶层广泛参加的反蒋爱国民主运动。"}, {"num": 13, "question": "标志着第三条道路破产的事件是：（     ）。", "options": {"A": "1947年3月蒋介石下令进攻延安", "B": "1947年10月蒋介石下令解散中国民主同盟", "C": "1946年11月蒋介石下令召开伪国民大会", "D": "1946年6月蒋介石发动全面内战"}, "type": "single", "answer": "B", "explanation": "1947年10月，国民党当局宣布中国民主同盟为“非法团体”并强令解散，标志着资产阶级“第三条道路”幻想的彻底破产。"}, {"num": 14, "question": "标志着国民党政权在大陆统治覆灭的重大事件是（     ）。", "options": {"A": "1949年中共开国大典", "B": "1949年南京解放", "C": "1949年上海解放", "D": "1949年北平解放"}, "type": "single", "answer": "B", "explanation": "1949年4月23日人民解放军解放南京，占领国民党总统府，标志着延续22年的国民党政权在大陆统治的覆灭。"}, {"num": 15, "question": "1946年6月全面内战爆发时，国民党军队首先进攻的地区是（     ）。", "options": {"A": "陕甘宁解放区", "B": "山东解放区", "C": "中原解放区", "D": "东北解放区"}, "type": "single", "answer": "C", "explanation": "1946年6月26日，国民党军队以重兵围攻李先念等率领的中原解放区，由此挑起全面内战。"}, {"num": 16, "question": "构成《中国人民政治协商会议共同纲领》基础的是（     ）。", "options": {"A": "毛泽东的《新民主主义论》和《论人民民主专政》", "B": "中共七届二中全会的规定和毛泽东的《新民主主义论》", "C": "中共七大党章和中共七届二中全会的规定", "D": "中共七届二中全会的规定和毛泽东的《论人民民主专政》"}, "type": "single", "answer": "D", "explanation": "1949年9月通过的《共同纲领》起临时宪法作用，其基本内容主要以中共七届二中全会决议和毛泽东《论人民民主专政》为基础。"}, {"num": 17, "question": "解放战争期间，台湾人民反抗国民党暴政的重要活动是（     ）。", "options": {"A": "一二·一运动", "B": "一二·九运动", "C": "二二八起义", "D": "五二〇运动"}, "type": "single", "answer": "C", "explanation": "1947年2月28日爆发的台湾“二二八起义”，是解放战争期间台湾人民反抗国民党当局专制暴政的爱国民主运动。"}, {"num": 18, "question": "中国共产党党内斗争的方针是（     ）。", "options": {"A": "坦白从宽，抗拒从严", "B": "惩前毖后，治病救人", "C": "批评与自我批评", "D": "严厉打击犯错误的人"}, "type": "single", "answer": "B", "explanation": "中国共产党在延安整风中确立的党内斗争方针是“惩前毖后，治病救人”，旨在弄清思想的同时团结同志。"}, {"num": 19, "question": "1947年6月底，根据中共中央的决策和部署，（     ）率领的晋冀鲁豫野战军主力，千里跃进大别山。", "options": {"A": "谭震林、许世友", "B": "刘伯承、邓小平", "C": "陈毅、粟裕", "D": "陈庚、谢富治"}, "type": "single", "answer": "B", "explanation": "1947年6月底，刘伯承、邓小平率晋冀鲁豫野战军主力千里跃进大别山，揭开了人民解放军由战略防御转入战略进攻的序幕。"}, {"num": 20, "question": "《中国人民政治协商会议共同纲领》最基本、最核心的内容是（     ）。", "options": {"A": "关于新中国的基本的民族政策的规定", "B": "关于新中国的国体和政体的规定", "C": "关于新中国的经济工作方针的规定", "D": "关于新中国的外交工作原则的规定"}, "type": "single", "answer": "B", "explanation": "《共同纲领》规定新中国为人民民主专政国家并实行人民代表大会制度，关于国体和政体的规定是其最基本、最核心的内容。"}, {"num": 21, "question": "1949年3月，中共七届二中全会召开的地点是（     ）。", "options": {"A": "延安", "B": "河北西柏坡村", "C": "北平", "D": "瓦窑堡"}, "type": "single", "answer": "B", "explanation": "1949年3月，中共七届二中全会在河北省平山县西柏坡村召开，为党在全国胜利后进驻城市和执政作了重要准备。"}, {"num": 22, "question": "（    ），是从根本上摧毁中国封建制度根基的社会大变革。", "options": {"A": "经济制度改革", "B": "土地制度改革", "C": "推翻国民党统治", "D": "政治制度改革"}, "type": "single", "answer": "B", "explanation": "土地制度改革废除封建地主土地所有制、实现“耕者有其田”，是从根本上摧毁中国封建制度根基的社会大变革。"}, {"num": 23, "question": "抗日战争胜利后，国共双方通过重庆谈判签订《政府与中共代表会谈纪要》的时间是（     ）。", "options": {"A": "1945年9月", "B": "1945年10月", "C": "1945年8月", "D": "1945年11月"}, "type": "single", "answer": "B", "explanation": "1945年8月底至10月，国共双方经过重庆谈判，于1945年10月10日正式签署《政府与中共代表会谈纪要》（《双十协定》）。"}, {"num": 24, "question": "在全面内战爆发前夕，中共中央发出（     ），决定将党在抗日战争时期实行的减租减息政策改变为“耕者有其田”的政策。", "options": {"A": "《关于发展农业生产的决议》", "B": "“五四指示”", "C": "《中国土地法大纲》", "D": "《中华苏维埃共和国宪法大纲》"}, "type": "single", "answer": "B", "explanation": "1946年5月4日中共中央发出“五四指示”，决定将抗战时期的减租减息政策改变为实行“耕者有其田”的土地政策。"}, {"num": 25, "question": "1948年中国共产党在在纪念五一国际劳动节的口号中提出的号召是（     ）。", "options": {"A": "反内战、反饥饿、反迫害", "B": "迅速召开政治协商会议，成立民主联合政府", "C": "打倒蒋介石，解放全中国", "D": "将中国由落后的农业国变为先进的工业国"}, "type": "single", "answer": "B", "explanation": "1948年4月30日中共发布纪念“五一”国际劳动节口号，明确号召各民主党派、人民团体迅速召开政治协商会议，成立民主联合政府。"}, {"num": 26, "question": "中国共产党在新民主主义革命阶段的总路线和总政策是（     ）。", "options": {"A": "无产阶级领导的，人民大众的，反对帝国主义、封建主义和官僚资本主义的革命", "B": "无产阶级领导的，工农群众为主体的，反对帝国主义、封建主义和官僚资本主义的革命", "C": "无产阶级领导的，人民大众的，反对帝国主义、封建主义和殖民主义的革命", "D": "无产阶级领导的，联合各阶级的，反对帝国主义、封建主义和官僚资本主义的革命"}, "type": "single", "answer": "A", "explanation": "1948年毛泽东在晋绥干部会议讲话中完整提出新民主主义革命总路线：无产阶级领导的，人民大众的，反帝反封建反官僚资本主义的革命。"}, {"num": 27, "question": "毛泽东提出由新民主主义社会转变为社会主义社会的总任务和主要途径的著作是：（     ）。", "options": {"A": "《中国革命和中国共产党》", "B": "《论人民民主专政》", "C": "《在中共七届二中全会上的报告》", "D": "《论政策》"}, "type": "single", "answer": "C", "explanation": "1949年3月毛泽东《在中共七届二中全会上的报告》中，阐述了由新民主主义社会转变为社会主义社会的总任务和主要途径。"}, {"num": 28, "question": "提出中国共产党工作重心由农村转入城市的会议是（     ）。", "options": {"A": "中国人民政治协商会议第一次全体会议", "B": "1947年中共中央十二月会议", "C": "中共七届二中全会", "D": "中共六届六中全会"}, "type": "single", "answer": "C", "explanation": "1949年3月召开的中共七届二中全会明确指出，随着革命胜利，党的工作重心必须由乡村转移到城市，实行城市领导乡村。"}], "multiple": [{"num": 1, "question": "中国革命取得胜利的法宝是（     ）。", "options": {"A": "党的建设", "B": "统一战线", "C": "群众路线", "D": "武装斗争"}, "type": "multiple", "answer": "ABD", "explanation": "毛泽东在《〈共产党人〉发刊词》中总结出中国革命取得胜利的三大法宝，即统一战线、武装斗争和党的建设；群众路线不在此列。"}, {"num": 2, "question": "毛泽东在《论人民民主专政》一文中，指出人民民主专政的基础是（     ）。", "options": {"A": "农民阶级", "B": "民族资产阶级", "C": "工人阶级", "D": "城市小资产阶级"}, "type": "multiple", "answer": "ACD", "explanation": "《论人民民主专政》明确人民民主专政的基础是工人阶级、农民阶级和城市小资产阶级的联盟，而民族资产阶级属于联合对象而非基础。"}, {"num": 3, "question": "抗日战争胜利后，中国国内形势出现的新变化包括（     ）。", "options": {"A": "中国人民的觉悟程度、组织程度空前提高", "B": "中共力量对比国民党已经处于优势", "C": "三种建国方案和两个中国之命运的斗争日益尖锐", "D": "国民党统治集团坚持独裁统治，坚持内战方针，继续走半殖民地半封建社会的老路"}, "type": "multiple", "answer": "ACD", "explanation": "抗战胜利后，人民觉悟与组织度空前提高，三种建国方案斗争尖锐，国民党坚持独裁内战；但此时国民党军事力量仍占优势，并未处于劣势。"}, {"num": 4, "question": "毛泽东在《论联合政府》的报告中概括的中国共产党的优良作风有（     ）。", "options": {"A": "密切联系群众", "B": "“惩前毖后，治病救人”", "C": "理论与实际相结合", "D": "自我批评"}, "type": "multiple", "answer": "ACD", "explanation": "毛泽东在中共七大《论联合政府》报告中概括党的三大优良作风：理论与实际相结合、密切联系群众、自我批评；“惩前毖后，治病救人”是党内斗争方针。"}, {"num": 5, "question": "全国解放战争时期，各民主党派与中国共产党的团结合作主要表现在（     ）。", "options": {"A": "积极参加和支持中国共产党领导的爱国民主运动", "B": "同共产党一起反对国民党反动派的内战、独裁政策，为和平民主而共同努力", "C": "同共产党一道为推翻国民党的反动统治建立新中国而共同奋斗", "D": "拒绝参加国民党一手包办的“国民大会”，反对国民党炮制的“宪法”"}, "type": "multiple", "answer": "ABCD", "explanation": "解放战争时期，各民主党派抵制国民党伪“国大”和伪“宪法”，参加爱国民主运动，与中共携手反对独裁内战，共同为建立新中国奋斗。"}, {"num": 6, "question": "抗日战争结束后，中国共产党为避免内战，实现和平建国，采取的主要措施有（     ）。", "options": {"A": "赴重庆与国民党当局进行谈判", "B": "在国统区开辟第二条战线", "C": "在解放区开展土地改革运动", "D": "参加政协会议并维护政协协议"}, "type": "multiple", "answer": "AD", "explanation": "抗战胜利后中共为争取和平民主，派代表赴重庆谈判并参加旧政协、维护政协协议；开辟第二条战线和土改则是全面内战爆发前后的革命斗争措施。"}, {"num": 7, "question": "1948年1月，民盟一届三中全会明确宣告（     ）。", "options": {"A": "不接受解散民盟的任何决定，并恢复民盟总部", "B": "今后要与中国共产党携手合作", "C": "民盟坚决不能够在是非曲直之间，有中立的态度", "D": "要同国民党进行谈判"}, "type": "multiple", "answer": "ABC", "explanation": "1948年1月民盟一届三中全会宣布不承认解散决定并恢复总部，明确放弃中立路线，公开表示与中共携手合作，不再同国民党当局谈判。"}, {"num": 8, "question": "下列关于“第三条道路”的说法，正确的是（     ）。", "options": {"A": "实质上仍然是资产阶级共和国的方案，走的是旧民主主义的道路", "B": "虽然和中共的主张有一定的差别，但是走的也是新民主主义道路", "C": "主张政治上实现英美式的民主政治，但不准地主官僚资本家操纵", "D": "经济上实行改良的资本主义，但不容官僚买办资本横行"}, "type": "multiple", "answer": "ACD", "explanation": "“第三条道路”主张政治上实行英美式民主、经济上发展改良资本主义且反对官僚买办操纵，其实质仍是旧民主主义的资产阶级共和国方案。"}, {"num": 9, "question": "1949年3月，在中国人民革命即将取得全国胜利的前夕，中国共产党召开的七届二中全会的内容有（     ）。", "options": {"A": "提出了夺取全国胜利只是万里长征走完了第一步", "B": "党的工作重心必须由乡村转移到城市", "C": "务必使同志们继续地保持谦虚、谨慎、不骄、不躁的作风，务必使同志们继续地 保持艰苦奋斗的作风", "D": "规定了党在全国胜利后在政治、经济、外交方面应当采取的基本政策"}, "type": "multiple", "answer": "ABCD", "explanation": "1949年3月七届二中全会决定党的工作重心由乡村转向城市，规定全国胜利后政治经济外交基本政策，并提出“两个务必”及“万里长征第一步”论断。"}, {"num": 10, "question": "关于1947年颁布的《中国土地法大纲》，以下正确的有（     ）。", "options": {"A": "实现耕者有其田的土地制度", "B": "废除封建性及半封建性剥削的土地制度", "C": "乡村中一切地主的土地及公地，由乡村农会接收", "D": "指引着在封建制度压迫下的亿万农民群众，将自己的力量汇入民主革命的洪流"}, "type": "multiple", "answer": "ABCD", "explanation": "1947年《中国土地法大纲》明确废除封建及半封建剥削土地制度，实行耕者有其田，由乡村农会接收地主土地及公地并平均分配，极大激发了农民革命热情。"}], "judge": [{"num": 1, "question": "1946年政治协商会议达成的五项协议是新民主主义性质的。", "type": "judge", "answer": "错误", "explanation": "1946年1月，以国共两党的重庆谈判为基础召开的中国人民政治协商会议，其目的是商讨和平建国问题。会议达成了五个协议：《关于军事问题的协议》，《和平建国纲领》，这些协议较多的吸收了民主人士的意见，对国家政治体制等进行了规定，以发展民主、限制独裁、政协协议要实现的是不完全是中国共产党所设想的建国方案，在政权组织形式上，其内容更接近于英法等国实行的议会制和内阁制，所以，它们不是新民主主义性质的。"}, {"num": 2, "question": "《中国土地法大纲》明确规定“废除封建土地所有制度，实现耕者有其田的土地制度”，这与“五四指示”的内容是一致的。", "type": "judge", "answer": "不完", "explanation": "不完全正确。\n1947年7月至9月召开的全国土地会议，制定并通过了《中国土地法大纲》，明确规定“废除封建土地所有制度，实现耕者有其田制度”。但是，此前，中共中央在1946年5月发布的“五四指示”，虽然把党在抗日战争期间实行的减租减息政策改为“耕者有其田”的政策，但当时并没有明确的提出废除封建土地所有制，因此这两个文件在内容上是有差别的。"}, {"num": 3, "question": "解放区内的土地改革为新中国的建立奠定了深厚的基础。", "type": "judge", "answer": "正确", "explanation": "第一，它使工农联盟进一步巩固，为新民主主义革命走向全国的胜利奠定坚实的政治基础。土地制度改革彻底摧毁封建土地制度，使亿万农民祖祖辈辈对土地的渴望得到满足，成为解放区的主人，因而把自己的命运同中国共产党的命运、同解放区人民民主政权的巩固、同解放战争的胜负紧密地联系在一起。\n第二，它使亿万农民的生产积极性普遍高涨，使农村生产力得到极大的解放，为解放战争的胜利奠定坚实的物质基础。亿万农民获得土地后，以饱满的热情发展农业发展，使农村的经济面貌迅速改观，从而为解放战争巨大的物质消耗提供广厚的财力支持。\n第三，它使亿万农民的政治觉悟和组织程度空前提高，为解放战争的胜利发展开通取之不尽的人力资源。根除封建土地制度是一场异常激烈的农村阶级大革命，来之不易的革命成果必须用战斗去保卫，深明此理的亿万农民在解放战争中始终以无比的热忱参军参战、支援前线，这是解放战争得以迅速走向全国胜利的重要保障。"}, {"num": 4, "question": "中国的民主党派并不是单一阶级的政党。", "type": "judge", "answer": "正确", "explanation": "中国的民主党派并不是单一阶级的政党，其组织成分从统治阶级内部的反对派一直包含到进步分子，其成员的政治倾向从君主立宪一直到新民主主义革命都有。由于内部存在着不同的政治倾向，它们自身就不能不再克服某些错误倾向的斗争中，逐步的求得进步和发展。"}, {"num": 5, "question": "第三条道路的破产根本原因是蒋介石的专制统治造成的。", "type": "judge", "answer": "错误", "explanation": "第一，中国民主党派和民主人士作为中间社会势力的政治代言人，所依靠的社会基础即民族资产阶级和上层小资产阶级在经济上、政治上异常软弱，并不具备实现“第三条道路”、资产阶级建国主张的能力和勇气，这是其失败的主观原因。\n第二，国共两党作为决定中国命运的两大政治力量，在围绕国家政权这个根本问题进行政治决斗的关键时刻，都不允许游离自己阵营之外的所谓“中间派”及其政治路线存在，这是其失败的根本原因。\n第三，人民群众作为创造历史的动力，已将代表他们根本利益的中国共产党作为主心骨，不允许在中国建立任何类型的资产阶级专政的国家政权，这就注定中间社会势力的资产阶级的建国主张失去赖以实现的群众基础，这是其失败的社会原因。\n第四，解放战争作为中国历史进程的火车头，在胜利发展中越来越昭示出中国共产党的理论和政策的说服力、吸引力、感召力，促使社会中间势力迅速放弃旧民主主义的立场、转向新民主主义的立场，这是第三道路失败的直接原因。\n第五，美国和苏联作为国际上两大对立阵营的代表基于各自的对话战略目标，都不支持代表中间势力的民主党派和民主人士执掌中国的政柄，这是第三道路失败的外部原因。"}]}, {"chapter": 8, "title": "第八章 社会主义基本制度在中国的确立", "single": [{"num": 1, "question": "我国对资本主义工商业进行社会主义改造所实行的高级形式的国家资本主义是（     ）。", "options": {"A": "加工订货", "B": "经销代销", "C": "公私合营", "D": "统购统销"}, "type": "single", "answer": "C", "explanation": "资本主义工商业社会主义改造中，加工订货、经销代销、统购包销属初级形式国家资本主义，公私合营则是高级形式国家资本主义。"}, {"num": 2, "question": "1951年年底到1952年10月，中国共产党开展的“三反”运动不包括（     ）。", "options": {"A": "反贪污", "B": "反偷税漏税", "C": "反官僚主义", "D": "反浪费"}, "type": "single", "answer": "B", "explanation": "1951年底至1952年10月在党政军机关开展的“三反”运动内容是反贪污、反浪费、反官僚主义；反偷税漏税属“五反”运动内容。"}, {"num": 3, "question": "对资本主义工商业进行社会主义改造，实行的是（     ）。", "options": {"A": "赎买政策", "B": "改造政策", "C": "统购统销政策", "D": "没收政策"}, "type": "single", "answer": "A", "explanation": "国家对民族资本主义工商业的社会主义改造采取和平赎买政策，有偿地将资本主义私有制逐步改造为社会主义公有制，而非无偿没收。"}, {"num": 4, "question": "手工业合作化的组织形式是（     ）。", "options": {"A": "生产合作小组一供销合作社一生产合作社", "B": "生产合作社一生产合作小组一供销合作社", "C": "生产合作小组一生产合作社一供销合作社", "D": "供销合作社一生产合作小组一生产合作社"}, "type": "single", "answer": "A", "explanation": "我国手工业合作化遵循由低级到高级的组织形式，依次经历手工业生产合作小组、手工业供销合作社和手工业生产合作社三个阶段。"}, {"num": 5, "question": "1953年，中共中央向全国人民正式提出了（     ）。", "options": {"A": "社会主义建设总路线", "B": "新民主主义革命总路线", "C": "党在过渡时期的总路线", "D": "土地革命总路线"}, "type": "single", "answer": "C", "explanation": "1953年中共中央正式提出党在过渡时期的总路线，核心内容为“一化三改”，即逐步实现社会主义工业化和三大改造。"}, {"num": 6, "question": "中国共产党制定的过渡时期总路线的主体是（     ）。", "options": {"A": "实现国家对个体农业的社会主义改造", "B": "实现国家的社会主义工业化", "C": "实现国家对个体手工业的社会主义改造", "D": "实现国家对资本主义工商业的社会主义改造"}, "type": "single", "answer": "B", "explanation": "过渡时期总路线被形象比喻为“一体两翼”，其“主体”是实现国家的社会主义工业化，农业、手工业和资本主义工商业改造是“两翼”。"}, {"num": 7, "question": "抗美援朝战争“打败美帝野心狼”，中国人民也付出巨大牺牲，这场战争对中国以及世界的影响是（     ）。 ①打击了美国的嚣张气焰　                         ②提高了中国的国际威望 ③鼓舞了世界人民保卫和平反对侵略的勇气和信心　   ④进一步巩固了新中国政权", "options": {"A": "①②③④", "B": "②③④", "C": "①②③", "D": "①②④"}, "type": "single", "answer": "A", "explanation": "抗美援朝战争的胜利打击了美国侵略气焰，极大提高了新中国国际威望，进一步巩固了新生政权，并鼓舞了世界人民反侵略斗争的信心。"}, {"num": 8, "question": "在推进手工业合作化的过程中，中国共产党采取的是（    ）的方针。", "options": {"A": "积极发展、稳步前进、逐步过渡", "B": "典型示范、逐步推广", "C": "分期、分批、分片", "D": "积极引导、稳步前进"}, "type": "single", "answer": "D", "explanation": "在推进手工业合作化过程中，党和政府采取“积极引导、稳步前进”的方针，通过示范和逐步过渡引导个体手工业者走上集体化道路。"}, {"num": 9, "question": "中华人民共和国成立后，中国进入的社会形态是（     ）。", "options": {"A": "共产主义社会", "B": "社会主义社会", "C": "社会主义初级阶段", "D": "新民主主义社会"}, "type": "single", "answer": "D", "explanation": "1949年10月新中国成立至1956年底三大改造完成，我国处于从新民主主义向社会主义过渡时期，社会形态是新民主主义社会。"}, {"num": 10, "question": "在农业社会主义改造中建立的初级农业生产合作社属于（     ）。", "options": {"A": "社会主义性质", "B": "半社会主义性质", "C": "新民主主义性质", "D": "社会主义萌芽性质"}, "type": "single", "answer": "B", "explanation": "农业合作化中，互助组具有社会主义萌芽性质，初级农业生产合作社实行土地入股和按劳分配结合，属于半社会主义性质，高级社为完全社会主义性质。"}, {"num": 11, "question": "中国由新民主主义向社会主义转变的优越的政治条件是（     ）。", "options": {"A": "中国共产党的领导和人民民主专政国家制度的建立", "B": "社会主义国营经济成为多种经济成份中的领导力量", "C": "新民主主义经济制度的建立和国民经济的恢复", "D": "马克思主义、毛泽东思想的指导地位"}, "type": "single", "answer": "A", "explanation": "中国由新民主主义向社会主义转变的优越政治条件，是中国共产党的领导和人民民主专政国家政权制度的建立，为过渡提供了根本政治保障。"}, {"num": 12, "question": "新中国建立初期通过没收官僚资本建立了（     ）。", "options": {"A": "国家资本主义经济", "B": "国营经济", "C": "合作社经济", "D": "民族资本主义经济"}, "type": "single", "answer": "B", "explanation": "新中国成立初期通过没收占旧中国工业资本主导地位的官僚资本，建立了具有社会主义性质的国营经济，使国家掌握了国民经济命脉。"}, {"num": 13, "question": "1956年底，三大改造的实现标志着（     ）。", "options": {"A": "准备走向共产主义", "B": "开始进入社会主义初级阶段", "C": "准备进入社会主义", "D": "社会主义已经完全形成"}, "type": "single", "answer": "B", "explanation": "1956年底三大改造基本完成，生产资料公有制成为我国社会经济基础，标志社会主义基本制度全面确立，我国开始进入社会主义初级阶段。"}, {"num": 14, "question": "从1953年开始的第一个五年计划的中心环节是（     ）。", "options": {"A": "优先发展农业", "B": "恢复国民经济", "C": "优先发展重工业", "D": "进行社会主义改造"}, "type": "single", "answer": "C", "explanation": "1953年至1957年第一个五年计划把优先发展重工业作为中心环节，集中力量推进以156项工程为骨干的工业化建设。"}, {"num": 15, "question": "社会主义是广大人民群众的事业。建设社会主义，首先必须依靠（    ）。", "options": {"A": "无产阶级", "B": "知识分子", "C": "农民阶级", "D": "工农群众"}, "type": "single", "answer": "D", "explanation": "社会主义是人民群众自己的事业，建设社会主义首先必须依靠占我国人口绝大多数的工人阶级和农民阶级即工农群众。"}, {"num": 16, "question": "中共八大确定经济建设的指导方针是（     ）。", "options": {"A": "既反保守，又反冒进，坚持在综合平衡中稳步前进", "B": "调整、巩固、充实、提高", "C": "建设规模必须同国力相适应", "D": "以农业为基础，以工业为主导"}, "type": "single", "answer": "A", "explanation": "1956年9月中共八大总结“一五”建设经验，确定了“既反保守又反冒进，坚持在综合平衡中稳步前进”的经济建设指导方针。"}, {"num": 17, "question": "1956年，苏共二十大以后，毛泽东提出要“以苏为鉴”探索自己的建设道路，要（     ）。", "options": {"A": "对苏联社会主义建设的道路重新审视", "B": "进行马克思主义与中国实际的“第二次结合”", "C": "坚持独立自主、自力更生的方针", "D": "学习社会主义国家建设的成功经验"}, "type": "single", "answer": "B", "explanation": "1956年苏共二十大后，毛泽东提出“以苏为鉴”，旨在独立探索中国自己的建设道路，即进行马克思主义同中国实际的“第二次结合”。"}, {"num": 18, "question": "毛泽东曾在不同场合多次谈到，调查研究有两种方法：一种是走马看花，一种是下马看花。走马看花，不深入，还必须用第二种方法，就是下马看花，过细看花，分析一朵花。毛泽东强调“下马看花”的实际意义在于（     ）。", "options": {"A": "马克思主义理论必须适合中国革命的具体实际", "B": "解决实际问题必须要有先进理论的指导", "C": "运用多种综合方法分析调查研究的材料", "D": "只有全面深入了解中国的实际，才能找出规律"}, "type": "single", "answer": "D", "explanation": "毛泽东强调在“走马看花”外还要“下马看花”，意在说明必须开展深入细致的调查研究，全面了解中国实际才能掌握客观规律。"}, {"num": 19, "question": "毛泽东在《论十大关系》中提出，处理中国共产党和民主党派关系的方针是（     ）。", "options": {"A": "肝胆相照，荣辱与共", "B": "同甘共苦，同舟共济", "C": "长期共存，互相监督", "D": "以诚相待，患难与共"}, "type": "single", "answer": "C", "explanation": "1956年毛泽东在《论十大关系》中提出，在社会主义建设时期处理中国共产党和各民主党派关系的方针是“长期共存，互相监督”。"}, {"num": 20, "question": "社会主义改造基本完成后，中国共产党人面临的一个全新的课题是（     ）。", "options": {"A": "如何建设新民主主义", "B": "如何巩固人民民主专政", "C": "如何建设社会主义", "D": "如何恢复国民经济"}, "type": "single", "answer": "C", "explanation": "1956年社会主义改造基本完成后，中国进入全面建设社会主义时期，中国共产党面临的全新历史课题是如何建设社会主义。"}, {"num": 21, "question": "《论十大关系》的发表标志着（     ）。", "options": {"A": "新民主主义国家的建立", "B": "阶级矛盾的消除", "C": "中国共产党人开始探索自己的社会主义建设道路", "D": "社会主义改造的完成"}, "type": "single", "answer": "C", "explanation": "1956年4月毛泽东发表《论十大关系》，初步总结我国建设经验并提出探索中国道路的任务，标志着党开始探索自己的社会主义建设道路。"}, {"num": 22, "question": "1961年1月，中共八届九中全会提出的对国民经济实行调整的八字方针是（     ）。", "options": {"A": "调整、改革、整顿、提高", "B": "调整、巩固、充实、提高", "C": "调整、改革、充实、提高", "D": "调整、巩固、改革、提高"}, "type": "single", "answer": "B", "explanation": "为扭转“大跃进”带来的国民经济严重困难，1961年1月中共八届九中全会正式提出对国民经济实行“调整、巩固、充实、提高”的八字方针。"}, {"num": 23, "question": "社会主义改造完成后，我国社会的主要矛盾是（     ）。", "options": {"A": "人民对于经济文化迅速发展的需要同当前经济文化不能满足人民需要的状况之间的矛盾", "B": "无产阶级同资产阶级之间的矛盾", "C": "人民大众与少数敌对势力的矛盾", "D": "上层建筑和经济基础之间的矛盾"}, "type": "single", "answer": "A", "explanation": "1956年中共八大明确指出，社会主义改造完成后国内主要矛盾已是人民对经济文化迅速发展的需要同当前不能满足需要的状况之间的矛盾。"}, {"num": 24, "question": "中共八大提出的党和全国人民当前的主要任务是（     ）。", "options": {"A": "到本世纪末全面实现四个现代化", "B": "把我国尽快地从落后的农业国变为先进的工业国", "C": "正确处理人民内部矛盾", "D": "以阶级斗争为纲，防止资本主义复辟"}, "type": "single", "answer": "B", "explanation": "中共八大依据主要矛盾的转变，提出党和全国人民当前的主要任务是集中力量发展生产力，把我国尽快从落后的农业国变为先进的工业国。"}, {"num": 25, "question": "社会主义社会基本矛盾的性质是（     ）。", "options": {"A": "阶级之间的矛盾", "B": "是非对抗性的", "C": "对抗性质的", "D": "必须用暴力加以解决"}, "type": "single", "answer": "B", "explanation": "毛泽东在《关于正确处理人民内部矛盾的问题》中阐明，社会主义社会的基本矛盾是非对抗性的，可以通过社会主义制度本身的不断完善来解决。"}, {"num": 26, "question": "社会主义改造完成以后，我国政治生活的主题是（    ）。", "options": {"A": "正确处理人民内部矛盾", "B": "搞好社会管理体制改革", "C": "搞好经济体制改革", "D": "搞好政治体制改革"}, "type": "single", "answer": "A", "explanation": "1957年毛泽东在《关于正确处理人民内部矛盾的问题》中指出，大规模急风暴雨式的阶级斗争基本结束后，正确处理人民内部矛盾是国家政治生活的主题。"}, {"num": 27, "question": "“房子是应该经常打扫的，不打扫就会积满了灰尘，脸是应该经常洗的，不洗也就会灰尘满面。我们同志的思想、我们党的工作，也会沾染灰尘的，也应该打扫和洗涤。”这段话形象地反映了中国共产党在长期革命实践中形成的（     ）。", "options": {"A": "艰苦奋斗的优良作风", "B": "批评与自我批评的优良作风", "C": "密切联系群众的优良作风", "D": "理论联系实际的优良作风"}, "type": "single", "answer": "B", "explanation": "毛泽东以经常打扫房子和洗脸作比喻，形象阐明党员和党组织必须经常洗刷思想和工作上的灰尘，体现了批评与自我批评的优良作风。"}, {"num": 28, "question": "恢复和发扬了党内的民主精神和自我批评精神，统一了全党的认识，对全面贯彻调整国民经济的八字方针起了极其重要的作用的是（     ）。", "options": {"A": "中共八大", "B": "八届二中全会", "C": "七千人大会", "D": "庐山会议"}, "type": "single", "answer": "C", "explanation": "1962年初召开的七千人大会发扬了党内民主与自我批评精神，初步总结经验教训并统一全党认识，有力推动了国民经济调整八字方针的贯彻。"}, {"num": 29, "question": "党和政府第一次郑重地向全国人民提出实现“四个现代化”奋斗目标是在（     ）。", "options": {"A": "第三届全国人民代表大会第一次会议上", "B": "七千人大会上", "C": "中共八大上", "D": "第一次全国人民代表大会上"}, "type": "single", "answer": "A", "explanation": "1964年底至1965年初第三届全国人大一次会议上，周恩来在政府工作报告中第一次郑重提出实现农业、工业、国防和科学技术“四个现代化”的目标。"}], "multiple": [{"num": 1, "question": "中华人民共和国的成立，标志着（     ）。", "options": {"A": "新民主主义革命取得了基本的胜利", "B": "半殖民地半封建社会的结束", "C": "社会主义基本制度的确立", "D": "新民主主义社会在全国范围内的建立"}, "type": "multiple", "answer": "ABD", "explanation": "1949年中华人民共和国成立，标志着新民主主义革命取得基本胜利、半殖民地半封建社会结束和新民主主义社会建立；社会主义制度确立于1956年底。"}, {"num": 2, "question": "为了解决新中国成立初期面临的问题，中国共产党和人民政府着重抓了以下（    ）的工作。", "options": {"A": "完成民主革命的遗留任务", "B": "巩固民族独立，维护国家主权和安全", "C": "领导国民经济恢复工作", "D": "加强中国共产党的自身建设"}, "type": "multiple", "answer": "ABCD", "explanation": "新中国成立初期，党和政府集中抓了完成民主革命遗留任务、巩固民族独立与维护国家安全、恢复国民经济以及加强党的自身建设等四方面关键工作。"}, {"num": 3, "question": "20世纪中国人民在前进道路上经历的第二次历史性巨大变化是（     ）。", "options": {"A": "改革开放", "B": "社会主义制度的建立", "C": "辛亥革命", "D": "新中国的成立"}, "type": "multiple", "answer": "BD", "explanation": "20世纪中国经历的三次历史性巨变中，第二次巨变即是新中国的成立和社会主义基本制度的建立；辛亥革命和改革开放分别是第一、三次巨变。"}, {"num": 4, "question": "以毛泽东同志为核心的党的第一代中央领导集体带领全党全国和各族人民完成了新民主主义革命，进行了社会主义改造，确立了社会主义基本制度，这一基本制度的确立（     ）。", "options": {"A": "标志着马克思主义同中国实际第二次结合的完成", "B": "为当代中国一切发展进步奠定了根本政治前提和制度基础", "C": "是中国历史上最深刻最伟大的社会变革", "D": "使广大劳动人民真正成为国家的主人"}, "type": "multiple", "answer": "BCD", "explanation": "社会主义基本制度确立是最深刻最伟大的社会变革，使劳动人民成为国家主人，为当代中国发展进步奠定根本政治前提和制度基础，当时“第二次结合”尚在探索。"}, {"num": 5, "question": "关于新民主主义经济的正确说法是（ ）", "options": {"A": "在新民主主义经济构成中，社会主义性质的国营经济居于主导地位", "B": "是一种过渡性经济，发展前途是社会主义经济", "C": "它应在国营经济的领导下，使五种经济成分统筹兼顾，分工合作", "D": "是社会主义经济"}, "type": "multiple", "answer": "ABC", "explanation": "新民主主义经济是向社会主义过渡的经济，由国营经济领导下的五种经济成分统筹兼顾、分工合作构成，具有过渡性而非纯粹的社会主义经济。"}, {"num": 6, "question": "以毛泽东为主要代表的中国共产党人在创建新中国和探索适合中国国情的社会主义建设道路过程中，形成的建设社会主义的若干原则包括（     ）。", "options": {"A": "社会主义可以分为不发达的社会主义和比较发达的社会主义两个阶段", "B": "正确处理重工业、轻工业、农业的关系", "C": "与各民主党派坚持长期共存、互相监督", "D": "提出四个现代化的战略目标"}, "type": "multiple", "answer": "ABCD", "explanation": "毛泽东等在探索社会主义建设道路中提出了社会主义分为不发达和比较发达两个阶段、正确处理农轻重关系、长期共存互相监督以及四个现代化等重要原则。"}, {"num": 7, "question": "1957年2月，毛泽东在扩大的最高国务会议上发表《关于正确处理人民内部矛盾的问题》的讲话，强调指出（     ）。", "options": {"A": "社会主义社会的矛盾可以通过社会主义制度本身得到解决", "B": "社会主义社会的基本矛盾仍然是生产关系和生产力之间、上层建筑和经济基础之间的矛盾", "C": "社会主义社会充满着矛盾", "D": "把正确处理人民内部矛盾作为国家政治生活的主题"}, "type": "multiple", "answer": "ABCD", "explanation": "1957年《关于正确处理人民内部矛盾的问题》阐明社会主义充满矛盾，基本矛盾仍是生产关系与生产力、上层建筑与经济基础矛盾，可经制度自身解决。"}, {"num": 8, "question": "1957年4月，中共中央下发《关于整风运动的指示》，指出要在全党范围内开展一场反对（     ）的运动。", "options": {"A": "官僚主义", "B": "宗派主义", "C": "党八股", "D": "主观主义"}, "type": "multiple", "answer": "ABD", "explanation": "1957年4月中共中央《关于整风运动的指示》明确在全党开展以反对官僚主义、宗派主义和主观主义为内容的整风运动；反对党八股属于延安整风运动内容。"}, {"num": 9, "question": "毛泽东在《关于正确处理人民内部矛盾的问题》的讲话中提出，解决人民内部矛盾的方法有（     ）。", "options": {"A": "说服教育的方法", "B": "民主的方法", "C": "专政的方法", "D": "“团结-批评-团结”的方法"}, "type": "multiple", "answer": "ABD", "explanation": "毛泽东在《关于正确处理人民内部矛盾的问题》中强调，人民内部矛盾不能用专政方法，只能用民主的、说服教育的以及“团结—批评—团结”的方法解决。"}, {"num": 10, "question": "20世纪60年代提出了我国社会主义现代化建设的战略目标，并提出了分两步走的发展战略，这两步走是指（     ）。", "options": {"A": "比较发达的社会主义", "B": "不发达的社会主义", "C": "建立一个独立的比较完整的工业体系和国民经济体系", "D": "全面实现农业、工业、国防和科学技术的现代化"}, "type": "multiple", "answer": "CD", "explanation": "20世纪60年代提出“两步走”现代化发展战略：第一步建立独立的比较完整的工业体系和国民经济体系，第二步全面实现“四个现代化”。"}], "judge": [{"num": 1, "question": "中国的民族资产阶级在社会主义革命阶段仍然具有两面性。", "type": "judge", "answer": "正确", "explanation": "中国的民族资产阶级，不仅在民主革命阶段具有两面性，曾经是中国共产党的同盟者。在社会主义革命阶段仍然具有两面性，“它有剥削工人阶级取得利润的一面，又有拥护宪法、愿意接受社会主义改造的一面”。中国共产党正是根据中国民族资产阶级这一基本特点，制定了利用、限制、改造的政策，用和平赎买的方式完成了对资本主义工商业的社会主义改造。"}, {"num": 2, "question": "党在过渡时期的总路线提出的主要任务是解决所有制问题。", "type": "judge", "answer": "错误", "explanation": "党在这个过渡时期的总路线和总任务，是要在一个相当长的时期内，逐步实现国家的社会主义工业化，并逐步现实国家对农业、手工业和资本主义工商业的社会主义改造。过渡时期总路线构想出了一条经济文化落后国家发展社会主义的新思路，这就是建设与改造并举、发展与变革同行，把国家工业化和社会主义改造紧密结合起来，在变革生产关系中促进社会生产力发展的新思路。其中，社会主义工业化是目的，社会主义改造是不可或缺的条件和手段。"}, {"num": 3, "question": "国家资本主义就是实现和平赎买政策的适当的经济形式。", "type": "judge", "answer": "正确", "explanation": "和平赎买是国家对私人资本主义工商业进行社会主义改造的基本政策，而国家资本主义就是实现和平赎买政策的适当的经济形式，国家资本主义在实质上就是通过对资本主义工商业实行和平赎买的经济政策，把资本主义私有制变为社会主义公有制。国家资本主义是形式，和平赎买政策是内容。两者是一致的，是一个问题的两个方面。"}, {"num": 4, "question": "毛泽东指出，新民主主义国家内部的主要矛盾是人民大众与封建主义的矛盾。", "type": "judge", "answer": "错误", "explanation": "封建主义与人民大众的矛盾是半殖民地半封建社会的主要矛盾而不是新民主主义社会的矛盾。新中国成立，中国结束了半殖民地半封建社会，建立了工人阶级领导的，以工农联盟为基础的人民民主专政的国家。新中国成立初期的社会性质是新民主主义社会。新民主主义社会的主要矛盾是：在国际上是新中国同帝国主义的矛盾，国内是工人阶级和资产阶级的矛盾。"}, {"num": 5, "question": "对资本主义工商业的社会主义改造指的就是对生产资料所有制的改造。", "type": "judge", "answer": "错误", "explanation": "国家对资本主义工商业的社会主义改造是把对所有制的改造和对人的改造结合起来进行的，在把生产资料私有制改造成为社会主义公有制的同时，把资本家由剥削者改造成为自食其力的劳动者。对资本主义工商业的和平改造在内容上包括两个方面：一方面是企业的、制度的改造，包括企业所有制和企业管理制度等，最终把资本主义私营工商企业改造为由工人当家作主、实行社会主义企业管理的全民所有制企业；另一方面是对人即对资本家的改造。对资本主义工商业的社会主义改造，是一场深刻的社会变革。如何在改造过程中，实施团结教育的功能，化解他们的消极甚至抵抗的情绪，使他们成为自食其力的劳动者，这同样十分重要。"}, {"num": 6, "question": "人民公社的基本特点是“一大二公”。", "type": "judge", "answer": "正确", "explanation": "人民公社实行“政社合一”的体制，其基本特点被概括为“一大二公”。所谓“大”，就是规模大，原来一二百户规模的农业生产合作社被合并成拥有四五千户甚至一两万户的人民公社；所谓“公”，就是公有化程度高，原来经济条件下各不相同的农业生产合作社被合并后，主要财产归人民公社所有，收入在全社范围内统一核算和分配。它严重地脱离了农村的生产力水平，致使“一平二调”之风泛滥，损害了广大的社员和小集体的利益。"}, {"num": 7, "question": "社会主义建设总路线是符合社会主义建设实际的总路线。", "type": "judge", "answer": "错误", "explanation": "1958年5月，中共八大二次会议通过了“鼓足干劲、力争上游、多快好省地建设社会主义”的社会主义建设总路线。这条总路线及其基本点，正确的一面，是反映了广大人民群众迫切要求改变国家经济文化落后状况的普遍愿望；其缺点是忽视了客观经济规律。总路线提出的“多快好省”四个字，本来是相互制约的，但在宣传中和实际工作中片面地突出了“快”字，提出“速度是总路线的灵魂”。"}, {"num": 8, "question": "社会主义制度下的矛盾是人民内部矛盾。", "type": "judge", "answer": "错误", "explanation": "在社会主义制度下，存在着两类不同性质的矛盾，虽然国家政治生活的主题是正确处理人民内部矛盾，但敌我矛盾和人民内部矛盾还在一定范围内存在，必须区分社会主义社会两类不同性质的矛盾。"}, {"num": 9, "question": "1957年的反右派斗争是正确的和必要的。", "type": "judge", "answer": "错误", "explanation": "在1957年开展的整风运动中，人们提出的各种意见的大多数是诚恳的。但也确有极少数资产阶级右派分子乘机向党和新生的社会主义制度发起进攻。6月8日，中共中央发出组织力量反击右派分子进攻的党内指示，《人民日报》同日发表题为《这是为什么？》的社论。全国规模的群众性反右运动全面展开。对极少数右派分子的进攻实行坚决反击，是完全正确的和必要的。在涉及重大政治原则的大是大非问题上如果不能旗帜鲜明，就会造成思想上和政治上的混乱。这方面党取得的经验是宝贵的，有长远意义的。但是反右派斗争被严重的扩大化了。到1958年夏季运动结束时，全国划定的右派分子达55万人，其中绝大多数属于错划。许多党的干部和有才华的知识分子由此受到长期压抑和打击，这不仅是他们个人的损失，更是党和国家整个事业的严重损失。"}, {"num": 10, "question": "社会主义社会建成后，社会基本矛盾就消失了。", "type": "judge", "answer": "错误", "explanation": "矛盾是普遍存在的，在社会主义社会同样充满着矛盾，正是这些矛盾推动着社会主义社会不断向前发展。在社会主义社会中，基本的矛盾仍然是生产关系和生产力之间的矛盾、上层建筑和经济基础之间的矛盾。但是这些矛盾是非对抗性的矛盾，可以通过社会主义制度本身的自我调整和自我完善不断得到解决。"}]}, {"chapter": 9, "title": "第九章 社会主义建设在探索中曲折发展", "single": [{"num": 1, "question": "标志着中国共产党指导思想上拨乱反正的胜利完成是（     ）。", "options": {"A": "《关于党的若干历史问题的决议》的通过", "B": "《关于加快农业发展若干问题的决定》的通过", "C": "《关于建国以来党的若干历史问题的决议》的通过", "D": "《关于经济体制改革的决定》的通过"}, "type": "single", "answer": "C", "explanation": "1981年6月中共十一届六中全会通过《关于建国以来党的若干历史问题的决议》，标志着党在指导思想上拨乱反正的胜利完成；A项为1945年通过。"}, {"num": 2, "question": "把邓小平理论同马克思列宁主义、毛泽东思想一道确立为中国共产党指导思想并写入《中国共产党章程》是在（         ）。", "options": {"A": "中共十三大", "B": "中共十四大", "C": "中共十五大", "D": "中共十六大"}, "type": "single", "answer": "C", "explanation": "1997年9月召开的中共十五大正式使用“邓小平理论”概念，并将其同马列主义、毛泽东思想一道确立为党的指导思想写入党章。"}, {"num": 3, "question": "（     ）审议并通过了《中共中央关于构建社会主义和谐社会若干重大问题的决定》，将“和谐”列入现代化建设的奋斗目标。", "options": {"A": "中共十六届三中全会", "B": "中共十六届六中全会", "C": "党的十六大", "D": "中共十六届四中全会"}, "type": "single", "answer": "B", "explanation": "2006年10月中共十六届六中全会审议通过该《决定》，明确构建社会主义和谐社会的指导思想和目标任务，将“和谐”列入奋斗目标。"}, {"num": 4, "question": "2007年中共十七大全面阐释了科学发展观的含义，其中，科学发展观的核心是（     ）。", "options": {"A": "以人为本", "B": "统筹兼顾", "C": "全面协调可持续", "D": "发展"}, "type": "single", "answer": "A", "explanation": "中共十七大报告指出，科学发展观第一要义是发展，核心是以人为本，基本要求是全面协调可持续，根本方法是统筹兼顾，四者不可混淆。"}, {"num": 5, "question": "把“三个代表”重要思想确立为中国共产党指导思想的大会是（     ）。", "options": {"A": "中共十六大", "B": "中共十四大", "C": "中共十五大", "D": "中共十三大"}, "type": "single", "answer": "A", "explanation": "2002年11月召开的中共十六大把“三个代表”重要思想同马列主义、毛泽东思想、邓小平理论一道确立为党的指导思想并写入党章。"}, {"num": 6, "question": "1978年12月13日，邓小平在中央工作会议闭幕会上所作的讲话是（     ）。", "options": {"A": "《坚持四项基本原则》", "B": "《对起草〈关于若干历史问题的决议〉的意见》", "C": "《解放思想，实事求是，团结一致向前看》", "D": "《目前的形势和任务》"}, "type": "single", "answer": "C", "explanation": "1978年12月13日邓小平所作的《解放思想，实事求是，团结一致向前看》讲话，实际上成为随后召开的十一届三中全会的主题报告，冲破了思想禁锢。"}, {"num": 7, "question": "冲破“两个凡是”思想禁锢，揭开了全国规模的马克思主义思想解放运动序幕的是（        ）。", "options": {"A": "十一届三中全会的召开", "B": "真理标准问题大讨论", "C": "十一届六中全会的召开", "D": "粉碎“四人帮”"}, "type": "single", "answer": "B", "explanation": "1978年5月《光明日报》发表《实践是检验真理的唯一标准》，引发真理标准问题大讨论，冲破“两个凡是”禁锢，成为拨乱反正的思想先导。"}, {"num": 8, "question": "党的十五大确立的社会主义初级阶段的基本经济制度是（     ）。", "options": {"A": "计划为主体，市场经济为补充", "B": "公有制为主体，多种所有制经济共同发展", "C": "公有制为主体，多种所有制经济为辅助", "D": "公有制为主体，多种所有制经济为补充"}, "type": "single", "answer": "B", "explanation": "1997年中共十五大把公有制为主体、多种所有制经济共同发展确立为社会主义初级阶段的基本经济制度，明确非公有制经济是重要组成部分。"}, {"num": 9, "question": "1992年邓小平的南方谈话突出解决了（     ）。", "options": {"A": "“开放”“封闭”的问题", "B": "姓“资”姓“社”的问题", "C": "姓“公”姓“私”的问题", "D": "“两个凡是”的思想误区"}, "type": "single", "answer": "B", "explanation": "1992年初邓小平南方谈话提出“三个有利于”判断标准，科学回答了长期困扰人们的姓“资”姓“社”问题，把改革开放推向新阶段。"}, {"num": 10, "question": "1980年5月，邓小平发表《关于农村政策的谈话》，肯定了（     ）。", "options": {"A": "包干到组形式", "B": "包干到户形式", "C": "包产到组形式", "D": "包产到户形式"}, "type": "single", "answer": "D", "explanation": "1980年5月邓小平在《关于农村政策的谈话》中明确肯定安徽肥西、凤阳等地实行的“包产到户”“包干到户”做法，推动家庭联产承包制推广。"}, {"num": 11, "question": "中共十六大在党的理论建设方面的突出贡献是（     ）。", "options": {"A": "提出了和谐社会的目标", "B": "把“三个代表”重要思想作为党的指导思想写入党章", "C": "提出了科学发展观", "D": "明确了全面建设小康社会的奋斗目标"}, "type": "single", "answer": "B", "explanation": "2002年中共十六大确立了全面建设小康社会的奋斗目标，在理论建设上的突出贡献是将“三个代表”重要思想确立为党的指导思想。"}, {"num": 12, "question": "促进人民公社体制解体的是（     ）。", "options": {"A": "“统分结合”的农村家庭联产承包责任制的普遍实行", "B": "乡（镇）基层政权的普遍建立", "C": "乡镇企业的异军突起", "D": "村民自治组织的普遍建立"}, "type": "single", "answer": "A", "explanation": "农村普遍实行以家庭联产承包为主的责任制，调动了农民积极性，打破了“一大二公”和政社合一的旧格局，直接促进了人民公社体制的解体。"}, {"num": 13, "question": "《关于经济体制改革的决定》，指出我国社会主义经济是（     ）。", "options": {"A": "社会主义市场经济", "B": "计划经济", "C": "市场经济", "D": "在公有制基础上的有计划的商品经济"}, "type": "single", "answer": "D", "explanation": "1984年中共十二届三中全会通过《关于经济体制改革的决定》，突破把计划经济同商品经济对立的观念，指出我国是公有制基础上的有计划商品经济。"}, {"num": 14, "question": "中国进入了改革开放和社会主义现代化建设的历史新时期的起点是（     ）。", "options": {"A": "中共十一届三中全会", "B": "中共十一届六中全会", "C": "中共十一届二中全会", "D": "中共十一届五中全会"}, "type": "single", "answer": "A", "explanation": "1978年12月中共十一届三中全会作出把党和国家工作中心转移到经济建设上来、实行改革开放的决策，成为中国进入历史新时期的伟大转折和起点。"}, {"num": 15, "question": "中共十三大完整概括了中国共产党在社会主义初级阶段的基本路线是（     ）。", "options": {"A": "“一化三改”", "B": "艰苦奋斗建设社会主义", "C": "多快好省，力争上游", "D": "“一个中心、两个基本点”"}, "type": "single", "answer": "D", "explanation": "1987年中共十三大系统阐述社会主义初级阶段理论，完整概括党的基本路线为“以经济建设为中心，坚持四项基本原则，坚持改革开放”。"}, {"num": 16, "question": "1992年召开的中共十四大明确提出，我国经济体制改革的目标是建立（     ）。", "options": {"A": "社会主义市场经济体制", "B": "市场为主、计划为辅的经济体制", "C": "社会主义有计划商品经济体制", "D": "计划为主、市场为辅的经济体制"}, "type": "single", "answer": "A", "explanation": "1992年10月中共十四大在南方谈话精神指引下，明确提出我国经济体制改革的目标是建立社会主义市场经济体制，使市场在资源配置中起基础性作用。"}, {"num": 17, "question": "全国范围内农业税的最终取消在（     ）。", "options": {"A": "2004年", "B": "2007年", "C": "2006年", "D": "2005年"}, "type": "single", "answer": "C", "explanation": "2005年十届全国人大常委会决定自2006年1月1日起废止《农业税条例》，延续两千多年的农业税于2006年在全国最终取消。"}, {"num": 18, "question": "《关于建国以来党的若干历史问题的决议》在（    ）通过。", "options": {"A": "中共十二大", "B": "中共十二届一中全会", "C": "中共十一届三中全会", "D": "中共十一届六中全会"}, "type": "single", "answer": "D", "explanation": "1981年6月中共十一届六中全会审议并通过《关于建国以来党的若干历史问题的决议》，彻底否定“文化大革命”，完成了指导思想的拨乱反正。"}, {"num": 19, "question": "把邓小平理论确立为中国共产党指导思想的大会是中共（     ）。", "options": {"A": "十三大", "B": "十四大", "C": "十五大", "D": "十六大"}, "type": "single", "answer": "C", "explanation": "1997年9月中共十五大高举邓小平理论伟大旗帜，将其作为党的指导思想写入党章；十四大则确立了邓小平建设有中国特色社会主义理论的指导地位。"}, {"num": 20, "question": "中共十四大最主要的贡献是（     ）。", "options": {"A": "重新确立了马克思主义思想路线", "B": "确立了建立社会主义市场经济体制的改革目标", "C": "比较系统地阐述了社会主义初级阶段理论", "D": "把邓小平理论确立为党的指导思想"}, "type": "single", "answer": "B", "explanation": "1992年中共十四大作出的最主要贡献是明确我国经济体制改革的目标是建立社会主义市场经济体制；A属十一届三中全会，C属十三大，D属十五大。"}], "multiple": [{"num": 1, "question": "2000年江泽民提出的“三个代表”是中国共产党要始终做到（     ）。", "options": {"A": "代表中国先进文化的前进方向", "B": "代表中国最广大人民的根本利益", "C": "代表中国先进生产力的发展要求", "D": "代表中国革命的胜利"}, "type": "multiple", "answer": "ABC", "explanation": "2000年2月江泽民在广东考察时首次完整提出“三个代表”重要思想：始终代表中国先进生产力发展要求、先进文化前进方向和最广大人民根本利益。"}, {"num": 2, "question": "以下属于中共十一届三中全会主要内容的是（     ）。", "options": {"A": "重新确立了马克思主义的思想路线、政治路线和组织路线", "B": "决定把工作重点转移到社会主义现代化建设上来", "C": "决定把建立社会主义市场经济体制作为我国经济体制改革的目标", "D": "高度评价了关于真理标准问题的讨论"}, "type": "multiple", "answer": "ABD", "explanation": "1978年十一届三中全会高度评价真理标准讨论，重新确立马克思主义三条路线，决定把工作重点转移到现代化建设上来；C项为中共十四大内容。"}, {"num": 3, "question": "科学立法、严格执法、公正司法、全民守法深入推进，（   ）建设相互促进，中国特色社会主义法治体系日益完善，全社会法治观念明显增强。", "options": {"A": "法治社会", "B": "法治政府", "C": "法治国家", "D": "法治生活"}, "type": "multiple", "answer": "ABC", "explanation": "党的十八届四中全会和十九大强调坚持依法治国、依法执政、依法行政共同推进，坚持法治国家、法治政府、法治社会一体建设。"}, {"num": 4, "question": "1979年4月召开的中共中央工作会议，提出对国民经济实行（     ）的方针。", "options": {"A": "整顿", "B": "改革", "C": "调整", "D": "提高"}, "type": "multiple", "answer": "ABCD", "explanation": "1979年4月中共中央工作会议针对国民经济比例失调，决定用三年时间对国民经济实行“调整、改革、整顿、提高”的新八字方针，拉开经济调整序幕。"}, {"num": 5, "question": "我国外交工作的基本部署是（     ）。", "options": {"A": "大国是关键", "B": "反对霸权主义和强权政治", "C": "周边是首要", "D": "发展中国家是基础"}, "type": "multiple", "answer": "ACD", "explanation": "改革开放以来我国形成全方位外交布局，基本部署是大国是关键、周边是首要、发展中国家是基础、多边是舞台；B项为外交政策基本立场。"}, {"num": 6, "question": "1981年，在党的十一届六中全会上，审议和通过了《关于建国以来党的若干历史问题的决议》，《决议》功绩是（          ）。", "options": {"A": "对“文化大革命”进行了科学分析，做出了正确总结", "B": "充分论述了毛泽东思想的指导意义", "C": "实事求是地评价了毛泽东的历史地位", "D": "标志着党和国家在指导思想上拨乱反正的胜利完成"}, "type": "multiple", "answer": "ABCD", "explanation": "1981年《历史决议》科学总结“文革”教训，实事求是评价毛泽东的历史地位，充分论述毛泽东思想指导意义，标志着指导思想拨乱反正胜利完成。"}, {"num": 7, "question": "中共十二大提岀，中国共产党在新的历史时期的总任务是（    ）。", "options": {"A": "把我国建设成为高度文明、高度民主的社会主义国家", "B": "自力更生，艰苦奋斗", "C": "团结全国各族人民", "D": "逐步实现工业、农业、国防和科学技术现代化"}, "type": "multiple", "answer": "ABCD", "explanation": "1982年9月中共十二大提出新时期总任务：团结全国各族人民，自力更生，艰苦奋斗，逐步实现四个现代化，把我国建设成为高度文明、高度民主国家。"}, {"num": 8, "question": "邓小平南方谈话的主要内容有（     ）。", "options": {"A": "强调加强党的建设", "B": "提出了“发展才是硬道理”的重要论断", "C": "计划和市场都是经济手段", "D": "阐明了社会主义本质"}, "type": "multiple", "answer": "ABCD", "explanation": "1992年邓小平南方谈话阐明社会主义本质，提出“计划和市场都是经济手段”“发展才是硬道理”和“三个有利于”标准，并强调加强党的建设。"}, {"num": 9, "question": "20世纪70年代末80年代初，在农村经济体制改革中，中央采取的重大措施有（     ）。", "options": {"A": "提出建设社会主义新农村的目标", "B": "废除政社合一的人民公社体制，建立乡（镇）政府作为基层政权", "C": "实行统分结合的家庭联产承包责任制", "D": "实施工业反哺农业的政策"}, "type": "multiple", "answer": "BC", "explanation": "改革开放初期农村改革的核心是实行统分结合的家庭联产承包责任制，同时废除政社合一的人民公社体制、建乡建镇；A、D两项是十六大以来提出的。"}, {"num": 10, "question": "邓小平南方谈话提出的“三个有利于”是指（     ）。", "options": {"A": "是否有利于增强社会主义国家的综合国力", "B": "是否有利于提高人民的生活水平", "C": "是否有利于发展社会主义社会的生产力", "D": "是否有利于国家的长治久安"}, "type": "multiple", "answer": "ABC", "explanation": "1992年邓小平南方谈话提出判断改革开放是非得失的“三个有利于”标准，即是否有利于发展社会主义社会生产力、增强综合国力、提高人民生活水平。"}], "judge": [{"num": 1, "question": "毛泽东的功绩是第一位的，错误是第二位的。", "type": "judge", "answer": "正确", "explanation": "毛泽东是伟大的马克思主义者，是伟大的无产阶级革命家、战略家和理论家。他虽然在“文化大革命”中犯了严重错误，但是就他的一生来看，他对中国革命的功绩远远大于他的过失，他的功绩是第一位的，错误是第二位的。他为中国共产党和中国人民解放军的创立和发展，为中国各族人民解放事业的顺利进行，为中华人民共和国的缔造和中国社会主义事业的发展，建立了永远不可磨灭的功勋。"}, {"num": 2, "question": "因为我国社会主要矛盾已经发生变化，所以，我国的基本国情也随之改变。", "type": "judge", "answer": "错误", "explanation": "我国社会主要矛盾的变化，没有改变我们对我国社会主义所处历史阶段的判断，我国仍处于并将长期处于社会主义初级阶段的基本国情没有变。"}, {"num": 3, "question": "1978年关于真理标准问题的大讨论是一场马克思主义思想解放运动。", "type": "judge", "answer": "正确", "explanation": "在粉碎“四人帮”以后，广大干部和群众强烈要求纠正“文化大革命”的错误理论、方针和政策，彻底扭转十年内乱造成的严重局势。但当时主持中央工作的华国锋坚持“两个凡是”的错误方针，使彻底纠正“文化大革命”错误的要求和愿望遇到严重阻碍，党和国家的工作出现了在徘徊中前进的局面。1978年5月《光明日报》发表《实践是检验真理的唯一标准》一文，引起关于真理标准问题的大讨论。邓小平等党和国家领导人支持和领导了这个讨论，强调实事求是是毛泽东思想的出发点和根本点，批评“两个凡是”在对待毛泽东和毛泽东思想上的错误，旗帜鲜明地提出“两个凡是”不符合马克思主义，号召打破精神枷锁，使思想来个大解放。这场讨论，是继延安整风之后又一场思想解放运动，成为拨乱反正和改革开放的思想先导，为党重新确立实事求是的思想路线，纠正长期以来的“左”倾错误，实现历史性的转折做了思想理论准备。"}, {"num": 4, "question": "改革开放是中国共产党在新的时代条件下带领人民进行的新的伟大革命。", "type": "judge", "answer": "正确", "explanation": "改革开放是党在新的时代条件下带领人民进行的新的伟大革命，目的就是要解放和发展社会生产力，实现国家现代化，让中国人民富裕起来，振兴伟大的中华民族；就是要推动我国社会主义制度自我完善和发展，赋予社会主义新的生机活力，建设和发展中国特色社会主义；就是要在引领当代中国发展进步中加强和改进党的建设，保持和发展党的先进性，确保党始终走在时代前列。新时期最鲜明的特点是改革开放。新时期最显著的成就是快速发展。新时期最突出的标志是与时俱进。事实雄辩地证明，改革开放是决定当代中国命运的关键抉择，是发展中国特色社会主义、实现中华民族伟大复兴的必由之路；只有社会主义才能救中国，只有改革开放才能发展中国、发展社会主义、发展马克思主义。"}, {"num": 5, "question": "中共十一届三中全会是中国改革开放的起点。", "type": "judge", "answer": "正确", "explanation": "中共十一届三中全会冲破长期“左”的错误的严重束缚，彻底否定了“两个凡是”的错误方针，高度评价了关于真理标准问题的讨论，并且断然否定\"以阶级斗争为纲\"的指导思想，作出了把工作重点转移到社会主义现代化建设上来和实行改革开放的战略决策，重新确立了马克思主义的思想路线、政治路线和组织路线。全会恢复了党的民主集中制的优良传统，审查解决了历史上遗留的一批重大问题和一些重要领导人物的功过是非问题。全会结束了粉碎“四人帮”后两年在徘徊中前进的局面，开始了中国共产党在思想、政治、组织等领域的全面的拨乱反正，形成了以邓小平为核心的党的中央领导集体，揭开了社会主义改革开放的序幕，以这次会议为起点，中国进入了改革开放和社会主义现代化建设的历史新时期。"}, {"num": 6, "question": "科学发展和社会和谐是内在统一的。", "type": "judge", "answer": "正确", "explanation": "科学发展和社会和谐是内在统一的。没有科学发展就没有社会和谐，没有社会和谐也就难以实现科学发展。构建社会主义和谐社会是构成中国特色社会主义事业全过程的长期历史任务，是在发展的基础上正确处理各种社会矛盾的历史过程和社会结果。要通过发展增加社会物质财富、不断改善人民生活，又要通过发展保障社会公平正义、不断促进社会和谐。"}]}, {"chapter": 10, "title": "第十章 中国特色社会主义的开创与接续发展", "single": [{"num": 1, "question": "中共十九大指出，从现在到2020年，是全面(    )决胜期。", "options": {"A": "建成小康社会", "B": "从严治党", "C": "深化改革", "D": "依法治国"}, "type": "single", "answer": "A", "explanation": "2017年中共十九大明确提出，从十九大到2020年是全面建成小康社会决胜期，紧接着开启全面建设社会主义现代化国家新征程。"}, {"num": 2, "question": "当前，我们开展一切工作都要立足于（     ）这个最大国情。", "options": {"A": "本国实际", "B": "地大物博、人口众多", "C": "社会主义初级阶段", "D": "生产力发展水平"}, "type": "single", "answer": "C", "explanation": "我国仍处于并将长期处于社会主义初级阶段，这是当代中国的最大国情和最大实际，是党制定一切路线、方针、政策和开展工作的根本立足点。"}, {"num": 3, "question": "从全面建成小康社会到基本实现现代化，再到全面建成(   )，是新时代中国特色社会主义发展的战略安排。", "options": {"A": "社会主义现代化大国", "B": "社会主义现代化强国", "C": "创新型国家", "D": "世界一流强国"}, "type": "single", "answer": "B", "explanation": "十九大提出“两步走”战略安排：2020至2035年基本实现社会主义现代化，2035年至本世纪中叶把我国建成富强民主文明和谐美丽的现代化强国。"}, {"num": 4, "question": "我国社会主要矛盾的变化，没有改变我们对(  )的判断，我国是世界最大发展中国家的国际地位没有变。", "options": {"A": "我国社会主义所处历史交汇点", "B": "我国社会主义所处历史阶段", "C": "我国社会主义所处时代条件", "D": "我国社会主义所处历史方位"}, "type": "single", "answer": "B", "explanation": "十九大报告明确指出“两个没有变”：社会主要矛盾变化没有改变对我国社会主义所处历史阶段的判断（仍处于初级阶段），没有改变最大发展中国家地位。"}, {"num": 5, "question": "中国共产党第十九次全国代表大会，是在全面建成小康社会决胜阶段、中国特色社会主义进入（   ）的关键时期召开的一次十分重要的大会。", "options": {"A": "新征程", "B": "新时代", "C": "新阶段", "D": "新时期"}, "type": "single", "answer": "B", "explanation": "2017年10月召开的中共十九大作出重大政治论断：经过长期努力，中国特色社会主义进入了新时代，这是我国发展新的历史方位。"}, {"num": 6, "question": "党的十八大阐明中国特色社会主义的总布局是（    ）。", "options": {"A": "经济、政治、文化、社会、生态文明建设五位一体", "B": "实现社会主义现代化和中华民族伟大复兴", "C": "社会主义初级阶段", "D": "夺取中国特色社会主义新胜利"}, "type": "single", "answer": "A", "explanation": "2012年中共十八大将生态文明建设纳入中国特色社会主义事业总体布局，形成经济、政治、文化、社会、生态文明建设“五位一体”总体布局。"}, {"num": 7, "question": "中共十九大强调，要把（   ）摆在首位。", "options": {"A": "经济建设", "B": "文化建设", "C": "思想建设", "D": "政治建设"}, "type": "single", "answer": "D", "explanation": "中共十九大提出新时代党的建设总要求，首次把党的政治建设纳入党的建设总体布局，并强调以党的政治建设为统领，把政治建设摆在首位。"}, {"num": 8, "question": "十九大的主题是：不忘初心，（   ）高举中国特色社会主义伟大旗帜，决胜全面建成小康社会，夺取新时代中国特色社会主义伟大胜利，为实现中华民族伟大复兴的中国梦不懈奋斗。", "options": {"A": "砥砺前行", "B": "牢记使命", "C": "方得始终", "D": "继续前进"}, "type": "single", "answer": "B", "explanation": "中共十九大的主题开宗明义就是“不忘初心，牢记使命”，阐明了中国共产党人的初心和使命是为中国人民谋幸福，为中华民族谋复兴。"}, {"num": 9, "question": "实现中国梦必须走中国道路，这就是（     ）。", "options": {"A": "改革开放道路", "B": "社会主义道路", "C": "和平发展道路", "D": "中国特色社会主义道路"}, "type": "single", "answer": "D", "explanation": "习近平在十二届全国人大一次会议讲话中指出，实现中国梦必须走中国道路、弘扬中国精神、凝聚中国力量，其中中国道路即中国特色社会主义道路。"}, {"num": 10, "question": "实现中国梦必须弘扬（    ）。", "options": {"A": "长征精神", "B": "中国精神", "C": "艰苦奋斗精神", "D": "建党精神"}, "type": "single", "answer": "B", "explanation": "实现中华民族伟大复兴的中国梦必须弘扬中国精神，这就是以爱国主义为核心的民族精神和以改革创新为核心的时代精神，是凝心聚力的兴国之魂。"}, {"num": 11, "question": "中国特色社会主义法律体系是以（    ）为核心的。", "options": {"A": "民法", "B": "刑法", "C": "宪法", "D": "国家安全法"}, "type": "single", "answer": "C", "explanation": "十八届四中全会《决定》强调坚持依法治国首先要坚持依宪治国，我国已形成以宪法为核心的中国特色社会主义法律体系，宪法具有最高法律效力。"}, {"num": 12, "question": "中共十八大强调：我们必须坚定不移高举中国特色社会主义伟大旗帜，既不走(    )的老路，也不走改旗易帜的(    )。", "options": {"A": "苏联，自由主义道路", "B": "封闭僵化，自由主义道路", "C": "苏联，邪路", "D": "封闭僵化，邪路"}, "type": "single", "answer": "D", "explanation": "中共十八大明确宣示坚持和发展中国特色社会主义的历史定力，强调“既不走封闭僵化的老路，也不走改旗易帜的邪路”，坚定“四个自信”。"}, {"num": 13, "question": "中国经济发展的一个重大变化是进入（    ）。", "options": {"A": "新常态", "B": "新主题", "C": "新阶段", "D": "新时代"}, "type": "single", "answer": "A", "explanation": "十八大以来，以习近平同志为核心的党中央作出我国经济发展进入新常态的重大判断，呈现速度变化、结构优化、动力转换三大特点，转向高质量发展。"}, {"num": 14, "question": "中共十九大通过的（   ）把习近平新时代中国特色社会主义思想确立为党的行动指南。", "options": {"A": "党章修正案", "B": "宪法修正案", "C": "指导思想", "D": "法律修正案"}, "type": "single", "answer": "B", "explanation": "2017年中共十九大通过党章修正案确立习近平新时代中国特色社会主义思想为党的行动指南；2018年全国人大通过宪法修正案将其载入宪法（注：原题标答误作B）。"}, {"num": 15, "question": "党的（     ）全会明确提出“使市场在资源配置中起决定性作用”。", "options": {"A": "十四届三中", "B": "十一届三中", "C": "十八届三中", "D": "十四届二中"}, "type": "single", "answer": "C", "explanation": "2013年11月中共十八届三中全会通过《全面深化改革若干重大问题的决定》，首次明确提出“使市场在资源配置中起决定性作用和更好发挥政府作用”。"}, {"num": 16, "question": "2017年10月31日，习近平带领中共中央政治局常委瞻仰了（   ），重温入党誓词，宣示新一届党中央领导集体的坚定政治信念。", "options": {"A": "中共一大会址、南湖红船", "B": "古田会议旧址、南湖红船", "C": "古田会议旧址、中共一大会址", "D": "中共一大会址、遵义会议旧址"}, "type": "single", "answer": "A", "explanation": "2017年10月31日，习近平带领政治局常委瞻仰上海中共一大会址和浙江嘉兴南湖红船，回顾建党历史、重温入党誓词，宣示坚定政治信念。"}, {"num": 17, "question": "新时代中国特色社会主义思想，明确中国特色社会主义最本质的特征是（   ）。", "options": {"A": "建设中国特色社会主义法治体系", "B": "中国共产党领导", "C": "人民利益为根本出发点", "D": "“五位一体”总体布局"}, "type": "single", "answer": "B", "explanation": "习近平新时代中国特色社会主义思想明确指出，中国特色社会主义最本质的特征是中国共产党领导，中国特色社会主义制度的最大优势是中国共产党领导。"}, {"num": 18, "question": "（    ）的召开，开启了中国特色社会主义新时代。", "options": {"A": "中共十八大", "B": "中共十九大", "C": "中共十七大", "D": "中共十六大"}, "type": "single", "answer": "A", "explanation": "2012年11月中共十八大召开，选举产生以习近平同志为核心的新一届中央领导集体，党和国家事业发生历史性变革，开启了新时代。"}, {"num": 19, "question": "新时代我国社会主要矛盾是（    ）。", "options": {"A": "无产阶级和资产阶级的矛盾", "B": "人民对于经济文化迅速发展的需要同当前经济文化不能满足人民需要的状况之间的矛盾", "C": "人民日益增长的物质文化需要同落后的社会生产之间的矛盾", "D": "人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾"}, "type": "single", "answer": "D", "explanation": "中共十九大指出，新时代我国社会主要矛盾已转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾；C项是十一届六中全会及此前的表述。"}, {"num": 20, "question": "中国特色社会主义制度的最大优势是（    ）。", "options": {"A": "依法治国", "B": "中国共产党领导", "C": "人民当家作主", "D": "“四个全面”战略布局"}, "type": "single", "answer": "B", "explanation": "党的领导决定中国特色社会主义的性质和方向，习近平新时代中国特色社会主义思想明确中国特色社会主义制度的最大优势是中国共产党领导。"}], "multiple": [{"num": 1, "question": "建设美丽中国贯彻新发展理念，坚持（    ）的方针。", "options": {"A": "节约优先", "B": "保护优先", "C": "发展优先", "D": "自然恢复为主"}, "type": "multiple", "answer": "ABD", "explanation": "党的十八大、十九大均强调推进生态文明建设、建设美丽中国，必须坚持节约优先、保护优先、自然恢复为主的方针，形成绿色发展方式。"}, {"num": 2, "question": "出台中央八项规定，严厉整治（   ），坚决反对特权。", "options": {"A": "官僚主义", "B": "形式主义", "C": "奢靡之风", "D": "享乐主义"}, "type": "multiple", "answer": "ABCD", "explanation": "2012年12月中央出台八项规定，聚焦作风建设，严厉整治形式主义、官僚主义、享乐主义和奢靡之风这“四风”问题，党风政风焕然一新。"}, {"num": 3, "question": "“四个全面”战略布局具体包括（  ）。", "options": {"A": "全面深化改革", "B": "全面建设社会主义现代化国家", "C": "全面推进依法治国", "D": "全面从严治党"}, "type": "multiple", "answer": "ABCD", "explanation": "“四个全面”战略布局原为全面建成小康社会、全面深化改革、全面依法治国、全面从严治党；2020年后首项接续演进为全面建设社会主义现代化国家。"}, {"num": 4, "question": "建设一支(  )的人民军队，是实现“两个一百年”奋斗目标、实现中华民族伟大复兴的战略支撑。", "options": {"A": "听党指挥", "B": "作风优良", "C": "能打胜仗", "D": "骁勇善战"}, "type": "multiple", "answer": "ABC", "explanation": "习近平在十二届全国人大一次会议提出强军目标，即建设一支听党指挥、能打胜仗、作风优良的人民军队，听党指挥是灵魂，能打胜仗是核心。"}, {"num": 5, "question": "2012年11月29日，习近平在国家博物馆参观“复兴之路”展览时提出，实现中华民族伟大复兴，就是中华民族近代以来最伟大的梦想。2013年3月17日，习近平在第十二届全国人民代表大会第一次会议选举其担任中华人民共和国主席后发表讲话，再一次系统地阐述了中国梦。中国梦的基本内涵是（     ）。", "options": {"A": "国家富强", "B": "家庭美满", "C": "民族振兴", "D": "人民幸福"}, "type": "multiple", "answer": "ACD", "explanation": "2013年3月习近平在十二届全国人大一次会议上系统阐述中国梦，明确其基本内涵是国家富强、民族振兴、人民幸福，归根到底是人民的梦。"}, {"num": 6, "question": "建设中国特色社会主义的总布局是“五位一体”，具体包括经济建设、政治建设和（    ）。", "options": {"A": "文化建设", "B": "生态文明建设", "C": "社会建设", "D": "精神文明建设"}, "type": "multiple", "answer": "ABC", "explanation": "中共十八大将生态文明建设纳入总体布局，确立经济、政治、文化、社会、生态文明建设“五位一体”总体布局；D项精神文明建设属于文化建设范畴。"}, {"num": 7, "question": "全面深化改革的总目标，是（    ）。", "options": {"A": "促进社会公平正义、增进入民福祉", "B": "推进国家治理体系和治理能力现代化", "C": "坚持社会主义市场经济改革方向", "D": "完善和发展中国特色社会主义制度"}, "type": "multiple", "answer": "BD", "explanation": "2013年中共十八届三中全会明确指出，全面深化改革的总目标是完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化。"}, {"num": 8, "question": "全党要更加自觉地增强（   ），既不走封闭僵化的老路，也不走改旗易帜的邪路，保持政治定力，坚持实干兴邦，始终坚持和发展中国特色社会主义。", "options": {"A": "文化自信", "B": "理论自信", "C": "制度自信", "D": "道路自信"}, "type": "multiple", "answer": "ABCD", "explanation": "在纪念建党95周年大会和十九大上，党中央提出全党要坚定道路自信、理论自信、制度自信、文化自信，“四个自信”是有机统一整体。"}, {"num": 9, "question": "科学立法、严格执法、公正司法、全民守法深入推进，（   ）建设相互促进，中国特色社会主义法治体系日益完善，全社会法治观念明显增强。", "options": {"A": "法治社会", "B": "法治政府", "C": "法治国家", "D": "法治生活"}, "type": "multiple", "answer": "ABC", "explanation": "全面依法治国推进科学立法、严格执法、公正司法、全民守法“新十六字方针”，推动法治国家、法治政府、法治社会一体建设、相互促进。"}, {"num": 10, "question": "实现中国梦必须（     ）。", "options": {"A": "走中国道路", "B": "凝聚中国力量", "C": "弘扬中国精神", "D": "与时俱进"}, "type": "multiple", "answer": "ABC", "explanation": "习近平系统阐述实现中国梦的“三个必须”路径：必须走中国道路（中国特色社会主义道路）、必须弘扬中国精神、必须凝聚中国力量（各族人民大团结）。"}], "judge": [{"num": 1, "question": "贯彻新发展理念，建设现代化经济体系，必须坚持质量第一、效益优先，以供给侧结构性改革为主线。", "type": "judge", "answer": "正确", "explanation": "贯彻新发展理念，建设现代化经济体系，必须坚持质量第一、效益优先，以供给侧结构性改革为主线，推动经济发展质量变革、效率变革、动力变革，不断增强我国经济创新力和竞争力。"}, {"num": 2, "question": "理论自信是一个国家、一个民族发展中更基本、更深沉、更持久的力量。", "type": "judge", "answer": "错误", "explanation": "文化自信是一个国家、一个民族发展中更基本、更深沉、更持久的力量。"}, {"num": 3, "question": "全面从严治党是中国特色社会主义的本质要求和重要保障。", "type": "judge", "answer": "错误", "explanation": "全面依法治国是中国特色社会主义的本质要求和重要保障。"}, {"num": 4, "question": "创新是引领发展的第一动力，是建设现代化经济体系的战略支撑。", "type": "judge", "answer": "正确", "explanation": "党的十九大报告指出，创新是引领发展的第一动力，是建设现代化经济体系的战略支撑。加快建设创新型国家，推动重大科技创新取得新进展，促进大众创业、万众创新上水平。"}, {"num": 5, "question": "从2020到2035，是“两个一百年”奋斗目标的历史交汇期。", "type": "judge", "answer": "错误", "explanation": "从十九大到二十大，是“两个一百年”奋斗目标的历史交汇期。"}, {"num": 6, "question": "新时代中国特色社会主义思想，明确中国特色社会主义最本质的特征是中国共产党的领导。", "type": "judge", "answer": "正确", "explanation": "中国特色社会主义最本质的特征是中国共产党的领导，中国特色社会主义制度的最大优势是中国共产党的领导，这是党的十八大以来以习近平同志为核心的党中央关于中国共产党历史地位的两个全新论断。这两个科学论断深刻揭示了党的领导与中国特色社会主义的关系，反映了以习近平同志为核心的党中央对共产党执政规律、社会主义建设规律、人类社会发展规律认识的深化。"}, {"num": 7, "question": "从全面建成小康社会到基本实现现代化，再到全面建成世界一流强国，是新时代中国特色社会主义发展的战略安排。", "type": "judge", "answer": "错误", "explanation": "从全面建成小康社会到基本实现现代化，再到全面建成社会主义现代化强国，是新时代中国特色社会主义发展的战略安排。"}, {"num": 8, "question": "经过长期努力，中国特色社会主义进入了新时代，这是我国发展新的历史方位。", "type": "judge", "answer": "正确", "explanation": "改革开放之初，我们党发出了走自己的路、建设中国特色社会主义的伟大号召。从那时以来，我们党团结带领全国各族人民不懈奋斗，推动我国经济实力、科技实力、国防实力、综合国力进入世界前列，推动我国国际地位实现前所未有的提升，党的面貌、国家的面貌、人民的面貌、军队的面貌、中华民族的面貌发生了前所未有的变化，中华民族正以崭新姿态屹立于世界的东方。"}, {"num": 9, "question": "“一带一路”战略是中国的“马歇尔计划”。", "type": "judge", "answer": "错误", "explanation": "“一带一路”绝非中国版“马歇尔计划”。\n首先，时代背景不同。美国推出“马歇尔计划”是为了使欧洲资本主义国家尽快实现战后复兴，防止希腊、意大利等国共产党借战后百废待兴、政治混乱之机夺取政权，以对抗苏联和共产主义国家，是经济上的“杜鲁门主义”，是为最终实现美国全球霸权服务的。“马歇尔计划”为北约组织的形成奠定了经济基础，具有较强的意识形态色彩。“一带一路”则无冷战背景和意识形态色彩。作为古丝绸之路的现代复兴，“一带一路”是开放的、包容的，它继承和弘扬了“和平合作、开放包容、互学互鉴、互利共赢”的丝路精神，欢迎世界各国和国际、地区组织积极参与；作为国际合作倡议，“一带一路”是在后金融危机时代，作为世界经济增长重要推动力量的中国，将自身的产能优势、技术与资金优势、发展经验转化为市场与合作优势的结果，是中国推进全方位开放的结果。\n其次，实施意图不同。“马歇尔计划”通过美国援助恢复欧洲经济，使之成为抗衡苏联的重要工具，同时也使美国更方便地控制和占领欧洲市场。“马歇尔计划”附加了苛刻的政治条件，欧洲所有亲苏国家都被排斥在外。即使是盟国，美国也为进入该计划的国家制定了标准和规则，受援国只能无条件接受。“马歇尔计划”充分展示了美国控制欧洲的战略意图，肩负着稳固欧洲以对抗苏联的战略使命。“一带一路”本质上是有关国家共同合作的平台，是中国提供给国际社会的公共产品，强调“共商、共建、共享”原则，倡导新型国际关系准则和21世纪地区合作模式。“一带一路”合作倡议建立在合作共赢的基础上，提倡沿线国家进行平等友好的经济往来、文化交流，实现共同发展。\n再次，参与国构成不同。“马歇尔计划”的参与国包括美国和英法等欧洲资本主义国家，是第一世界对第二世界的援助，社会主义国家及广大第三世界国家被排除在外。“一带一路”则以古代陆上丝绸之路和海上丝绸之路沿线国家为主，并拓展、延伸到其他国家，多为发展中国家和新兴国家，也有发达国家。这一合作倡议有助于促进发展中国家间的经济合作和文化交流，推动各类国家实现优势互补和经济整合，开创南南合作、区域合作与洲际合作的新模式。\n第四，具体内容不同。“马歇尔计划”的主要内容是美国对西欧提供物质资源、货币、劳务援助和政治支持。与“马歇尔计划”的单方面输出不同，“一带一路”是中国与丝路沿线国家分享优质产能、共商项目投资、共建基础设施、共享合作成果，内容包括政策沟通、设施联通、贸易畅通、资金融通、民心相通“五通”，比“马歇尔计划”内涵丰富得多。\n最后，实施方式不同。“马歇尔计划”于1947年7月正式启动，持续了4个财政年度。在这段时期内，受援国总共接受了美国包括金融、技术、设备等各种形式的援助合计130多亿美元，相当于马歇尔演说当年美国国内生产总值的5.4%左右，占整个计划期间美国国内生产总值的1.1%。“马歇尔计划”依靠战后美国强大的经济实力，通过对西欧各国提供援助，快速实现受援国的经济重建，体现了“美国-西欧诸国”的一对多援助形式。“一带一路”是由中国发起倡议、沿线国家共同参与的伟大事业。沿线国家积极开放边境口岸，共同完善交通等基础设施建设，体现的是丝路沿线国家多对多的合作模式。“一带一路”特别强调沿线国家发展战略、规划、标准、技术的对接，旨在将中国的发展机遇变成沿线国家的发展机遇，谋求不同种族、信仰、文化背景的国家共同发展，通过设立丝路基金和亚洲基础设施投资银行，为周边国家和区域合作提供金融支持。通过中亚、中东、东南亚、南亚等多条线路从陆上和海上同时开展经济走廊、工业园区、港口建设等项目，逐步实现欧亚非互联互通的美好蓝图。在二战结束后的特殊历史时期，“马歇尔计划”对稳定欧洲局势、恢复欧洲经济发挥了一定作用，但其背后渗透的美国霸权图谋是显而易见的。时至今日，冷战早已结束。中国提出的“一带一路”合作倡议彻底摒弃了冷战思维、零和博弈的旧框框，顺应了和平、发展、合作、共赢的新潮流，其内涵和意义远远超越了“马歇尔计划”。将“一带一路”比作中国版“马歇尔计划”，是没有历史和事实依据的。"}, {"num": 10, "question": "中国特色社会主义进入新时代，我国社会主要矛盾已经转化为人民日益增长的幸福生活需要和不平衡不充分的发展之间的矛盾。", "type": "judge", "answer": "错误", "explanation": "新时代我国社会主要矛盾应该是人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。"}, {"num": 11, "question": "发展是解决我国一切问题的基础和关键，发展必须是科学发展，必须坚定不移贯彻创新、协调、绿色、开放、共享的发展理念。", "type": "judge", "answer": "正确", "explanation": "党的十九大报告论述了坚持新发展理念和以供给侧结构性改革为主线的发展思想。坚持新发展理念就是坚持发展是解决我国一切问题的基础和关键，发展必须是科学发展，必须坚定不移贯彻创新、协调、绿色、开放、共享的发展理念。"}, {"num": 12, "question": "中国共产党人的初心和使命，就是为中国人民谋生活，为中华民族谋复兴。", "type": "judge", "answer": "错误", "explanation": "中国共产党人的初心和使命，就是为中国人民谋幸福，为中华民族谋复兴。"}, {"num": 13, "question": "五年来，我们统筹推进“四位一体”总体布局、协调推进\"五个全面\"战略布局，党和国家事业全面开创新局面。", "type": "judge", "answer": "错误", "explanation": "应该是“五位一体”总体布局，“四个全面”战略布局。"}, {"num": 14, "question": "坚持党的领导、人民当家作主、依法治国有机统一。党的领导是社会主义民主政治的本质特征。", "type": "judge", "answer": "正确", "explanation": "党的领导是人民当家作主和依法治国的根本保证，人民当家作主是社会主义民主政治的本质要求，依法治国是党领导人民治理国家的基本方略。实现党的领导、人民当家作主、依法治国三者有机统一需要进一步推进政治体制改革。"}]}];
+
+const TIMELINE_DATA = [
+  { year: "1840–1842", title: "第一次鸦片战争 & 《南京条约》", desc: "中国近代史起点，开始沦为半殖民地半封建社会；割香港岛、赔款2100万银元、五口通商、协定关税。" },
+  { year: "1851–1864", title: "太平天国运动", desc: "《天朝田亩制度》（反封建土地纲领）与《资政新篇》（中国近代第一个发展资本主义方案）。" },
+  { year: "1860s–1890s", title: "洋务运动", desc: "“中学为体，西学为用”，自强（军工）求富（民用），甲午战败标志破产。" },
+  { year: "1894–1895", title: "甲午中日战争 & 《马关条约》", desc: "半殖民地化大大加深，允许日本在华设厂（资本输出），中华民族开始普遍民族意识觉醒。" },
+  { year: "1898", title: "戊戌维新运动（百日维新）", desc: "康有为、梁启超、严复（《天演论》），资产阶级改良运动，近代中国第一次思想解放潮流。" },
+  { year: "1900–1901", title: "义和团运动 & 《辛丑条约》", desc: "粉碎列强瓜分中国图谋；《辛丑条约》标志中国半殖民地半封建社会完全形成，清廷成“洋人的朝廷”。" },
+  { year: "1911–1912", title: "辛亥革命 & 中华民国成立", desc: "推翻清王朝、结束两千多年封建君主专制；《中华民国临时约法》是中国第一部资产阶级共和国宪法性质法典。" },
+  { year: "1915 / 1919", title: "新文化运动 & 五四运动", desc: "民主与科学；五四运动是新民主主义革命开端，工人阶级作为独立政治力量登上历史舞台。" },
+  { year: "1921.7", title: "中共一大（上海→嘉兴南湖）", desc: "中国共产党正式成立，中国革命面貌焕然一新（开天辟地的大事变）。" },
+  { year: "1927.8–10", title: "南昌起义 / 八七会议 / 秋收起义 / 井冈山", desc: "打响武装反抗第一枪；“政权是由枪杆子中取得的”；开辟农村包围城市、武装夺取政权新道路。" },
+  { year: "1935.1", title: "遵义会议", desc: "挽救了党、红军和中国革命，是党的历史上生死攸关的转折点，确立毛泽东在党中央和红军的领导地位。" },
+  { year: "1937–1945", title: "全民族抗日战争（七七事变→抗战胜利）", desc: "1937.7.7 卢沟桥事变标志全民族抗战开始；1945年中共七大确立毛泽东思想为党的指导思想；抗战是近代第一次完全胜利的民族解放战争。" },
+  { year: "1949.10.1", title: "中华人民共和国成立", desc: "彻底结束半殖民地半封建社会，开辟中国历史新纪元，进入新民主主义向社会主义过渡时期。" },
+  { year: "1953–1956", title: "一化三改（社会主义改造完成）", desc: "1956年底三大改造基本完成，社会主义基本制度在中国确立，进入社会主义初级阶段。" },
+  { year: "1978.12", title: "中共十一届三中全会", desc: "冲破“两个凡是”，重新确立实事求是思想路线，作出改革开放历史性决策，开启中国特色社会主义新时期。" },
+  { year: "2012 / 2017", title: "中共十八大 / 十九大", desc: "中国特色社会主义进入新时代；十九大明确社会主要矛盾变化，将习近平新时代中国特色社会主义思想写入党章。" }
+];
+
+const REF_TABLE = [
+  ["1842", "中英《南京条约》", "近代第一个不平等条约：割香港岛、五口通商、协定关税"],
+  ["1858 / 1860", "《瑷珲条约》/《北京条约》", "沙俄割占黑龙江以北60万、乌苏里江以东40万平方公里领土"],
+  ["1895", "中日《马关条约》", "割台湾及澎湖列岛、赔款2亿两、允许在华设厂"],
+  ["1901", "《辛丑条约》", "赔款4.5亿两、划使馆界、严禁反帝，半殖民地半封建彻底形成"],
+  ["1922", "中共二大", "首次提出反帝反封建的民主革命纲领（最低纲领与最高纲领）"],
+  ["1927.8.7", "八七会议", "清算陈独秀右倾错误，确定土地革命和武装起义总方针"],
+  ["1929.12", "古田会议", "确立思想建党、政治建军原则，确立党对军队的绝对领导"],
+  ["1935.1", "遵义会议", "生死攸关的转折点，集中解决军事和组织问题"],
+  ["1945.4", "中共七大", "确立毛泽东思想为党的指导思想，形成“三大优良作风”"],
+  ["1949.3", "七届二中全会", "党的工作重心由乡村转向城市，提出“两个务必”"],
+  ["1956.9", "中共八大", "正确分析社会主义改造完成后国内主要矛盾与主要任务"],
+  ["1978.12", "十一届三中全会", "建国以来具有深远意义的伟大转折，开启改革开放"]
+];
+
+const ALL_QUESTIONS = [];
+RAW_CHAPTERS.forEach(ch => {
+  ["single", "multiple", "judge"].forEach(type => {
+    ch[type].forEach(q => {
+      ALL_QUESTIONS.push({
+        id: `ch${ch.chapter}_${type}_${q.num}`,
+        chapter: ch.chapter,
+        chapterTitle: ch.title,
+        type, num: q.num,
+        question: q.question,
+        options: type === "judge" ? { "正确": "正确（√）", "错误": "错误（×）" } : q.options,
+        answer: q.answer,
+        explanation: q.explanation || "暂无解析"
+      });
+    });
+  });
+});
+
+const STORE_KEY = "gangyao_quiz_state_v1";
+const PREF_KEY = "gangyao_quiz_prefs_v1";
+let state = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+if (!state.records) state.records = {};
+if (!state.wrong) state.wrong = {};
+if (!state.star) state.star = {};
+if (!state.notes) state.notes = {};
+
+let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || '{"autoNext":false,"shuffleOpt":false,"autoRemoveWrong":false,"sound":true}');
+
+let studyMode = false;
+let filterType = "all";
+let currentList = [...ALL_QUESTIONS];
+let currentIndex = 0;
+let multiTemp = new Set();
+let combo = 0;
+
+// 模拟考状态
+let examList = [];
+let examIndex = 0;
+let examAnswers = {};
+let examFlags = {};
+let examMultiTemp = new Set();
+let examSubmitted = false;
+let examOnlyWrong = false;
+let examScorePerQ = 2;
+let examTimerId = null;
+let examSecLeft = 0;
+let examTotalSec = 0;
+let examTitleText = "";
+
+function saveState() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  updateStats();
+}
+
+function savePrefs() {
+  prefs.autoNext = document.getElementById("swAutoNext").checked;
+  prefs.shuffleOpt = document.getElementById("swShuffleOpt").checked;
+  prefs.autoRemoveWrong = document.getElementById("swAutoRemoveWrong").checked;
+  prefs.sound = document.getElementById("swSound").checked;
+  localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+}
+
+function playBeep(isOk) {
+  if (!prefs.sound) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = isOk ? "sine" : "triangle";
+    osc.frequency.setValueAtTime(isOk ? 660 : 240, ctx.currentTime);
+    if (isOk) osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.09);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.16);
+  } catch {}
+}
+
+function jumpFirstUndone() {
+  const idx = currentList.findIndex(q => !state.records[q.id]);
+  if (idx === -1) { alert("当前列表的题目已全部刷完！"); return; }
+  jumpTo(idx);
+}
+
+function redoCurrent() {
+  const q = currentList[currentIndex];
+  if (!q) return;
+  delete state.records[q.id];
+  multiTemp = new Set();
+  saveState();
+  renderAll();
+}
+
+function redoAllWrong() {
+  const wrongIds = Object.keys(state.wrong);
+  if (!wrongIds.length) { alert("错题本目前是空的！"); return; }
+  wrongIds.forEach(id => { delete state.records[id]; });
+  multiTemp = new Set();
+  currentIndex = 0;
+  saveState();
+  renderAll();
+}
+
+function initUI() {
+  document.getElementById("totalBadge").textContent = `共 ${ALL_QUESTIONS.length} 题`;
+  document.getElementById("chapterSelect").innerHTML =
+    `<option value="all">全部章节（1–10章）</option>` +
+    RAW_CHAPTERS.map(c => `<option value="${c.chapter}">${c.title}</option>`).join("");
+  document.getElementById("examChapterSelect").innerHTML =
+    RAW_CHAPTERS.map(c => `<option value="${c.chapter}">${c.title}</option>`).join("");
+  document.getElementById("swAutoNext").checked = !!prefs.autoNext;
+  document.getElementById("swShuffleOpt").checked = !!prefs.shuffleOpt;
+  document.getElementById("swAutoRemoveWrong").checked = !!prefs.autoRemoveWrong;
+  document.getElementById("swSound").checked = prefs.sound !== false;
+
+  if (localStorage.getItem("gangyao_theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");
+  if (localStorage.getItem("gangyao_font") === "large") document.documentElement.setAttribute("data-font", "large");
+
+  // 渲染时间轴和速查表
+  document.getElementById("timelineContainer").innerHTML = TIMELINE_DATA.map(t => `
+    <div class="tl-item">
+      <div class="tl-year">${t.year}</div>
+      <div class="tl-title">${t.title}</div>
+      <div class="tl-desc">${t.desc}</div>
+    </div>
+  `).join("");
+  document.getElementById("refTableBody").innerHTML = REF_TABLE.map(r => `
+    <tr><td><strong>${r[0]}</strong></td><td><strong>${r[1]}</strong></td><td>${r[2]}</td></tr>
+  `).join("");
+
+  updateStats();
+  applyFilters(true);
+}
+
+function switchView(view) {
+  ["quiz", "exam", "timeline", "stats"].forEach(v => {
+    document.getElementById("view" + v[0].toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== view);
+    document.getElementById("nav" + v[0].toUpperCase() + v.slice(1)).classList.toggle("active", v === view);
+  });
+  if (view === "stats") renderDiag();
+}
+
+function toggleTheme() {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("gangyao_theme", next);
+}
+
+function toggleFontSize() {
+  const next = document.documentElement.getAttribute("data-font") === "large" ? "normal" : "large";
+  document.documentElement.setAttribute("data-font", next);
+  localStorage.setItem("gangyao_font", next);
+}
+
+function toggleStudyMode() {
+  studyMode = !studyMode;
+  const btn = document.getElementById("studyBtn");
+  btn.textContent = `背题: ${studyMode ? "开" : "关"}`;
+  btn.classList.toggle("active", studyMode);
+  renderQuestion();
+}
+
+function setType(t) {
+  filterType = t;
+  document.querySelectorAll("#typeChips .chip").forEach(el => el.classList.toggle("active", el.dataset.type === t));
+  applyFilters();
+}
+
+function applyFilters(restoreLast = false) {
+  const ch = document.getElementById("chapterSelect").value;
+  const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+  currentList = ALL_QUESTIONS.filter(q => {
+    if (ch !== "all" && String(q.chapter) !== ch) return false;
+    if (filterType === "undone" && state.records[q.id]) return false;
+    if (filterType === "wrong" && !state.wrong[q.id]) return false;
+    if (filterType === "star" && !state.star[q.id]) return false;
+    if (["single", "multiple", "judge"].includes(filterType) && q.type !== filterType) return false;
+    if (kw) {
+      const note = (state.notes[q.id] || "").toLowerCase();
+      if (!(q.question.toLowerCase().includes(kw) || q.explanation.toLowerCase().includes(kw) || note.includes(kw))) return false;
+    }
+    return true;
+  });
+  currentIndex = 0;
+  if (restoreLast && state.lastId) {
+    const found = currentList.findIndex(q => q.id === state.lastId);
+    if (found >= 0) currentIndex = found;
+  }
+  multiTemp = new Set();
+  renderAll();
+}
+
+function shuffleList() {
+  currentList.sort(() => Math.random() - 0.5);
+  currentIndex = 0;
+  multiTemp = new Set();
+  renderAll();
+}
+
+function resetProgress() {
+  if (!confirm("确定清空所有刷题进度和错题本吗？（个人笔记会保留）")) return;
+  state.records = {}; state.wrong = {}; state.star = {};
+  combo = 0;
+  saveState();
+  applyFilters();
+}
+
+function updateStats() {
+  const recs = Object.values(state.records);
+  const done = recs.length;
+  const ok = recs.filter(r => r.correct).length;
+  const pct = Math.round(done * 100 / ALL_QUESTIONS.length);
+  document.getElementById("progressPct").textContent = pct + "%";
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("statDone").textContent = done;
+  document.getElementById("statRate").textContent = done ? Math.round(ok * 100 / done) + "%" : "0%";
+  document.getElementById("statWrong").textContent = Object.keys(state.wrong).length;
+}
+
+function renderSheet() {
+  document.getElementById("sheetCounter").textContent = currentList.length ? `${currentIndex + 1} / ${currentList.length}` : "0 / 0";
+  const grid = document.getElementById("sheetGrid");
+  grid.innerHTML = currentList.map((q, idx) => {
+    let cls = "sheet-item";
+    if (idx === currentIndex) cls += " current";
+    const r = state.records[q.id];
+    if (r) cls += r.correct ? " ok" : " bad";
+    return `<div class="${cls}" id="sh_item_${idx}" onclick="jumpTo(${idx})">${idx + 1}</div>`;
+  }).join("");
+  const curEl = document.getElementById(`sh_item_${currentIndex}`);
+  if (curEl) curEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function jumpTo(idx) {
+  currentIndex = idx;
+  multiTemp = new Set();
+  if (currentList[idx]) { state.lastId = currentList[idx].id; saveState(); }
+  renderAll();
+}
+function prevQ() { if (currentIndex > 0) jumpTo(currentIndex - 1); }
+function nextQ() { if (currentIndex < currentList.length - 1) jumpTo(currentIndex + 1); }
+
+function toggleStar(id) {
+  if (state.star[id]) delete state.star[id];
+  else state.star[id] = true;
+  saveState();
+  renderQuestion();
+}
+
+function removeWrong(id) {
+  delete state.wrong[id];
+  saveState();
+  renderQuestion();
+}
+
+function saveNote(id, val) {
+  if (val.trim()) state.notes[id] = val.trim();
+  else delete state.notes[id];
+  saveState();
+}
+
+function getOrderedKeys(q) {
+  if (q.type === "judge") return ["正确", "错误"];
+  const keys = Object.keys(q.options).sort();
+  if (!prefs.shuffleOpt) return keys;
+  // 基于题目 id 做稳定伪随机，避免点击选项时跳动
+  let seed = 0;
+  for (let i = 0; i < q.id.length; i++) seed = (seed * 31 + q.id.charCodeAt(i)) % 997;
+  return keys.slice().sort((a, b) => ((a.charCodeAt(0) * 17 + seed) % 23) - ((b.charCodeAt(0) * 17 + seed) % 23));
+}
+
+function handleAnswerResult(q, chosen, isOk) {
+  playBeep(isOk);
+  state.records[q.id] = { chosen, correct: isOk };
+  if (isOk) {
+    combo++;
+    if (prefs.autoRemoveWrong && state.wrong[q.id]) delete state.wrong[q.id];
+  } else {
+    combo = 0;
+    state.wrong[q.id] = true;
+  }
+  saveState();
+  renderAll();
+  if (isOk && prefs.autoNext && currentIndex < currentList.length - 1) {
+    setTimeout(() => { if (currentList[currentIndex]?.id === q.id) nextQ(); }, 480);
+  }
+}
+
+function chooseOption(key) {
+  const q = currentList[currentIndex];
+  if (!q || studyMode) return;
+  if (q.type === "multiple") {
+    if (multiTemp.has(key)) multiTemp.delete(key);
+    else multiTemp.add(key);
+    renderQuestion();
+    return;
+  }
+  handleAnswerResult(q, key, key === q.answer);
+}
+
+function submitMulti() {
+  const q = currentList[currentIndex];
+  if (!q || multiTemp.size === 0) return;
+  const chosen = [...multiTemp].sort().join("");
+  handleAnswerResult(q, chosen, chosen === q.answer);
+}
+
+function renderQuestion() {
+  const main = document.getElementById("mainCard");
+  if (!currentList.length) {
+    main.innerHTML = `<div style="text-align:center;padding:56px 20px;color:var(--muted);">当前筛选条件下没有题目，试试切换章节或题型。</div>`;
+    return;
+  }
+  const q = currentList[currentIndex];
+  const rec = state.records[q.id];
+  const showExp = studyMode || !!rec;
+  const typeText = q.type === "single" ? "单选题" : (q.type === "multiple" ? "多选题" : "判断题");
+
+  const keys = getOrderedKeys(q);
+  const optsHtml = keys.map(k => {
+    let cls = "opt-btn";
+    if (showExp) {
+      const isRight = q.type === "multiple" ? q.answer.includes(k) : q.answer === k;
+      const isChosen = rec && (q.type === "multiple" ? rec.chosen.includes(k) : rec.chosen === k);
+      if (isRight) cls += " correct";
+      else if (isChosen && !isRight) cls += " wrong";
+    } else if (q.type === "multiple" && multiTemp.has(k)) {
+      cls += " selected";
+    }
+    return `<button class="${cls}" onclick="chooseOption('${k}')">
+      <span class="opt-key">${k === "正确" ? "√" : (k === "错误" ? "×" : k)}</span>
+      <span>${q.options[k]}</span>
+    </button>`;
+  }).join("");
+
+  const multiBtn = (!studyMode && q.type === "multiple" && !rec)
+    ? `<button class="btn primary" onclick="submitMulti()">提交多选答案</button>` : "";
+
+  const expHtml = showExp ? `<div class="exp-box ${rec ? (rec.correct ? "ok" : "bad") : ""}">
+    <div class="exp-ans">
+      标准答案：<span style="color:var(--success)">${q.answer}</span>
+      ${rec ? `　|　你的作答：<span style="color:${rec.correct ? "var(--success)" : "var(--danger)"}">${rec.chosen}（${rec.correct ? "正确" : "错误"}）</span>` : ""}
+    </div>
+    <div class="exp-body"><strong>【考点解析】</strong>${q.explanation}</div>
+    <div class="note-box">
+      <textarea rows="2" placeholder="随手记一句自己的记忆口诀或易错提示（自动保存）..." onchange="saveNote('${q.id}', this.value)">${state.notes[q.id] || ""}</textarea>
+    </div>
+  </div>` : "";
+
+  main.innerHTML = `<div class="q-anim">
+    <div class="q-meta">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span class="tag ${q.type}">${typeText}</span>
+        <span class="hint">${q.chapterTitle} · 原第 ${q.num} 题</span>
+        ${combo >= 3 ? `<span class="combo-badge">🔥 连对 ${combo} 题</span>` : ""}
+      </div>
+      <div style="display:flex;gap:6px;">
+        ${filterType === "wrong" ? `<button class="btn primary" onclick="redoAllWrong()">🔄 重做全部错题</button>` : ""}
+        ${rec ? `<button class="btn" onclick="redoCurrent()">重做本题</button>` : ""}
+        ${state.wrong[q.id] ? `<button class="btn" onclick="removeWrong('${q.id}')">移出错题</button>` : ""}
+        <button class="btn ${state.star[q.id] ? "active" : ""}" onclick="toggleStar('${q.id}')">${state.star[q.id] ? "★ 已收藏" : "☆ 收藏"}</button>
+      </div>
+    </div>
+    <div class="q-text">${currentIndex + 1}. ${q.question}</div>
+    <div class="options">${optsHtml}</div>
+    ${multiBtn}
+    ${expHtml}
+    <div class="nav-bar">
+      <button class="btn" onclick="prevQ()" ${currentIndex === 0 ? "disabled" : ""}>← 上一题</button>
+      <span class="hint">快捷键：← / → 切题 · 1-4 选选项 · Enter 确认多选</span>
+      <button class="btn primary" onclick="nextQ()" ${currentIndex >= currentList.length - 1 ? "disabled" : ""}>下一题 →</button>
+    </div>
+  </div>`;
+}
+
+function renderAll() { renderSheet(); renderQuestion(); }
+
+// ========== 模拟考场逻辑 ==========
+function beginExamSession(list, scorePerQ, totalSec, titleText) {
+  examList = list;
+  examScorePerQ = scorePerQ;
+  examTotalSec = totalSec;
+  examSecLeft = totalSec;
+  examTitleText = titleText;
+  examIndex = 0; examAnswers = {}; examFlags = {}; examMultiTemp = new Set();
+  examSubmitted = false; examOnlyWrong = false;
+  switchView("exam");
+  document.getElementById("examLobby").classList.add("hidden");
+  document.getElementById("examArena").classList.remove("hidden");
+  document.getElementById("examReportCard").classList.add("hidden");
+  document.getElementById("examModeLabel").textContent = titleText;
+  document.getElementById("examSubmitBtn").disabled = false;
+  if (examTimerId) clearInterval(examTimerId);
+  updateExamTimerUI();
+  examTimerId = setInterval(() => {
+    examSecLeft--;
+    updateExamTimerUI();
+    if (examSecLeft <= 0) submitExam(true);
+  }, 1000);
+  renderExam();
+}
+
+function startExam(kind) {
+  if (kind === "wrong") {
+    const list = ALL_QUESTIONS.filter(q => state.wrong[q.id]).sort(() => Math.random() - 0.5).slice(0, 30);
+    if (!list.length) { alert("你的错题本目前是空的，先去刷题吧！"); return; }
+    beginExamSession(list, 100 / list.length, 25 * 60, "错题专项重考");
+  } else if (kind === "quick") {
+    const list = [
+      ...ALL_QUESTIONS.filter(q => q.type === "single").sort(() => Math.random() - 0.5).slice(0, 15),
+      ...ALL_QUESTIONS.filter(q => q.type === "multiple").sort(() => Math.random() - 0.5).slice(0, 5),
+      ...ALL_QUESTIONS.filter(q => q.type === "judge").sort(() => Math.random() - 0.5).slice(0, 5)
+    ];
+    beginExamSession(list, 4, 20 * 60, "极速冲刺 25 题");
+  } else {
+    const list = [
+      ...ALL_QUESTIONS.filter(q => q.type === "single").sort(() => Math.random() - 0.5).slice(0, 25),
+      ...ALL_QUESTIONS.filter(q => q.type === "multiple").sort(() => Math.random() - 0.5).slice(0, 15),
+      ...ALL_QUESTIONS.filter(q => q.type === "judge").sort(() => Math.random() - 0.5).slice(0, 10)
+    ];
+    beginExamSession(list, 2, 45 * 60, "标准模拟 50 题");
+  }
+}
+
+function startChapterExam(chNum) {
+  const list = ALL_QUESTIONS.filter(q => q.chapter === chNum);
+  if (!list.length) { alert("该章节暂无题目！"); return; }
+  beginExamSession(list, 100 / list.length, 30 * 60, `第 ${chNum} 章测试`);
+}
+
+function updateExamTimerUI() {
+  const m = String(Math.floor(Math.max(0, examSecLeft) / 60)).padStart(2, "0");
+  const s = String(Math.max(0, examSecLeft) % 60).padStart(2, "0");
+  document.getElementById("examTimer").textContent = `${m}:${s}`;
+}
+
+function exitExam() {
+  if (!examSubmitted && Object.keys(examAnswers).length > 0 && !confirm("考试尚未交卷，确定返回考场大厅吗？")) return;
+  if (examTimerId) clearInterval(examTimerId);
+  document.getElementById("examArena").classList.add("hidden");
+  document.getElementById("examLobby").classList.remove("hidden");
+}
+
+function toggleExamFlag(id) {
+  if (examFlags[id]) delete examFlags[id];
+  else examFlags[id] = true;
+  renderExam();
+}
+
+function chooseExamOpt(key) {
+  if (examSubmitted) return;
+  const q = examList[examIndex];
+  if (q.type === "multiple") {
+    const cur = new Set((examAnswers[q.id] || "").split("").filter(Boolean));
+    if (cur.has(key)) cur.delete(key); else cur.add(key);
+    examAnswers[q.id] = [...cur].sort().join("");
+    renderExam();
+  } else {
+    examAnswers[q.id] = key;
+    renderExam();
+    if (document.getElementById("swExamAutoNext").checked && examIndex < examList.length - 1) {
+      setTimeout(() => { if (!examSubmitted && examList[examIndex]?.id === q.id) { examIndex++; renderExam(); } }, 220);
+    }
+  }
+}
+
+function submitExam(force = false) {
+  if (examSubmitted) return;
+  const unanswered = examList.filter(q => !examAnswers[q.id]).length;
+  if (!force && unanswered > 0 && !confirm(`还有 ${unanswered} 道题未作答，确定现在交卷吗？`)) return;
+  examSubmitted = true;
+  if (examTimerId) clearInterval(examTimerId);
+  document.getElementById("examSubmitBtn").disabled = true;
+
+  let rightCnt = 0;
+  const byType = { single: [0, 0], multiple: [0, 0], judge: [0, 0] };
+  examList.forEach(q => {
+    byType[q.type][1]++;
+    const ok = examAnswers[q.id] === q.answer;
+    if (ok) { rightCnt++; byType[q.type][0]++; }
+    else state.wrong[q.id] = true;
+    state.records[q.id] = { chosen: examAnswers[q.id] || "未答", correct: ok };
+  });
+  saveState();
+
+  const score = Math.round(rightCnt * examScorePerQ);
+  const used = Math.max(1, examTotalSec - examSecLeft);
+  const usedStr = `${Math.floor(used / 60)}分${used % 60}秒`;
+  const wrongCnt = examList.length - rightCnt;
+  const rpt = document.getElementById("examReportCard");
+  rpt.classList.remove("hidden");
+  rpt.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+      <div>
+        <div class="hint">${examTitleText} · 交卷成绩单</div>
+        <div style="font-size:28px;font-weight:800;color:${score >= 60 ? "var(--success)" : "var(--danger)"};">
+          ${score} 分 <span style="font-size:14px;font-weight:600;color:var(--muted);">（答对 ${rightCnt}/${examList.length} 题 · 用时 ${usedStr}）</span>
+        </div>
+        <div class="hint" style="margin-top:4px;">
+          单选 ${byType.single[0]}/${byType.single[1]}　|　多选 ${byType.multiple[0]}/${byType.multiple[1]}　|　判断 ${byType.judge[0]}/${byType.judge[1]}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${wrongCnt > 0 ? `<button class="btn danger" onclick="examOnlyWrong=!examOnlyWrong;jumpExamFiltered();">${examOnlyWrong ? "查看全部题目" : `只看错题 (${wrongCnt})`}</button>` : `<span class="tag judge">🎉 全对满分！</span>`}
+        <button class="btn primary" onclick="beginExamSession(examList.slice(), examScorePerQ, examTotalSec, examTitleText)">重考本卷</button>
+      </div>
+    </div>
+  `;
+  renderExam();
+}
+
+function jumpExamFiltered() {
+  if (examOnlyWrong) {
+    const firstW = examList.findIndex(q => examAnswers[q.id] !== q.answer);
+    if (firstW >= 0) examIndex = firstW;
+  }
+  renderExam();
+}
+
+function renderExam() {
+  document.getElementById("examSheetCounter").textContent = `${examIndex + 1} / ${examList.length}`;
+  document.getElementById("examSheetGrid").innerHTML = examList.map((q, idx) => {
+    let cls = "sheet-item";
+    if (idx === examIndex) cls += " current";
+    if (examSubmitted) {
+      cls += examAnswers[q.id] === q.answer ? " ok" : " bad";
+    } else if (examFlags[q.id]) {
+      cls += " flagged";
+    } else if (examAnswers[q.id]) {
+      cls += " ok";
+    }
+    const style = (!examSubmitted && examFlags[q.id]) ? 'style="background:var(--warn-soft);color:var(--warn);border-color:var(--warn);"' : "";
+    return `<div class="${cls}" id="ex_sh_${idx}" ${style} onclick="examIndex=${idx};renderExam();">${idx + 1}</div>`;
+  }).join("");
+  const curSh = document.getElementById(`ex_sh_${examIndex}`);
+  if (curSh) curSh.scrollIntoView({ block: "nearest", behavior: "smooth" });
+
+  const q = examList[examIndex];
+  const keys = q.type === "judge" ? ["正确", "错误"] : Object.keys(q.options).sort();
+  const ans = examAnswers[q.id] || "";
+  const typeText = q.type === "single" ? "单选题" : (q.type === "multiple" ? "多选题" : "判断题");
+
+  const optsHtml = keys.map(k => {
+    let cls = "opt-btn";
+    if (examSubmitted) {
+      const isRight = q.type === "multiple" ? q.answer.includes(k) : q.answer === k;
+      const isChosen = q.type === "multiple" ? ans.includes(k) : ans === k;
+      if (isRight) cls += " correct";
+      else if (isChosen && !isRight) cls += " wrong";
+    } else if (q.type === "multiple" ? ans.includes(k) : ans === k) {
+      cls += " selected";
+    }
+    return `<button class="${cls}" onclick="chooseExamOpt('${k}')">
+      <span class="opt-key">${k === "正确" ? "√" : (k === "错误" ? "×" : k)}</span>
+      <span>${q.options[k]}</span>
+    </button>`;
+  }).join("");
+
+  const expHtml = examSubmitted ? `<div class="exp-box ${ans === q.answer ? "ok" : "bad"}">
+    <div class="exp-ans">标准答案：<span style="color:var(--success)">${q.answer}</span>　|　你的作答：<span style="color:${ans === q.answer ? "var(--success)" : "var(--danger)"}">${ans || "未作答"}</span></div>
+    <div class="exp-body"><strong>【解析】</strong>${q.explanation}</div>
+  </div>` : "";
+
+  document.getElementById("examMainCard").innerHTML = `<div class="q-anim">
+    <div class="q-meta">
+      <div><span class="tag ${q.type}">${typeText}</span> <span class="hint" style="margin-left:6px;">${q.chapterTitle}</span></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="hint">已答 ${Object.values(examAnswers).filter(Boolean).length} / ${examList.length}</span>
+        ${!examSubmitted ? `<button class="btn ${examFlags[q.id] ? "active" : ""}" onclick="toggleExamFlag('${q.id}')">${examFlags[q.id] ? "🚩 已标记" : "🏳 标记疑难"}</button>` : ""}
+      </div>
+    </div>
+    <div class="q-text">${examIndex + 1}. ${q.question}</div>
+    <div class="options">${optsHtml}</div>
+    ${expHtml}
+    <div class="nav-bar">
+      <button class="btn" onclick="if(examIndex>0){examIndex--;renderExam();}" ${examIndex === 0 ? "disabled" : ""}>← 上一题</button>
+      <span class="hint">考场快捷键：← / → 切题 · 1-4 选选项</span>
+      <button class="btn primary" onclick="if(examIndex<examList.length-1){examIndex++;renderExam();}" ${examIndex >= examList.length - 1 ? "disabled" : ""}>下一题 →</button>
+    </div>
+  </div>`;
+}
+
+// ========== 薄弱章节诊断 & 导入导出 ==========
+function renderDiag() {
+  document.getElementById("diagContainer").innerHTML = RAW_CHAPTERS.map(ch => {
+    const qs = ALL_QUESTIONS.filter(q => q.chapter === ch.chapter);
+    const done = qs.filter(q => state.records[q.id]).length;
+    const ok = qs.filter(q => state.records[q.id]?.correct).length;
+    const wrongCnt = qs.filter(q => state.wrong[q.id]).length;
+    const rate = done ? Math.round(ok * 100 / done) : 0;
+    const color = done === 0 ? "var(--muted)" : (rate >= 80 ? "var(--success)" : (rate >= 60 ? "var(--warn)" : "var(--danger)"));
+    return `<div class="diag-row">
+      <div><strong>${ch.title}</strong><div class="hint">共 ${qs.length} 题 · 错题 ${wrongCnt}</div></div>
+      <div>
+        <div class="progress-wrap" style="margin:0;"><div class="progress-bar" style="width:${Math.round(done*100/qs.length)}%;background:${color};"></div></div>
+      </div>
+      <div style="text-align:right;font-weight:700;color:${color};">${done ? `正确率 ${rate}%` : "尚未开始"}</div>
+      <div style="text-align:right;display:flex;gap:6px;justify-content:flex-end;">
+        <button class="btn" onclick="jumpChapter(${ch.chapter})">去刷本章</button>
+        <button class="btn primary" onclick="startChapterExam(${ch.chapter})">本章测试</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function jumpChapter(chNum) {
+  switchView("quiz");
+  document.getElementById("chapterSelect").value = String(chNum);
+  setType("all");
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "纲要刷题进度备份.json";
+  a.click();
+}
+
+function importBackup(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(reader.result);
+      if (obj && obj.records) {
+        state = { records: obj.records || {}, wrong: obj.wrong || {}, star: obj.star || {}, notes: obj.notes || {} };
+        saveState();
+        renderDiag();
+        applyFilters();
+        alert("进度导入成功！");
+      }
+    } catch { alert("备份文件格式不正确"); }
+  };
+  reader.readAsText(file);
+}
+
+document.addEventListener("keydown", e => {
+  if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (!document.getElementById("viewQuiz").classList.contains("hidden")) {
+    if (e.key === "ArrowLeft") prevQ();
+    else if (e.key === "ArrowRight") nextQ();
+    else if (e.key === "Enter") {
+      const q = currentList[currentIndex];
+      if (!studyMode && q && q.type === "multiple" && !state.records[q.id]) submitMulti();
+    } else if (["1","2","3","4"].includes(e.key)) {
+      const q = currentList[currentIndex];
+      if (!q) return;
+      const keys = getOrderedKeys(q);
+      const k = keys[Number(e.key) - 1];
+      if (k) chooseOption(k);
+    }
+  } else if (!document.getElementById("examArena").classList.contains("hidden")) {
+    if (e.key === "ArrowLeft" && examIndex > 0) { examIndex--; renderExam(); }
+    else if (e.key === "ArrowRight" && examIndex < examList.length - 1) { examIndex++; renderExam(); }
+    else if (["1","2","3","4"].includes(e.key)) {
+      const q = examList[examIndex];
+      if (!q || examSubmitted) return;
+      const keys = q.type === "judge" ? ["正确", "错误"] : Object.keys(q.options).sort();
+      const k = keys[Number(e.key) - 1];
+      if (k) chooseExamOpt(k);
+    }
+  }
+});
+
+initUI();
+</script>
+<script src="./ai_tutor.js"></script>
+</body>
+</html>
