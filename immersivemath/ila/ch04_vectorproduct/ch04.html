@@ -1,0 +1,2178 @@
+<html lang="zh-CN"><head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <!--<meta name="viewport"/>-->
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=1"/>-->
+    <title>第 4 章：向量积（沉浸式线性代数）</title>
+    <!-- load our own css files -->
+    <link rel="stylesheet" href="../css/la.css" type="text/css" />
+    <!-- set up MathJax -->
+    <script type="text/x-mathjax-config">
+    MathJax.Hub.Config(
+    {
+        menuSettings: { locale: "zh-hans" },
+        tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+        TeX:
+        {
+            Macros:
+            {
+                vc:     ["\\mathbf{#1}",1],
+                pvec:   ["\\overrightarrow{#1}",1],
+                mx:     ["\\mathbf{#1}",1],
+                invmx:  ["\\mathbf{#1}^{-1}",1],
+                inv:    ["{#1}^{-1}",1],
+                det:    ["\\operatorname{det}",0],
+                adj:    ["\\operatorname{adj}",0],
+                rank:   ["\\operatorname{rank}",0],
+                colrank:["\\operatorname{colrank}",0],
+                rowrank:["\\operatorname{rowrank}",0],
+                nullity:   ["\\operatorname{nullity}",0],
+                ln:     ["\\|#1\\|",1],
+                T:      ["\\mathrm{T}",0],
+                R:      ["\\mathbb{R}",0],
+                abs:    ["|#1|",1],
+                proj:   ["\\mathcal{P}_{#1}#2",2],
+                hid:    ["\\class{hidden}{#1}",1],
+                bs:     ["\\!\\!\\!\\!\\!\\!"],
+                bstwo:  ["\\!\\!"],
+                bstre:  ["\\!\\!\\!"],
+                bsfyra: ["\\!\\!\\!\\!"],
+                bsfem:  ["\\!\\!\\!\\!\\!"],
+                bfm:    ["\\!\\!\\!\\!\\!"],
+                spc:    ["\\,\\,\\,\\,"],
+                tr:     ["\\mathrm{tr}"],
+            }
+        }
+    });
+    MathJax.Hub.Config(
+    {
+        "HTML-CSS": {availableFonts: ["TeX"]},
+        MMLorHTML: {prefer: "HTML"},
+        extensions: ["TeX/color.js", "TeX/cancel.js"],
+    });
+    MathJax.Hub.Register.StartupHook("End",function ()
+    {
+        gHasLoaded--;
+        if(gHasLoaded <= 0) document.getElementById("loading_div").style.display = "none";
+        console.log("MathJax has loaded....ok");
+        samResizeAllCanvases(false);
+    });
+    </script>
+    <script type="text/javascript" src="../../mathjax/MathJax.js?config=TeX-AMS-MML_SVG-full"> </script>
+    <script src="../javascript/samtimer.js"></script>
+    <script src="../javascript/samdraw.js"></script>
+    <script src="../javascript/samcamera.js"></script>
+    <script src="../javascript/samillustration3d.js"></script>
+    <script src="../javascript/samillustration3d_helper2d.js"></script>
+    <script src="../javascript/samillustration3d_helper3d.js"></script>
+    <script src="../javascript/samobject.js"></script>
+    <script src="../javascript/samhelper.js"></script>
+    <script src="../javascript/samgame2d.js"></script>
+    <script src="../javascript/samtextwindow.js"></script>
+    <script src="../javascript/vec.js"></script>
+    <script src="ch04_init.js"></script>
+    <script src="chapter4megainit.js"></script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-67249736-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+<body onload="fChapter4MegaInit()" onresize="samResizeAllCanvases(true)" oncontextmenu="return false;" onmousemove="bodyHTMLMoveMove()" onwheel="bodyHTMLMoveMove()">
+<span class="copyright_style">&copy; 2015-2020 Jacob Str&ouml;m、Kalle &Aring;str&ouml;m 与 Tomas Akenine-M&ouml;ller</span>
+<div style="clear: both;"></div>
+<div id="loading_div" class="loadscreen">
+    <p align="right">正在加载并构建本章……</p>
+</div>
+<div style ="margin-left: 10%; margin-right: 10%"><div id="auto_label_212" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_212')">
+<b>定义 4.1：向量积</b><br>        三维空间中两个向量 $\vc{u}$ 和 $\vc{v}$ 的向量积，定义为一个记作 $\vc{u} \times \vc{v}$ 的新向量，它具有以下性质：
+        (1) $\vc{u} \times \vc{v}$ 同时与 $\vc{u}$ 和 $\vc{v}$ 正交。     (2) $\ln{\vc{u} \times \vc{v}}= \ln{\vc{u}}\,\ln{\vc{v}} \sin [\vc{u},\vc{v}]$。     (3) 向量 $\vc{u}$、$\vc{v}$ 和 $\vc{u} \times \vc{v}$ 具有正定向。         由 (2) 可知，若 $\vc{u}=\vc{0}$ 或 $\vc{v}=\vc{0}$，则向量积为 $\vc{0}$，因为长度为 0 的向量只能是零向量 $\vc{0}$。同理，由 (2) 可知，当 $[\vc{u},\vc{v}]=0$ 时，向量积也为 $\vc{0}$。
+    此外，因为 $[\vc{u},\vc{u}]=0$，所以 $\vc{u} \times \vc{u}=\vc{0}$。
+    </div>
+<div id="auto_label_99" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_99')">
+<b>定理 3.1：点积运算法则</b><br>        以下是点积运算中常用的一组法则。
+    \begin{align}
+        \begin{array}{llr}
+            (i)   & \vc{u} \cdot \vc{v} = \vc{v} \cdot \vc{u}                                 & \spc\text{（交换律）}  \\ 
+            (ii)  & k(\vc{u} \cdot \vc{v}) = (k\vc{u}) \cdot \vc{v}                           & \spc\text{（结合律）}  \\ 
+            (iii) & \vc{v} \cdot (\vc{u} +\vc{w}) = \vc{v} \cdot \vc{u} + \vc{v} \cdot \vc{w} & \spc\text{（分配律）}  \\ 
+            (iv)  & \vc{v} \cdot \vc{v} = \ln{\vc{v}}^2 \geq 0, \mathrm{且等号仅在\ } \vc{v}=\vc{0}\mathrm{\ 时成立}.  & \spc\text{（长度的平方）}  \\ 
+        \end{array}
+    \end{align}
+    </div>
+<div id="auto_label_213" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_213')">
+<b>定理 4.1：向量积运算法则</b><br>        \begin{align}
+        \begin{array}{llr}
+        (1) :&\,\,\, \vc{u} \times \vc{v} = -\vc{v} \times \vc{u} & \spc\text{（反交换律）} \\ 
+        (2) :&\,\,\, \vc{u} \times (\vc{v} + \vc{w}) = \vc{u} \times \vc{v} + \vc{u} \times \vc{w} & \spc\text{（分配律）} \\ 
+        (3) :&\,\,\, (\vc{u} + \vc{v}) \times \vc{w} = \vc{u} \times \vc{w} + \vc{v} \times \vc{w} & \spc\text{（分配律）}\\ 
+        (4) :&\,\,\, k(\vc{u} \times \vc{v}) = (k\vc{u}) \times \vc{v} = \vc{u} \times (k\vc{v}) & \spc\text{（结合律）}        \end{array}
+            \end{align}
+    </div>
+<div id="auto_label_214" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_214')">
+<b>式 (4.9)：</b><br>\begin{align}
+        (\vc{u} + \vc{v}) \times (\vc{u} - \vc{v})
+        & \overset{(2,4)}{=}
+            (\vc{u} + \vc{v}) \times \vc{u} - (\vc{u} + \vc{v}) \times \vc{v} \\ 
+        & \overset{(3)}{=}
+            \underbrace{\vc{u} \times \vc{u}}_{=\vc{0}} + \vc{v} \times \vc{u} - \vc{u}\times \vc{v} - \underbrace{\vc{v} \times \vc{v}}_{=\vc{0}} \\ 
+        & \overset{(1)}{=}
+            -2\vc{u} \times \vc{v}.
+            \end{align}
+</div>
+<div id="auto_label_215" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_215')">
+<b>式 (4.11)：</b><br>\begin{align}
+    \vc{e}_1 \times \vc{e}_2 &= \vc{e}_3, \\ 
+    \vc{e}_2 \times \vc{e}_3 &= \vc{e}_1, \\ 
+    \vc{e}_3 \times \vc{e}_1 &= \vc{e}_2, \\ 
+    \end{align}
+</div>
+<div id="auto_label_216" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_216')">
+<b>式 (4.12)：</b><br>\begin{align}
+    \vc{e}_2 \times \vc{e}_1 &= -\vc{e}_3, \\ 
+    \vc{e}_3 \times \vc{e}_2 &= -\vc{e}_1, \\ 
+    \vc{e}_1 \times \vc{e}_3 &= -\vc{e}_2. \\ 
+    \end{align}
+</div>
+<div id="auto_label_217" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_217')">
+<b>定理 4.2：标准正交基下的向量积</b><br>        对于三维向量 $\vc{u}$ 和 $\vc{v}$，在正定向的标准正交基下，向量积为
+    \begin{equation}
+        \vc{u} \times \vc{v} = (u_y v_z - u_z v_y, \, u_z v_x - u_x v_z, \, u_x v_y- u_y v_x).
+            \end{equation}
+    </div>
+<div id="auto_label_95" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_95')">
+<b>定义 3.1：点积</b><br>        两个向量 $\vc{u}$ 和 $\vc{v}$ 的点积记作 $\vc{u}\cdot \vc{v}$，定义为如下标量：
+    \begin{equation}
+        \vc{u}\cdot \vc{v} = \left\{
+        \begin{array}{ll}
+            \ln{\vc{u}}\ \ln{\vc{v}} \cos[\vc{u},\vc{v}], & \text{若 } \vc{u}\neq \vc{0} \text{ 且 } \vc{v}\neq \vc{0},\\ 
+            0, & \text{若 } \vc{u}=\vc{0} \text{ 或 } \vc{v}=\vc{0}.
+        \end{array}
+        \right.
+    \end{equation}
+    </div>
+<div id="auto_label_218" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_218')">
+<b>式 (4.29)：</b><br>\begin{align}
+        \ln{\vc{u}\times (\vc{u}\times \vc{v})}^2 =& \ln{\vc{u}}^2 \,
+            \underbrace{ \ln{\vc{u}}^2 \ln{\vc{v}}^2 \sin^2[\vc{u}, \vc{v}] }_{ \ln{\vc{u} \times \vc{v}}^2} \\ 
+           =&\ln{\vc{u}}^4\ln{\vc{v}}^2 \bigl(1-\cos^2[\vc{u}, \vc{v}]\bigr) \\ 
+           =&\ln{\vc{u}}^4\ln{\vc{v}}^2 - \ln{\vc{u}}^4\ln{\vc{v}}^2 \cos^2[\vc{u}, \vc{v}] \\ 
+           =& \ln{\vc{u}}^4\ln{\vc{v}}^2 - \ln{\vc{u}}^2 (\vc{u} \cdot \vc{v})^2.
+               \end{align}
+</div>
+<div id="auto_label_219" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_219')">
+<b>式 (4.34)：</b><br>\begin{equation}
+        \vc{u} = a\vc{v} + b\vc{w} + c(\vc{v} \times \vc{w}),
+            \end{equation}
+</div>
+<div id="auto_label_220" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_220')">
+<b>定理 4.4：向量三重积的简化形式</b><br>         当向量三重积的前两个向量相同时，有
+    \begin{equation}
+        \vc{u} \times (\vc{u} \times \vc{v}) = (\vc{u} \cdot \vc{v})\vc{u} - (\vc{u} \cdot \vc{u})\vc{v}.
+    \end{equation}
+    </div>
+<div id="auto_label_221" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_221')">
+<b>式 (4.35)：</b><br>\begin{align}
+        \vc{u}\cdot \vc{v} & = (a\vc{v} + b\vc{w} + c(\vc{v} \times \vc{w}))\cdot \vc{v} \\ 
+                           & = a(\vc{v}\cdot\vc{v}) + b(\vc{w}\cdot \vc{v}) + c\underbrace{(\vc{v} \times \vc{w})\cdot \vc{v}}_{=0}\\ 
+                           & = a(\vc{v}\cdot\vc{v}) + b(\vc{w}\cdot \vc{v}) .
+            \end{align}
+</div>
+<div id="auto_label_222" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_222')">
+<b>式 (4.36)：</b><br>\begin{equation}
+        \vc{u}\cdot \vc{w} = a(\vc{v}\cdot\vc{w}) + b(\vc{w}\cdot \vc{w}).
+            \end{equation}
+</div>
+<div id="auto_label_223" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_223')">
+<b>定理 4.5：向量三重积</b><br>        $\vc{u}$、$\vc{v}$ 和 $\vc{w}$ 的向量三重积为
+    \begin{equation}
+        \vc{u} \times (\vc{v} \times \vc{w}) = (\vc{u} \cdot \vc{w})\vc{v} - (\vc{u} \cdot \vc{v})\vc{w}.
+    \end{equation}
+    </div>
+<div id="auto_label_224" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_224')">
+<b>式 (4.38)：</b><br>\begin{equation}
+    \vc{a} \times (\vc{b} \times \vc{c})  = (\vc{a}\cdot\vc{c})\vc{b} - (\vc{a}\cdot \vc{b})\vc{c}.
+\end{equation}
+</div>
+<div id="auto_label_225" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_225')">
+<b>式 (4.40)：</b><br>\begin{equation}
+    (\vc{a} \times \vc{b})\times \vc{c}  = -(\vc{c}\cdot\vc{b})\vc{a} + (\vc{c}\cdot \vc{a})\vc{b}.
+\end{equation}
+</div>
+
+<a id="ch_vp">
+<h1>第 4 章：向量积</h1>
+</a>
+<hr class="hr_big_shadow">
+<br>
+
+<div id="menu_button" class="menu_class">
+    <input type="button" class="roundmenubutton" value="菜单" onclick="samToggleMainMenu('menu', 'menu_button')">
+</div>
+<form action="http://graphics.cs.lth.se/" method="get">
+<div id="menu" style="display:none" class="menu_class">
+        <input type="submit" class="mymenubutton" value="目录" formaction="../tableofcontents.html">
+        <input type="submit" class="mymenubutton" value="上一章" formaction="../ch03_dotproduct/ch03.html">
+        <input type="submit" class="mymenubutton" value="下一章" formaction="../ch05_gausselim/ch05.html">
+        <input type="submit" class="mymenubutton" value="提交问题报告" formaction="mailto:immersivemath@gmail.com?Subject=%E3%80%8A%E6%B2%89%E6%B5%B8%E5%BC%8F%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E3%80%8B%E6%94%B9%E8%BF%9B%E5%BB%BA%E8%AE%AE" target="_top">
+        <input type="button" class="mymenubutton" value="关闭菜单" onclick="samToggleMainMenu('menu_button', 'menu')">
+</div>
+</form>
+<input type="button" onclick="samToggleDivObject(this, 'table_of_contents', '本章目录', '隐藏目录');" value="本章目录">
+<br>
+<div id="table_of_contents" class="ii_caption_box" style="display:none">
+
+<a href="ch04.html#sec_vp_intro">
+<h4>4.1 引言</h4>
+</a>
+<a href="ch04.html#sec_vp_orientation">
+<h4>4.2 定向</h4>
+</a>
+<a href="ch04.html#sec_vp_definition">
+<h4>4.3 向量积的定义</h4>
+</a>
+<a href="ch04.html#sec_vp_rules_and_properties">
+<h4>4.4 运算法则与性质</h4>
+</a>
+<a href="ch04.html#sec_vp_scalar_triple_product">
+<h4>4.5 标量三重积</h4>
+</a>
+<a href="ch04.html#sec_vp_vector_triple_product">
+<h4>4.6 向量三重积</h4>
+</a>
+<a href="ch04.html#sec_vp_examples">
+<h4>4.7 例子</h4>
+</a>
+<a href="ch04.html#sec_vp_followup">
+<h4>4.8 导论示例再探</h4>
+</a>
+</div>
+<br>
+
+
+<div class="section_style">
+<a id="sec_vp_intro" onclick="samToggleClass(this, 'Chapter4_Section4.1')" style="background:#ffffff;">
+4.1 引言</a>
+</div>
+<div id="Chapter4_Section4.1" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+
+<div class="float_right_canvas_div">
+<a id="auto_label_226"></a>    <canvas id="lamberts_law_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="lamberts_law_canvas_equation_0_" class="equations_each">
+    $\vc{n}$
+    </div>
+    <div id="lamberts_law_canvas_equation_1_" class="equations_each">
+    $\vc{l}$
+    </div>
+    <div id="lamberts_law_canvas_equation_2_" class="equations_each">
+    $\theta$
+    </div>
+</div>
+
+对于理想漫反射（完全哑光）表面，无论从哪个方向观察，其表观亮度都相同。
+入射光在表面发生漫反射，出射光的分布可用朗伯余弦定律描述：出射光强与受光点处的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>和由受光点指向光源的向量之间夹角的余弦成正比。
+右图展示了这一情形，其中法向量记作 $\vc{n}$，指向光源（黄色圆点）的向量记作 $\vc{l}$。朗伯余弦定律给出，表面的出射亮度正比于
+
+<a id="eq_vp_cos_theta_lambert"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \cos \theta,
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.1)</span>
+</td></tr>
+</table>
+
+也可以写成
+
+<a id="eq_vp_dot_product_lambert"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \cos \theta = \vc{n} \cdot \vc{l}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.2)</span>
+</td></tr>
+</table>
+
+这里假设 $\ln{\vc{n}}=1$ 且 $\ln{\vc{l}}=1$，也就是说，它们都已经<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>。粗略地说，如果光源方向 $\vc{l}$ 与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span> $\vc{n}$ 完全一致，亮度便达到最大；而随着 $\vc{l}$ 与 $\vc{n}$ 的夹角增大，亮度会逐渐减小。
+<br><br>
+朗伯余弦定律可以用来计算三维物体上最基本的明暗效果。光源可以放置在任意位置，由此可计算出 $\vc{l}$；不过还需要<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span> $\vc{n}$。
+假设这个三维物体由三角形组成。我们在<a href="../ch03_dotproduct/ch03.html#ch_dp">第 3 章</a>中已经看到，可以计算一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>的“<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>”，也可以由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>方程求出该<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>。
+本章将介绍一种计算法向量时更简便的工具——<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>，它有时也称为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">叉积</span>。
+<a href="ch04.html#fig_vp_normal_shading">交互式图解 4.2</a>展示了一个由三角形组成的三维物体。
+
+<div class="figurediv">
+<a id="fig_vp_normal_shading"></a>
+    <canvas id="torus_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="torus_canvas_caption" class="ii_caption_box_regular">
+        <div id="torus_canvas_caption_steps">
+            <div id="torus_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 4.2：</span>
+            一个连续的圆环模型经过曲面细分，转换为由四边形组成的表示，每个四边形又由两个三角形构成。单击鼠标右键，或在 iPad 上用双指按压，可以改变相机的观察位置；明暗效果也会随之改变。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 4.2：</span>
+        一个连续的圆环模型经过曲面细分，转换为由四边形组成的表示，每个四边形又由两个三角形构成。改变相机的观察位置时，明暗效果也会随之改变。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_vp_orientation" onclick="samToggleClass(this, 'Chapter4_Section4.2')" style="background:#ffffff;">
+4.2 定向</a>
+</div>
+<div id="Chapter4_Section4.2" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+
+<div class="float_right_canvas_div">
+<a id="fig_vp_orientation_2D_circles"></a>    <canvas id="orientation2Dcircles_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="orientation2Dcircles_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('orientation2Dcircles_canvas')">后退</button>        <button onclick="samForwardButtonClicked('orientation2Dcircles_canvas')">前进</button>    </div>
+</div>
+
+为了介绍<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>，我们首先需要定义<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orientation',2)" onmouseout="samHidePopup('popupterm_orientation')" onclick="void(0)">定向</span>和“左右手性”。
+这是因为两个向量 $\vc{u}$ 和 $\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>同时与二者<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>，但其方向仍有一个自由度：它既可以沿某一方向与 $\vc{u}$、$\vc{v}$ 同时正交，也可以指向相反方向。
+我们先从二维情形，也就是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>中的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orientation',2)" onmouseout="samHidePopup('popupterm_orientation')" onclick="void(0)">定向</span>讲起。如右图所示，逆时针定义为正定向，顺时针定义为负定向。
+这与读者可能已经熟悉的角的定义一致：正角 $\alpha$ 从 $x$ 轴出发沿逆时针方向转动，负角则沿顺时针方向转动，参见<a href="ch04.html#fig_vp_orientation_2D_circles">图 4.3</a>的第二步。
+<p style="clear:both;"></p>
+
+
+<div class="float_right_canvas_div">
+<a id="fig_vp_orientation_2D_vectors"></a>    <canvas id="orientation2Dvectors_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="orientation2Dvectors_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="orientation2Dvectors_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+</div>
+
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orientation',2)" onmouseout="samHidePopup('popupterm_orientation')" onclick="void(0)">定向</span>的概念也适用于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>中的向量。
+若将 $\vc{u}$ 沿正定向旋转（参见<a href="ch04.html#fig_vp_orientation_2D_circles">图 4.3</a>），能使最小夹角 $[\vc{u},\vc{v}]$ 变为零，则称两个向量 $\vc{u}$ 和 $\vc{v}$ 具有正定向。<a href="ch04.html#fig_vp_orientation_2D_vectors">图 4.4</a>中的向量可以移动；拖动它们并观察底部文字，就能看到定向何时发生变化。
+注意，若 $\vc{u}$、$\vc{v}$ 具有正定向，则 $\vc{v}$、$\vc{u}$ 必具有负定向，反之亦然。若 $\vc{u}$ 与 $\vc{v}$ 平行，它们就只是平行关系，既无正定向，也无负定向。
+<p style="clear:both;"></p>
+
+接下来把<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orientation',2)" onmouseout="samHidePopup('popupterm_orientation')" onclick="void(0)">定向</span>推广到更高维，例如三维向量的定向。为此需要三个向量，记作 $\vc{u}$、$\vc{v}$ 和 $\vc{w}$。与二维定向一样，向量的次序至关重要。
+假设 $\vc{u}$、$\vc{v}$ 和 $\vc{w}$ 都从同一原点出发。想象你位于 $\vc{w}$ 的末端并望向原点；若从该位置看，$\vc{u}$ 和 $\vc{v}$ 具有正定向，就称 $\vc{u}$、$\vc{v}$、$\vc{w}$ <i>具有正定向</i>。负定向的定义类似，只需从该位置看 $\vc{u}$ 和 $\vc{v}$ 具有负定向即可。<a href="ch04.html#fig_vp_orientation_in_3D">图 4.5</a>展示了这一点。
+
+<div class="figurediv">
+<a id="fig_vp_orientation_in_3D"></a>
+    <canvas id="orientation_in_3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="orientation_in_3D_canvas_caption" class="ii_caption_box_regular">
+        <div id="orientation_in_3D_canvas_caption_steps">
+            <div id="orientation_in_3D_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 4.5：</span>
+            三维空间中的定向。左侧的 $\vc{u}$、$\vc{v}$、$\vc{w}$ 具有负定向，右侧则具有正定向。想象自己位于 $\vc{w}$ 的末端，俯视三个向量的公共原点；若从该位置看 $\vc{u}$ 与 $\vc{v}$ 具有正定向，则三个向量构成正定向的一组。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 4.5：</span>
+        三维空间中的定向。左侧的 $\hid{\vc{u}}$、$\hid{\vc{v}}$、$\hid{\vc{w}}$ 具有负定向，右侧则具有正定向。从 $\hid{\vc{w}}$ 的末端望向公共原点，若 $\hid{\vc{u}}$ 与 $\hid{\vc{v}}$ 具有正定向，则三个向量构成正定向的一组。
+        </div>
+    </div>
+    </div>
+
+    <div id="orientation_in_3D_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="orientation_in_3D_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="orientation_in_3D_canvas_equation_2_" class="equations_each">
+    $\vc{w}$
+    </div>
+    <div id="orientation_in_3D_canvas_equation_3_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="orientation_in_3D_canvas_equation_4_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="orientation_in_3D_canvas_equation_5_" class="equations_each">
+    $\vc{w}$
+    </div>
+</div>
+
+
+
+<div class="float_right_canvas_div">
+<a id="fig_vp_righthand"></a>    <canvas id="righthand_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="righthand_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="righthand_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="righthand_canvas_equation_2_" class="equations_each">
+    $\vc{w}$
+    </div>
+</div>
+
+一组具有正定向的向量也称为<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_right-handed',2)" onmouseout="samHidePopup('popupterm_right-handed')" onclick="void(0)">右手系</span></i>，而具有负定向的一组向量称为<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_left-handed',2)" onmouseout="samHidePopup('popupterm_left-handed')" onclick="void(0)">左手系</span></i>。
+<a href="ch04.html#fig_vp_righthand">图 4.6</a>展示了右手系，也直观说明了它为何如此得名：用右手手指就能轻松构成这样的系统。想象拇指表示第一个向量 $\vc{u}$，食指表示第二个向量 $\vc{v}$，中指表示第三个向量 $\vc{w}$。相应地，用左手以完全相同的方式就能构成负定向的系统。
+<br><br>
+本书余下部分将主要采用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_right-handed',2)" onmouseout="samHidePopup('popupterm_right-handed')" onclick="void(0)">右手</span>系。另请回忆，三个主轴定义为
+
+<a id="auto_label_227"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+    \vc{e}_x &= (1,0,0), \\
+    \vc{e}_y &= (0,1,0), \\
+    \vc{e}_z &= (0,0,1).
+\end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.3)</span>
+</td></tr>
+</table>
+
+观察<a href="ch04.html#fig_vp_orientation_in_3D">图 4.5</a>右侧，可将 $\vc{u}$、$\vc{v}$、$\vc{w}$ 分别替换为 $\vc{e}_x$、$\vc{e}_y$、$\vc{e}_z$。因此，$\vc{e}_x$、$\vc{e}_y$ 和 $\vc{e}_z$ 构成<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_right-handed',2)" onmouseout="samHidePopup('popupterm_right-handed')" onclick="void(0)">右手系</span>。
+从图中还能看出，可以循环改变向量的次序而仍保持右手系。因此，下列三个系统都是<b>右手系</b>：
+
+<a id="auto_label_228"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+    &\vc{e}_x, \vc{e}_y, \vc{e}_z \\
+    & \,\,\,\,\,\swarrow \swarrow \\
+    &\vc{e}_y, \vc{e}_z, \vc{e}_x \\
+    & \,\,\,\,\,\swarrow \swarrow \\
+    &\vc{e}_z, \vc{e}_x, \vc{e}_y, \\
+\end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.4)</span>
+</td></tr>
+</table>
+
+箭头表示从一行到下一行如何向左循环移位：从左侧移出的那个轴会出现在最右端。三个坐标轴的其余三种排列均具有负定向，即构成<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_left-handed',2)" onmouseout="samHidePopup('popupterm_left-handed')" onclick="void(0)">左手系</span>。
+<p style="clear:both;"></p>
+
+</div>
+
+<div class="section_style">
+<a id="sec_vp_definition" onclick="samToggleClass(this, 'Chapter4_Section4.3')" style="background:#ffffff;">
+4.3 向量积的定义</a>
+</div>
+<div id="Chapter4_Section4.3" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+我们先从<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>的定义入手，随后再看它有哪些用途。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_vp_vector_product1"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 4.1：</span>
+    <span class="definition_font_darker">向量积</span>
+    <br>
+        三维空间中两个向量 $\vc{u}$ 和 $\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>，定义为一个记作 $\vc{u} \times \vc{v}$ 的新向量，它具有以下性质：
+    <br><br>
+    (1) $\vc{u} \times \vc{v}$ 同时与 $\vc{u}$ 和 $\vc{v}$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>。<br>
+    (2) $\ln{\vc{u} \times \vc{v}}= \ln{\vc{u}}\,\ln{\vc{v}} \sin [\vc{u},\vc{v}]$. <br>
+    (3) 向量 $\vc{u}$、$\vc{v}$ 和 $\vc{u} \times \vc{v}$ 具有正定向。<br>
+    <br>
+    由 (2) 可知，若 $\vc{u}=\vc{0}$ 或 $\vc{v}=\vc{0}$，则<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>为 $\vc{0}$，因为长度为 0 的向量只能是零向量 $\vc{0}$。同理，当 $[\vc{u},\vc{v}]=0$ 时，向量积也为 $\vc{0}$。
+    此外，因为 $[\vc{u},\vc{u}]=0$，所以 $\vc{u} \times \vc{u}=\vc{0}$。
+    </div>
+
+
+
+<div class="float_right_canvas_div">
+<a id="fig_vp_parallelogram_area"></a>    <canvas id="parallelogram_area_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="parallelogram_area_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="parallelogram_area_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="parallelogram_area_canvas_equation_2_" class="equations_each">
+    $\ln{\vc{u}}$
+    </div>
+    <div id="parallelogram_area_canvas_equation_3_" class="equations_each">
+    $\ln{\vc{v}}$
+    </div>
+    <div id="parallelogram_area_canvas_equation_4_" class="equations_each">
+    $\ln{\vc{v}} \sin [\vc{u},\vc{v}]$
+    </div>
+    <div id="parallelogram_area_canvas_equation_5_" class="equations_each">
+    $[\vc{u},\vc{v}]$
+    </div>
+</div>
+
+到目前为止，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>的定义还比较抽象。稍后我们会看到它的许多重要用途。先来考察向量积的长度
+$\ln{\vc{u} \times \vc{v}}=$ $\ln{\vc{u}}\,\ln{\vc{v}} \sin [\vc{u},\vc{v}]$ 的几何解释。
+如右图所示，$\ln{\vc{v}} \sin [\vc{u},\vc{v}]$ 是由 $\vc{u}$ 与 $\vc{v}$ 构成的三角形的高，也是 $\vc{u}$ 与 $\vc{v}$ 所张成的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_parallelogram',2)" onmouseout="samHidePopup('popupterm_parallelogram')" onclick="void(0)">平行四边形</span>的高。
+该平行四边形的面积 $a=bh$，其中 $b$ 是底边，$h$ 是高。用向量 $\vc{u}$、$\vc{v}$ 表示即为
+
+<a id="eq_vp_area_parallelogram"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    a = bh = \ln{\vc{u}}\, \ln{\vc{v}} \sin [\vc{u},\vc{v}].
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.5)</span>
+</td></tr>
+</table>
+
+因此，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_parallelogram',2)" onmouseout="samHidePopup('popupterm_parallelogram')" onclick="void(0)">平行四边形</span>的面积就是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">叉积</span>的长度，即
+
+<a id="eq_vp_area_parallelogram2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    a = \ln{\vc{u} \times \vc{v}}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.6)</span>
+</td></tr>
+</table>
+
+注意，$\vc{u}$ 与 $\vc{v}$ 所张成的三角形面积恰为该平行四边形面积的一半。事实上，我们已经在<a href="../ch03_dotproduct/ch03.html#ex_dp_triangle_area">例 3.7</a>中见过这一结论。
+<p style="clear:both;"></p>
+
+<a href="ch04.html#fig_vp_interactive_vector_product">交互式图解 4.8</a>展示了<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>。
+
+<div class="figurediv">
+<a id="fig_vp_interactive_vector_product"></a>
+    <canvas id="interactive_vectorproduct_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="interactive_vectorproduct_canvas_caption" class="ii_caption_box_regular">
+        <div id="interactive_vectorproduct_canvas_caption_steps">
+            <div id="interactive_vectorproduct_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 4.8：</span>
+            此图展示向量 $\vc{u}$ 与 $\vc{v}$ 的向量积 $\vc{u} \times \vc{v}$。相机和两个向量都可以移动。浅黄色平行四边形的面积等于 $\vc{u} \times \vc{v}$ 的长度。请尝试拖动向量，观察两向量平行或交换次序时会发生什么。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 4.8：</span>
+        此图展示向量 $\hid{\vc{u}}$ 与 $\hid{\vc{v}}$ 的向量积 $\hid{\vc{u} \times \vc{v}}$。相机和两个向量都可以移动。浅黄色平行四边形的面积等于向量积的长度。
+        </div>
+    </div>
+    </div>
+
+    <div id="interactive_vectorproduct_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="interactive_vectorproduct_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="interactive_vectorproduct_canvas_equation_2_" class="equations_each">
+    $\vc{u} \times \vc{v}$
+    </div>
+    <div id="interactive_vectorproduct_canvas_equation_3_" class="equations_each">
+    $\ln{\vc{u}}=$
+    </div>
+    <div id="interactive_vectorproduct_canvas_equation_4_" class="equations_each">
+    $\ln{\vc{v}}=$
+    </div>
+    <div id="interactive_vectorproduct_canvas_equation_5_" class="equations_each">
+    $\sin [\vc{u},\vc{v}]=$
+    </div>
+    <div id="interactive_vectorproduct_canvas_equation_6_" class="equations_each">
+    $\ln{\vc{u} \times \vc{v}}=$
+    </div>
+</div>
+
+
+<a href="ch04.html#fig_vp_insight">交互式图解 4.9</a>给出了理解<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>的另一种直观方式。
+
+<div class="figurediv">
+<a id="fig_vp_insight"></a>
+    <canvas id="vectorproduct_insight_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="vectorproduct_insight_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('vectorproduct_insight_canvas')">后退</button>        <button onclick="samResetButtonClicked('vectorproduct_insight_canvas')">重置</button>        <button onclick="samForwardButtonClicked('vectorproduct_insight_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="vectorproduct_insight_canvas_caption" class="ii_caption_box_regular">
+        <div id="vectorproduct_insight_canvas_caption_steps">
+            <div id="vectorproduct_insight_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 4.9：</span>
+            此图从另一角度说明如何理解向量积。我们仍考察 $\vc{u} \times \vc{v}$，先只显示 $\vc{u}$。根据定义，$\vc{u} \times \vc{v}$ 与 $\vc{u}$ 正交，因而必位于图中的浅蓝色平面内。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vectorproduct_insight_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 4.9：</span>
+            接着也显示向量 $\vc{v}$。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vectorproduct_insight_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 4.9：</span>
+            $\vc{u} \times \vc{v}$ 位于浅蓝色平面内并与 $\vc{v}$ 正交，因此它必与 $\vc{v}$ 在该平面上的投影正交。投影以绿色点表示，其长度为 $\ln{\vc{v}}\sin [\vc{u},\vc{v}]$。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vectorproduct_insight_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 4.9：</span>
+            此步把 $\vc{v}$ 在平面上的投影画成向量（箭头）。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vectorproduct_insight_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 4.9：</span>
+            最后显示向量积 $\vc{u} \times \vc{v}$。它可看作把 $\vc{v}$ 在平面上的投影旋转到与该投影正交的位置，因为向量积同时与 $\vc{u}$、$\vc{v}$ 正交。为简化图示，这里取 $\ln{\vc{u}}=1$；若 $\vc{u}$ 长度任意，蓝色向量还需乘以 $\ln{\vc{u}}$。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 4.9：</span>
+        最后显示向量积 $\hid{\vc{u} \times \vc{v}}$。它可看作把 $\hid{\vc{v}}$ 在平面上的投影旋转到与该投影正交的位置。这里取 $\hid{\ln{\vc{u}}=1}$；若 $\hid{\vc{u}}$ 长度任意，蓝色向量还需乘以 $\hid{\ln{\vc{u}}}$。
+        </div>
+    </div>
+    </div>
+
+    <div id="vectorproduct_insight_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectorproduct_insight_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="vectorproduct_insight_canvas_equation_2_" class="equations_each">
+    $\vc{u} \times \vc{v}$
+    </div>
+    <div id="vectorproduct_insight_canvas_equation_3_" class="equations_each">
+    $\ln{\vc{v}}\sin[\vc{u},\vc{v}]$
+    </div>
+</div>
+
+
+由<a href="ch04.html#fig_vp_insight">交互式图解 4.9</a>可见，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>可以看作一种<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_projection',2)" onmouseout="samHidePopup('popupterm_projection')" onclick="void(0)">投影</span>。第三种理解方式是：设 $\vc{u}$、$\vc{v}$ 分别为两个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>。若 $\vc{u}$ 与 $\vc{v}$ 不平行，则它们的向量积必与这两个平面的交<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">线</span>平行。请在纸上作图验证。
+</div>
+
+<div class="section_style">
+<a id="sec_vp_rules_and_properties" onclick="samToggleClass(this, 'Chapter4_Section4.4')" style="background:#ffffff;">
+4.4 运算法则与性质</a>
+</div>
+<div id="Chapter4_Section4.4" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>类似，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>也有一组运算法则，汇总如下。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_vp_rules_of_vector_product"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 4.1：</span>
+    <span class="definition_font_darker">向量积运算法则</span>
+    <br>
+        
+<a id="eq_vp_rules"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \begin{array}{llr}
+        (1) :&\,\,\, \vc{u} \times \vc{v} = -\vc{v} \times \vc{u} & \spc\text{（反交换律）} \\
+        (2) :&\,\,\, \vc{u} \times (\vc{v} + \vc{w}) = \vc{u} \times \vc{v} + \vc{u} \times \vc{w} & \spc\text{（分配律）} \\
+        (3) :&\,\,\, (\vc{u} + \vc{v}) \times \vc{w} = \vc{u} \times \vc{w} + \vc{v} \times \vc{w} & \spc\text{（分配律）}\\
+        (4) :&\,\,\, k(\vc{u} \times \vc{v}) = (k\vc{u}) \times \vc{v} = \vc{u} \times (k\vc{v}) & \spc\text{（结合律）}
+        \end{array}
+            \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.7)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_229" onclick="samToggleClass(this, 'Proof_no_0')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_0" class="class_section_div_visible">
+<hr class="hr_proof">
+    (1) 这可由<a href="ch04.html#def_vp_vector_product1" ontouchstart="samTouchDownPopup(this,'auto_label_212',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_212',4)" onmouseout="samHidePopup('auto_label_212')"onclick="samTouchClick(event)">定义 4.1</a>直接得到：$\vc{u}$、$\vc{v}$ 和 $\vc{u} \times \vc{v}$ 具有正定向，而交换 $\vc{u}$ 与 $\vc{v}$ 的次序后，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>将指向相反方向。
+    <br>
+    (2) 我们在<a href="ch04.html#fig_vp_insight">交互式图解 4.9</a>中看到，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>也可以看作经过缩放的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_projection',2)" onmouseout="samHidePopup('popupterm_projection')" onclick="void(0)">投影</span>。此外，
+    <a href="../ch03_dotproduct/ch03.html#theo_dp_rules" ontouchstart="samTouchDownPopup(this,'auto_label_99',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_99',4)" onmouseout="samHidePopup('auto_label_99')"onclick="samTouchClick(event)">定理 3.1</a>的法则 (3) 给出
+    $\vc{u} \cdot (\vc{v} +\vc{w})=$ $\vc{u} \cdot \vc{v} + \vc{u} \cdot \vc{w}$。其证明的关键是：投影之和等于和的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_projection',2)" onmouseout="samHidePopup('popupterm_projection')" onclick="void(0)">投影</span>。
+    法则 (2) 的两边分别可以看作若干缩放投影之和与向量和的缩放投影，因此 (2) 成立。
+    可以仿照<a href="ch04.html#fig_vp_insight">交互式图解 4.9</a>作图：将 $\vc{v}$ 和 $\vc{w}$ 都投影到以 $\vc{u}$ 为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>上，再观察 $\vc{v}+\vc{w}$ 的投影。虽然还可以给出更形式化的证明，但这种直观论证更有助于理解。
+    <br>
+    (3) 由 (1) 和 (2) 可直接证明：
+    
+<a id="auto_label_230"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        (\vc{u} + \vc{v}) \times \vc{w}
+        & \overset{(1)}{=}
+        -\vc{w} \times (\vc{u} + \vc{v}) \\
+        & \overset{(2)}{=}
+        -\vc{w} \times \vc{u} -\vc{w} \times\vc{v} \\
+        & \overset{(1)}{=}
+        \vc{u} \times \vc{w} +\vc{v} \times\vc{w}, \\
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.8)</span>
+</td></tr>
+</table>
+
+    这正是所要证明的结论。
+    <br>
+    (4) 这可由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>的定义以及向量的数乘法则得到。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_vp_using_vp_rules1"></a>
+<div class="example_box">
+    <span class="definition_font">例 4.1：</span>
+    <span class="definition_font_darker">运用向量积法则</span>
+    <br>        本例使用<a href="ch04.html#theo_vp_rules_of_vector_product" ontouchstart="samTouchDownPopup(this,'auto_label_213',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_213',4)" onmouseout="samHidePopup('auto_label_213')"onclick="samTouchClick(event)">定理 4.1</a>的法则化简两个表达式。先从 $(\vc{u} + \vc{v}) \times (\vc{u} - \vc{v})$ 开始。仍沿用前面的记法，把所用法则的编号写在等号上方：
+    
+<a id="eg_vp_using_vp_rules1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        (\vc{u} + \vc{v}) \times (\vc{u} - \vc{v})
+        & \overset{(2,4)}{=}
+            (\vc{u} + \vc{v}) \times \vc{u} - (\vc{u} + \vc{v}) \times \vc{v} \\
+        & \overset{(3)}{=}
+            \underbrace{\vc{u} \times \vc{u}}_{=\vc{0}} + \vc{v} \times \vc{u} - \vc{u}\times \vc{v} - \underbrace{\vc{v} \times \vc{v}}_{=\vc{0}} \\
+        & \overset{(1)}{=}
+            -2\vc{u} \times \vc{v}.
+            \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.9)</span>
+</td></tr>
+</table>
+
+    第二个表达式只交换上述<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">叉积</span>中两项的次序，即化简 $(\vc{u} - \vc{v}) \times (\vc{u} + \vc{v})$。所得结果略有不同：
+    
+<a id="eg_vp_using_vp_rules2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        (\vc{u} - \vc{v}) \times (\vc{u} + \vc{v})
+        & \overset{(2,4)}{=}
+            (\vc{u} - \vc{v}) \times \vc{u} + (\vc{u} - \vc{v}) \times \vc{v} \\
+        & \overset{(3)}{=}
+            \underbrace{\vc{u} \times \vc{u}}_{=\vc{0}} - \vc{v} \times \vc{u} + \vc{u}\times \vc{v} - \underbrace{\vc{v} \times \vc{v}}_{=\vc{0}} \\
+        & \overset{(1)}{=}
+            2\vc{u} \times \vc{v}.
+            \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.10)</span>
+</td></tr>
+</table>
+
+    由于我们只是交换了<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>中两项的次序，也可以直接结合<a href="ch04.html#eg_vp_using_vp_rules1" ontouchstart="samTouchDownPopup(this,'auto_label_214',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_214',3)" onmouseout="samHidePopup('auto_label_214')"onclick="samTouchClick(event)">式 (4.9)</a>与向量积法则 (1)，看出结果恰好互为相反数。
+    <br>
+    接下来通过<a href="ch04.html#fig_vp_cross_vector_product">交互式图解 4.10</a>观察它的几何意义。
+    
+<div class="figurediv">
+<a id="fig_vp_cross_vector_product"></a>
+    <canvas id="cross_vector_product_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="cross_vector_product_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('cross_vector_product_canvas')">后退</button>        <button onclick="samResetButtonClicked('cross_vector_product_canvas')">重置</button>        <button onclick="samForwardButtonClicked('cross_vector_product_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="cross_vector_product_canvas_caption" class="ii_caption_box_regular">
+        <div id="cross_vector_product_canvas_caption_steps">
+            <div id="cross_vector_product_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 4.10：</span>
+            本图考察 $(\vc{u} + \vc{v}) \times (\vc{u} - \vc{v})$，尤其是其长度 $\ln{(\vc{u} + \vc{v}) \times (\vc{u} - \vc{v})}$。回忆一下，$\ln{\vc{u} \times \vc{v}}$ 是 $\vc{u}$、$\vc{v}$ 所张成平行四边形的面积。先显示可移动的两个向量 $\vc{u}$、$\vc{v}$。单击或点按<b>前进</b>继续。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="cross_vector_product_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 4.10：</span>
+            这里还显示和向量 $\vc{u} + \vc{v}$ 与差向量 $\vc{u} - \vc{v}$。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="cross_vector_product_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 4.10：</span>
+            绿色区域是 $\vc{u}$ 与 $\vc{v}$ 所张成平行四边形的面积，即恰为 $\ln{\vc{u} \times \vc{v}}$。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="cross_vector_product_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 4.10：</span>
+            移动 $\vc{u} + \vc{v}$ 与 $\vc{u} - \vc{v}$，使它们从同一点出发；再各复制一份并平移，使四个向量共同围成中间的平行四边形。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="cross_vector_product_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 4.10：</span>
+            最后把余下四个三角形涂成青色。中间平行四边形内四个绿色三角形的总面积，显然等于四个青色三角形的总面积。因此 $\ln{(\vc{u} + \vc{v}) \times (\vc{u} - \vc{v})}=$ $2\ln{\vc{u} \times \vc{v}}$，这正是本例开头通过代数化简得到的结论。            <a href="ch04.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 4.10：</span>
+        绿色三角形与青色三角形的总面积相等，因此
+        $\hid{\ln{(\vc{u} + \vc{v}) \times (\vc{u} - \vc{v})}=}$ $\hid{2\ln{\vc{u} \times \vc{v}}}$，这与代数化简所得结论一致。
+        </div>
+    </div>
+    </div>
+
+    <div id="cross_vector_product_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="cross_vector_product_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="cross_vector_product_canvas_equation_2_" class="equations_each">
+    $\vc{u}+\vc{v}$
+    </div>
+    <div id="cross_vector_product_canvas_equation_3_" class="equations_each">
+    $\vc{u}-\vc{v}$
+    </div>
+    <div id="cross_vector_product_canvas_equation_4_" class="equations_each">
+    $\vc{u}+\vc{v}$
+    </div>
+    <div id="cross_vector_product_canvas_equation_5_" class="equations_each">
+    $\vc{u}-\vc{v}$
+    </div>
+</div>
+
+
+    </div>
+
+
+
+<div class="float_right_canvas_div">
+<a id="auto_label_231"></a>    <canvas id="orthonormal_basis_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="orthonormal_basis_canvas_equation_0_" class="equations_each">
+    $\vc{e}_1$
+    </div>
+    <div id="orthonormal_basis_canvas_equation_1_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+    <div id="orthonormal_basis_canvas_equation_2_" class="equations_each">
+    $\vc{e}_3$
+    </div>
+</div>
+
+最后注意到，以下三个恒等式
+
+<a id="eq_vp_standard_basis_positive_products"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+    \vc{e}_1 \times \vc{e}_2 &= \vc{e}_3, \\
+    \vc{e}_2 \times \vc{e}_3 &= \vc{e}_1, \\
+    \vc{e}_3 \times \vc{e}_1 &= \vc{e}_2, \\
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.11)</span>
+</td></tr>
+</table>
+
+对任意<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_right-handed',2)" onmouseout="samHidePopup('popupterm_right-handed')" onclick="void(0)">右手</span><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span> $\vc{e}_1$、$\vc{e}_2$、$\vc{e}_3$ 都成立。右图有助于理解这些关系。
+又因为 $\vc{u}\times \vc{v} = -\vc{v}\times \vc{u}$，所以
+
+<a id="eq_vp_standard_basis_negative_products"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+    \vc{e}_2 \times \vc{e}_1 &= -\vc{e}_3, \\
+    \vc{e}_3 \times \vc{e}_2 &= -\vc{e}_1, \\
+    \vc{e}_1 \times \vc{e}_3 &= -\vc{e}_2. \\
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.12)</span>
+</td></tr>
+</table>
+
+<br><br>
+<a href="ch04.html#def_vp_vector_product1" ontouchstart="samTouchDownPopup(this,'auto_label_212',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_212',4)" onmouseout="samHidePopup('auto_label_212')"onclick="samTouchClick(event)">定义 4.1</a>较为抽象。不过，在三维空间的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，有一种非常直接的方法可以计算<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>。下面的定理对此作了总结。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_vp_vector_product_orthonormal_basis"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 4.2：</span>
+    <span class="definition_font_darker">标准正交基下的向量积</span>
+    <br>
+        对于三维向量 $\vc{u}$ 和 $\vc{v}$，在正定向的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>为
+    
+<a id="eq_vp_vector_product_orthonormal_basis"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u} \times \vc{v} = (u_y v_z - u_z v_y, \, u_z v_x - u_x v_z, \, u_x v_y- u_y v_x).
+            \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.13)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+
+<div class="proof_font">
+<a id="pf_vp_vector_product_orthonormal_basis" onclick="samToggleClass(this, 'Proof_no_1')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_1" class="class_section_div_visible">
+<hr class="hr_proof">
+    已知 $\vc{u} = u_x\vc{e}_1 + u_y\vc{e}_2 + u_z\vc{e}_3$ 且
+    $\vc{v} = v_x\vc{e}_1 + v_y\vc{e}_2 + v_z\vc{e}_3$，利用<a href="ch04.html#theo_vp_rules_of_vector_product" ontouchstart="samTouchDownPopup(this,'auto_label_213',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_213',4)" onmouseout="samHidePopup('auto_label_213')"onclick="samTouchClick(event)">定理 4.1</a>中的法则，可将向量积写成
+    
+<a id="eg_vp_simplify_vp_in_orthonormal_basis"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{u} \times \vc{v}
+          =& (u_x\vc{e}_1 + u_y\vc{e}_2 + u_z\vc{e}_3) \times (v_x\vc{e}_1 + v_y\vc{e}_2 + v_z\vc{e}_3)\\
+          =& u_x v_x \underbrace{\vc{e}_1 \times \vc{e}_1}_{=\vc{0}} + u_x v_y \vc{e}_1 \times \vc{e}_2 + u_x v_z \vc{e}_1 \times \vc{e}_3 + \\
+           & u_y v_x \vc{e}_2 \times \vc{e}_1 + u_y v_y \underbrace{\vc{e}_2 \times \vc{e}_2}_{=\vc{0}} + u_y v_z \vc{e}_2 \times \vc{e}_3 + \\
+           & u_z v_x \vc{e}_3 \times \vc{e}_1 + u_z v_y \vc{e}_3 \times \vc{e}_2 + u_z v_z \underbrace{\vc{e}_3 \times \vc{e}_3}_{=\vc{0}} \\
+          =& (u_x v_y - u_y v_x)\vc{e}_1 \times \vc{e}_2 + (u_x v_z - u_z v_x) \vc{e}_1 \times \vc{e}_3 + (u_y v_z - u_z v_y)\vc{e}_2 \times \vc{e}_3.
+            \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.14)</span>
+</td></tr>
+</table>
+
+    利用<a href="ch04.html#eq_vp_standard_basis_positive_products" ontouchstart="samTouchDownPopup(this,'auto_label_215',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_215',3)" onmouseout="samHidePopup('auto_label_215')"onclick="samTouchClick(event)">式 (4.11)</a>和
+    <a href="ch04.html#eq_vp_standard_basis_negative_products" ontouchstart="samTouchDownPopup(this,'auto_label_216',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_216',3)" onmouseout="samHidePopup('auto_label_216')"onclick="samTouchClick(event)">式 (4.12)</a>，可将其改写为
+    
+<a id="eg_vp_simplify_vp_in_orthonormal_basis2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{u} \times \vc{v}
+          =& (u_x v_y - u_y v_x)\underbrace{\vc{e}_1 \times \vc{e}_2}_{=\vc{e}_3} +
+             (u_x v_z - u_z v_x)\underbrace{\vc{e}_1 \times \vc{e}_3}_{=-\vc{e}_2} +
+             (u_y v_z - u_z v_y)\underbrace{\vc{e}_2 \times \vc{e}_3}_{=\vc{e}_1} \\
+          =& (u_y v_z - u_z v_y)\vc{e}_1 + (u_z v_x -u_x v_z)\vc{e}_2 + (u_x v_y - u_y v_x)\vc{e}_3.
+            \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.15)</span>
+</td></tr>
+</table>
+
+    证毕。
+    <div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+利用<a href="ch04.html#theo_vp_vector_product_orthonormal_basis" ontouchstart="samTouchDownPopup(this,'auto_label_217',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_217',4)" onmouseout="samHidePopup('auto_label_217')"onclick="samTouchClick(event)">定理 4.2</a>计算向量积非常实用，但公式可能不易记忆。一种便于记忆的方法称为萨鲁斯法则。
+先把基向量 $\vc{e}_1$、$\vc{e}_2$、$\vc{e}_3$ 连续写两遍；下一行把 $\vc{u}$ 的 $x$、$y$、$z$ 分量也写两遍；第三行对 $\vc{v}$ 做同样处理，如下所示：
+
+<a id="auto_label_232"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{array}{cccccc}
+      \!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\!+ &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! + &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! +
+         &\,\,\,\,\,\,\,\,\,\,\,\, - &\,\, - & - \\
+      \!\!\!\!\!\!\!\!\!\!\searrow &\!\!\!\!\!\!\!\!\! \searrow &\!\!\!\!\!\!\!\!\!\! \searrow
+         & \!\swarrow &\!\!\!\!\!\!\!\!\! \swarrow &\!\!\!\!\!\!\!\!\!\!\! \swarrow \\
+      \vc{e}_1 & \vc{e}_2 & \vc{e}_3 &\!\!\!\!\!\!\!\!\! \vc{e}_1 &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! \vc{e}_2
+         &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! \vc{e}_3  \\
+      u_x & u_y & u_z &\!\!\!\!\!\!\!\!\! u_x &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! u_y &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! u_z \\
+      v_x & v_y & v_z &\!\!\!\!\!\!\!\!\! v_x &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! v_y &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! v_z \\
+    \end{array}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.16)</span>
+</td></tr>
+</table>
+
+接着沿箭头将各条对角线上的项相乘，再按照箭头上方的符号相加，得到
+
+<a id="auto_label_233"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{u}\times \vc{v} = +\vc{e}_1 u_y v_z +\vc{e}_2 u_z v_x +\vc{e}_3 u_x v_y
+                          -\vc{e}_1 u_z v_y -\vc{e}_2 u_x v_z -\vc{e}_3 u_y v_x,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.17)</span>
+</td></tr>
+</table>
+
+这就是 $\vc{u}\times \vc{v}=$$(u_y v_z-u_z v_y,\, u_z v_x-u_x v_z,\, u_x v_y-u_y v_x)$，即
+<a href="ch04.html#theo_vp_vector_product_orthonormal_basis" ontouchstart="samTouchDownPopup(this,'auto_label_217',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_217',4)" onmouseout="samHidePopup('auto_label_217')"onclick="samTouchClick(event)">定理 4.2</a>。
+<br><br>
+另一种方法是把向量分量按行写下，$\vc{u}$ 的分量位于 $\vc{v}$ 的分量之上：
+
+<a id="auto_label_234"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{array}{ccc}
+        u_x & u_y & u_z \\
+        v_x & v_y & v_z
+    \end{array}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.18)</span>
+</td></tr>
+</table>
+
+要求 $\vc{u} \times \vc{v}$ 的 $x$ 分量，只需划去第一列，用东南方向对角线上的乘积减去西南方向对角线上的乘积：
+
+<a id="auto_label_235"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \left|
+    \begin{array}{cc}
+        u_y & u_z \\
+        v_y & v_z
+    \end{array}
+    \right|
+    = u_y v_z - u_z v_y.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.19)</span>
+</td></tr>
+</table>
+
+注意，上面剩余各项外侧的竖线是行列式记号；行列式是<a href="../ch07_determinants/ch07.html#ch_dt">第 7 章</a>的主题。用同样的方法可求出 $y$、$z$ 分量，只是 $y$ 分量前要加一个负号。汇总起来就是
+
+<a id="auto_label_236"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{u}\times \vc{v} = \Biggl(
+    +\left|
+    \begin{array}{cc}
+        u_y & u_z \\
+        v_y & v_z
+    \end{array}
+    \right|, \,
+    -\left|
+    \begin{array}{cc}
+        u_x & u_z \\
+        v_x & v_z
+    \end{array}
+    \right|, \,
+    +\left|
+    \begin{array}{cc}
+        u_x & u_y \\
+        v_x & v_y
+    \end{array}
+    \right|
+    \Biggr).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.20)</span>
+</td></tr>
+</table>
+
+</div>
+
+<div class="section_style">
+<a id="sec_vp_scalar_triple_product" onclick="samToggleClass(this, 'Chapter4_Section4.5')" style="background:#ffffff;">
+4.5 标量三重积</a>
+</div>
+<div id="Chapter4_Section4.5" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+以向量积为基础、包含三个因子的三重积有两类。一类的结果是向量，称为向量三重积，将在<a href="ch04.html#sec_vp_vector_triple_product">第 4.6 节</a>介绍；另一类的结果是标量，称为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_scalar_triple_product',2)" onmouseout="samHidePopup('popupterm_scalar_triple_product')" onclick="void(0)">标量三重积</span>，正是本节的主题。其定义如下。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="df_vp_scalar_triple_product"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 4.2：</span>
+    <span class="definition_font_darker">标量三重积</span>
+    <br>
+        三个向量 $\vc{u}$、$\vc{v}$ 和 $\vc{w}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_scalar_triple_product',2)" onmouseout="samHidePopup('popupterm_scalar_triple_product')" onclick="void(0)">标量三重积</span>为
+    
+<a id="auto_label_237"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        (\vc{u} \times \vc{v}) \cdot \vc{w}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.21)</span>
+</td></tr>
+</table>
+
+    有趣的是，$3\times 3$ 矩阵的行列式也用这一表达式计算；行列式是<a href="../ch07_determinants/ch07.html#ch_dt">第 7 章</a>的主题。
+    </div>
+
+
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_scalar_triple_product',2)" onmouseout="samHidePopup('popupterm_scalar_triple_product')" onclick="void(0)">标量三重积</span>可用于计算 $\vc{u}$、$\vc{v}$、$\vc{w}$ 所张成的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_parallelepiped',2)" onmouseout="samHidePopup('popupterm_parallelepiped')" onclick="void(0)">平行六面体</span>的体积。下面的定理对此作了总结。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_vp_sign_of_scalar_triple_product"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 4.3：</span>
+    <span class="definition_font_darker">平行六面体的有向体积</span>
+    <br>
+        标量三重积 $(\vc{u} \times \vc{v}) \cdot \vc{w}$ 可用于计算 $\vc{u}$、$\vc{v}$ 和 $\vc{w}$ 所张成的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_parallelepiped',2)" onmouseout="samHidePopup('popupterm_parallelepiped')" onclick="void(0)">平行六面体</span>的体积 $V$：
+    
+<a id="auto_label_238"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+       V = +(\vc{u} \times \vc{v}) \cdot \vc{w}, & \hspace{5pt} \text{若向量具有正定向}, \\
+       V = -(\vc{u} \times \vc{v}) \cdot \vc{w}, & \hspace{5pt} \text{若向量具有负定向}. \\
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.22)</span>
+</td></tr>
+</table>
+
+    因此，体积总等于标量三重积的绝对值，即 $|(\vc{u} \times \vc{v}) \cdot \vc{w}|$。若任一向量为零，或至少两个向量平行，或三个向量位于同一<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内，则体积为零。
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_239" onclick="samToggleClass(this, 'Proof_no_2')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_2" class="class_section_div_visible">
+<hr class="hr_proof">
+    
+<div class="float_right_canvas_div">
+<a id="auto_label_240"></a>    <canvas id="parallelepiped_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="parallelepiped_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="parallelepiped_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="parallelepiped_canvas_equation_2_" class="equations_each">
+    $\vc{w}$
+    </div>
+    <div id="parallelepiped_canvas_equation_3_" class="equations_each">
+    $\vc{u} \times \vc{v}$
+    </div>
+</div>
+
+    借助右侧由 $\vc{u}$、$\vc{v}$、$\vc{w}$ 张成的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_parallelepiped',2)" onmouseout="samHidePopup('popupterm_parallelepiped')" onclick="void(0)">平行六面体</span>，证明十分直接。
+    由<a href="ch04.html#fig_vp_parallelogram_area">图 4.7</a>和向量积的定义（<a href="ch04.html#def_vp_vector_product1" ontouchstart="samTouchDownPopup(this,'auto_label_212',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_212',4)" onmouseout="samHidePopup('auto_label_212')"onclick="samTouchClick(event)">定义 4.1</a>），向量积的长度就是底面平行四边形（图中黄色部分）的面积，即 $\ln{\vc{u} \times \vc{v}}$；向量积的方向取决于 $\vc{u}$ 与 $\vc{v}$ 的定向。
+    又由点积的定义（<a href="../ch03_dotproduct/ch03.html#def_dp_dot_product" ontouchstart="samTouchDownPopup(this,'auto_label_95',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_95',4)" onmouseout="samHidePopup('auto_label_95')"onclick="samTouchClick(event)">定义 3.1</a>），有 $\vc{a}\cdot \vc{w} =$$ \ln{\vc{a}}\,\ln{\vc{w}} \cos[\vc{a},\vc{w}]$。令 $\vc{a} = \vc{u} \times \vc{v}$，得到
+    
+<a id="auto_label_241"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        (\vc{u} \times \vc{v})\cdot \vc{w} =&
+        \vc{a} \cdot \vc{w} = \ln{\vc{a}}\,\ln{\vc{w}} \cos[\vc{a},\vc{w}] \\
+        =&
+        \underbrace{\ln{\vc{u} \times \vc{v}}}_{\text{底面积}} \,
+        \underbrace{\ln{\vc{w}} \cos[\vc{u} \times \vc{v},\vc{w}]}_{\text{带符号的高}}.
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.23)</span>
+</td></tr>
+</table>
+
+    最终表达式是两个因子的乘积：第一个是底面平行四边形的面积，第二个是带符号的高。暂不考虑符号，它正是平行六面体的体积。符号来自余弦项 $\cos[\vc{u} \times \vc{v},\vc{w}]$：若 $\vc{u} \times \vc{v}$ 与 $\vc{w}$ 的最小夹角小于 $\pi/2$，余弦为正；若大于 $\pi/2$，余弦为负。由于 $\vc{u}$、$\vc{v}$、$\vc{u} \times \vc{v}$ 构成右手系，当 $\vc{u}$、$\vc{v}$、$\vc{w}$ 具有正定向时余弦项必为正，反之亦然。证毕。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+由此可见，要检验三个向量是否具有正定向，也就是是否构成<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_right-handed',2)" onmouseout="samHidePopup('popupterm_right-handed')" onclick="void(0)">右手系</span>，只需检查 $(\vc{u}\times \vc{v}) \cdot \vc{w} > 0$ 是否成立。
+对于三维右手<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>，有 $\ln{\vc{e}_1}=\ln{\vc{e}_2}=\ln{\vc{e}_3}=1$，各基向量两两正交，并且 $(\vc{e}_1 \times \vc{e}_2)\cdot \vc{e}_3 > 0$。事实上，由于这些向量已经归一化且两两正交，有
+
+<a id="auto_label_242"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+    \underbrace{(\vc{e}_1 \times \vc{e}_2)}_{\vc{e}_3} \cdot \vc{e}_3 = \vc{e}_3\cdot \vc{e}_3=1,
+\end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.24)</span>
+</td></tr>
+</table>
+
+这对右手<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>成立。
+<br><br>
+由于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_scalar_triple_product',2)" onmouseout="samHidePopup('popupterm_scalar_triple_product')" onclick="void(0)">标量三重积</span>给出平行六面体的有向体积，只要保持向量的正定向，就可以改变表达式中向量的次序。因此
+
+<a id="auto_label_243"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    (\vc{u} \times \vc{v}) \cdot \vc{w} =
+    (\vc{v} \times \vc{w}) \cdot \vc{u} =
+    (\vc{w} \times \vc{u}) \cdot \vc{v}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.25)</span>
+</td></tr>
+</table>
+
+还可以利用<a href="ch04.html#theo_vp_rules_of_vector_product" ontouchstart="samTouchDownPopup(this,'auto_label_213',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_213',4)" onmouseout="samHidePopup('auto_label_213')"onclick="samTouchClick(event)">定理 4.1 的法则 (1)</a>，即 $\vc{u} \times \vc{v} = -\vc{v} \times \vc{u}$，改变符号：
+
+<a id="auto_label_244"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    (\vc{u} \times \vc{v}) \cdot \vc{w} =
+    -(\vc{v} \times \vc{u}) \cdot \vc{w} =
+    -(\vc{w} \times \vc{v}) \cdot \vc{u} =
+    -(\vc{u} \times \vc{w}) \cdot \vc{v}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.26)</span>
+</td></tr>
+</table>
+
+对于同时为右手系（即具有正定向）的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>，必有 $(\vc{e}_1\times \vc{e}_2) \cdot \vc{e}_3 = 1$。
+</div>
+
+<div class="section_style">
+<a id="sec_vp_vector_triple_product" onclick="samToggleClass(this, 'Chapter4_Section4.6')" style="background:#ffffff;">
+4.6 向量三重积</a>
+</div>
+<div id="Chapter4_Section4.6" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+顾名思义，向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triple_product',2)" onmouseout="samHidePopup('popupterm_triple_product')" onclick="void(0)">三重积</span>是三个向量的乘积。在介绍一般形式之前，先看其中两个向量相同的简化形式。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_vp_vector_triple_product_simple"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 4.4：</span>
+    <span class="definition_font_darker">向量三重积的简化形式</span>
+    <br>
+         当向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triple_product',2)" onmouseout="samHidePopup('popupterm_triple_product')" onclick="void(0)">三重积</span>的前两个向量相同时，有
+    
+<a id="auto_label_245"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u} \times (\vc{u} \times \vc{v}) = (\vc{u} \cdot \vc{v})\vc{u} - (\vc{u} \cdot \vc{u})\vc{v}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.27)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_246" onclick="samToggleClass(this, 'Proof_no_3')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_3" class="class_section_div_visible">
+<hr class="hr_proof">
+    
+<div class="float_right_canvas_div">
+<a id="fig_vp_simple_triple_vector_product"></a>    <canvas id="simple_triple_vectorproduct_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="simple_triple_vectorproduct_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="simple_triple_vectorproduct_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="simple_triple_vectorproduct_canvas_equation_2_" class="equations_each">
+    $\vc{u}\times \vc{v}$
+    </div>
+    <div id="simple_triple_vectorproduct_canvas_equation_3_" class="equations_each">
+    $\vc{u}\times (\vc{u}\times \vc{v})$
+    </div>
+</div>
+
+    如右图所示，$\vc{u}$、$\vc{u}\times \vc{v}$ 和 $\vc{u}\times (\vc{u}\times \vc{v})$ 构成<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_right-handed',2)" onmouseout="samHidePopup('popupterm_right-handed')" onclick="void(0)">右手系</span>，并且两两<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>。将 $\vc{v}$ 投影到 $\vc{u}\times (\vc{u}\times \vc{v})$ 的方向上，可构造向量 $\vc{a}$：
+    
+<a id="auto_label_247"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{a} = \vc{v} - \proj{\vc{u}}{\vc{v}}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.28)</span>
+</td></tr>
+</table>
+
+    为避免直接使用 $\vc{u}\times (\vc{u}\times \vc{v})$，我们从 $\vc{v}$ 中减去 $\vc{v}$ 在 $\vc{u}$ 上的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_projection',2)" onmouseout="samHidePopup('popupterm_projection')" onclick="void(0)">投影</span>。由构造可知（见<a href="ch04.html#fig_vp_simple_triple_vector_product">图 4.13</a>），$\vc{a}$ 与 $\vc{u}\times (\vc{u}\times \vc{v})$ 平行但方向相反。因此，需要对 $\vc{a}$ 进行缩放，使其长度与 $\vc{u}\times (\vc{u}\times \vc{v})$ 相同。后者长度的平方为
+    
+<a id="eg_vp_proof_simple_triple_vector_product1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \ln{\vc{u}\times (\vc{u}\times \vc{v})}^2 =& \ln{\vc{u}}^2 \,
+            \underbrace{ \ln{\vc{u}}^2 \ln{\vc{v}}^2 \sin^2[\vc{u}, \vc{v}] }_{ \ln{\vc{u} \times \vc{v}}^2} \\
+           =&\ln{\vc{u}}^4\ln{\vc{v}}^2 \bigl(1-\cos^2[\vc{u}, \vc{v}]\bigr) \\
+           =&\ln{\vc{u}}^4\ln{\vc{v}}^2 - \ln{\vc{u}}^4\ln{\vc{v}}^2 \cos^2[\vc{u}, \vc{v}] \\
+           =& \ln{\vc{u}}^4\ln{\vc{v}}^2 - \ln{\vc{u}}^2 (\vc{u} \cdot \vc{v})^2.
+               \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.29)</span>
+</td></tr>
+</table>
+
+    上式第一行是 $\vc{u} \times \vc{v}$ 的长度乘以 $\ln{\vc{u}}$，因为 $\vc{u}$ 与 $\vc{u} \times \vc{v}$ 已经正交，故正弦因子为 1。接着把 $\vc{a}$ 中的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_projection',2)" onmouseout="samHidePopup('popupterm_projection')" onclick="void(0)">投影</span>公式完全展开：
+    
+<a id="auto_label_248"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{a} = \vc{v} -  \frac{\vc{u}\cdot \vc{v}}{\vc{u}\cdot \vc{u}}\vc{u}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.30)</span>
+</td></tr>
+</table>
+
+    将上式乘以 $\vc{u}\cdot \vc{u}$，得到
+    
+<a id="auto_label_249"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+         \vc{b} = (\vc{u}\cdot \vc{u})\vc{v} - (\vc{u}\cdot \vc{v})\vc{u}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.31)</span>
+</td></tr>
+</table>
+
+    再考察该向量长度的平方：
+    
+<a id="auto_label_250"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+         \ln{\vc{b}}^2 &=  (\vc{u}\cdot \vc{u})^2 (\vc{v}\cdot\vc{v}) -2(\vc{u}\cdot \vc{u})(\vc{u}\cdot \vc{v})^2 +
+         (\vc{u}\cdot \vc{v})^2(\vc{u} \cdot \vc{u}) \\
+                    &=(\vc{u}\cdot \vc{u})^2 (\vc{v}\cdot\vc{v}) -(\vc{u}\cdot \vc{u})(\vc{u}\cdot \vc{v})^2 \\
+                    &= \ln{\vc{u}}^4\ln{\vc{v}}^2 - \ln{\vc{u}}^2(\vc{u}\cdot \vc{v})^2,
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.32)</span>
+</td></tr>
+</table>
+
+    这与<a href="ch04.html#eg_vp_proof_simple_triple_vector_product1" ontouchstart="samTouchDownPopup(this,'auto_label_218',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_218',3)" onmouseout="samHidePopup('auto_label_218')"onclick="samTouchClick(event)">式 (4.29)</a>相同，定理得证。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+下面给出一般的向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triple_product',2)" onmouseout="samHidePopup('popupterm_triple_product')" onclick="void(0)">三重积</span>公式，它有时也称为拉格朗日公式或三重积展开式。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_vp_vector_triple_product"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 4.5：</span>
+    <span class="definition_font_darker">向量三重积</span>
+    <br>
+        $\vc{u}$、$\vc{v}$ 和 $\vc{w}$ 的向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triple_product',2)" onmouseout="samHidePopup('popupterm_triple_product')" onclick="void(0)">三重积</span>为
+    
+<a id="auto_label_251"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u} \times (\vc{v} \times \vc{w}) = (\vc{u} \cdot \vc{w})\vc{v} - (\vc{u} \cdot \vc{v})\vc{w}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.33)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_252" onclick="samToggleClass(this, 'Proof_no_4')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_4" class="class_section_div_visible">
+<hr class="hr_proof">
+    假设 $\vc{v}$ 与 $\vc{w}$ 不平行，否则乘积将是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>。于是 $\vc{u}$ 可用 $\vc{v}$ 和 $\vc{w}$ 表示为
+    
+<a id="eq_vp_u_by_v_and_w"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u} = a\vc{v} + b\vc{w} + c(\vc{v} \times \vc{w}),
+            \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.34)</span>
+</td></tr>
+</table>
+
+    其中 $a$、$b$、$c$ 为某些标量。先化简点积 $\vc{u}\cdot \vc{v}$ 和 $\vc{u}\cdot \vc{w}$：
+    
+<a id="eq_vp_triple_proof_uv"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{u}\cdot \vc{v} & = (a\vc{v} + b\vc{w} + c(\vc{v} \times \vc{w}))\cdot \vc{v} \\
+                           & = a(\vc{v}\cdot\vc{v}) + b(\vc{w}\cdot \vc{v}) + c\underbrace{(\vc{v} \times \vc{w})\cdot \vc{v}}_{=0}\\
+                           & = a(\vc{v}\cdot\vc{v}) + b(\vc{w}\cdot \vc{v}) .
+            \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.35)</span>
+</td></tr>
+</table>
+
+    同理可得
+    
+<a id="eq_vp_triple_proof_uw"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u}\cdot \vc{w} = a(\vc{v}\cdot\vc{w}) + b(\vc{w}\cdot \vc{w}).
+            \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.36)</span>
+</td></tr>
+</table>
+
+    现在利用<a href="ch04.html#eq_vp_u_by_v_and_w" ontouchstart="samTouchDownPopup(this,'auto_label_219',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_219',3)" onmouseout="samHidePopup('auto_label_219')"onclick="samTouchClick(event)">式 (4.34)</a>和<a href="ch04.html#theo_vp_vector_triple_product_simple" ontouchstart="samTouchDownPopup(this,'auto_label_220',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_220',4)" onmouseout="samHidePopup('auto_label_220')"onclick="samTouchClick(event)">定理 4.4</a>化简 $\vc{u} \times (\vc{v} \times \vc{w})$：
+    
+<a id="auto_label_253"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{u} \times (\vc{v} \times \vc{w})
+            &= (a\vc{v} + b\vc{w} + c(\vc{v} \times \vc{w}))\times (\vc{v} \times \vc{w}) \\
+            &= a\vc{v}\times (\vc{v} \times \vc{w}) + b\vc{w} \times (\vc{v} \times \vc{w}) +
+                c\underbrace{(\vc{v} \times \vc{w})\times (\vc{v} \times \vc{w})}_{=\vc{0}} \\
+            &= a\underbrace{\vc{v}\times (\vc{v} \times \vc{w})}_{(\vc{v} \cdot \vc{w})\vc{v} - (\vc{v} \cdot \vc{v})\vc{w}} -
+               b\underbrace{\vc{w} \times (\vc{w} \times \vc{v})}_{(\vc{w} \cdot \vc{v})\vc{w} - (\vc{w} \cdot \vc{w})\vc{v}} \\
+            &= a\bigl((\vc{v} \cdot \vc{w})\vc{v} - (\vc{v} \cdot \vc{v})\vc{w}\bigr) -
+               b\bigl((\vc{w} \cdot \vc{v})\vc{w} - (\vc{w} \cdot \vc{w})\vc{v}\bigr) \\
+            &=\bigl(\underbrace{a (\vc{v} \cdot \vc{w}) +b (\vc{w} \cdot \vc{w}}_{\vc{u}\cdot\vc{w}})\bigr)\vc{v} -
+            \bigl(\underbrace{a(\vc{v} \cdot \vc{v}) + b(\vc{w} \cdot \vc{v})}_{\vc{u}\cdot\vc{v}}\bigr)\vc{w}\\
+            &= (\vc{u}\cdot\vc{w})\vc{v} - (\vc{u}\cdot\vc{v})\vc{w},
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.37)</span>
+</td></tr>
+</table>
+
+    这正是所要证明的结论。第三行两次使用了<a href="ch04.html#theo_vp_vector_triple_product_simple" ontouchstart="samTouchDownPopup(this,'auto_label_220',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_220',4)" onmouseout="samHidePopup('auto_label_220')"onclick="samTouchClick(event)">定理 4.4</a>；倒数第二行使用了<a href="ch04.html#eq_vp_triple_proof_uv" ontouchstart="samTouchDownPopup(this,'auto_label_221',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_221',3)" onmouseout="samHidePopup('auto_label_221')"onclick="samTouchClick(event)">式 (4.35)</a>和<a href="ch04.html#eq_vp_triple_proof_uw" ontouchstart="samTouchDownPopup(this,'auto_label_222',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_222',3)" onmouseout="samHidePopup('auto_label_222')"onclick="samTouchClick(event)">式 (4.36)</a>。
+<br><br>
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+利用向量三重积可以证明，向量积不满足<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_associativity',2)" onmouseout="samHidePopup('popupterm_associativity')" onclick="void(0)">结合律</span>，即
+$(\vc{a} \times \vc{b}) \times \vc{c} \neq \vc{a} \times (\vc{b} \times \vc{c})$。在
+<a href="ch04.html#theo_vp_vector_triple_product" ontouchstart="samTouchDownPopup(this,'auto_label_223',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_223',4)" onmouseout="samHidePopup('auto_label_223')"onclick="samTouchClick(event)">定理 4.5</a>中令 $\vc{u} = \vc{a}$、$\vc{v} = \vc{b}$、$\vc{w} = \vc{c}$，得到
+
+<a id="eq_vp_not_ass_1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{a} \times (\vc{b} \times \vc{c})  = (\vc{a}\cdot\vc{c})\vc{b} - (\vc{a}\cdot \vc{b})\vc{c}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.38)</span>
+</td></tr>
+</table>
+
+再次使用该定理，这次令 $\vc{v} = \vc{a}$、$\vc{w} = \vc{b}$、$\vc{u} = \vc{c}$，得到
+
+<a id="auto_label_254"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{c} \times (\vc{a} \times \vc{b})  = (\vc{c}\cdot\vc{b})\vc{a} - (\vc{c}\cdot \vc{a})\vc{b}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.39)</span>
+</td></tr>
+</table>
+
+在第二个表达式中，同时改变符号即可交换 $\vc{c}$ 与 $(\vc{a}\times \vc{b})$ 的次序（见<a href="ch04.html#theo_vp_rules_of_vector_product" ontouchstart="samTouchDownPopup(this,'auto_label_213',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_213',4)" onmouseout="samHidePopup('auto_label_213')"onclick="samTouchClick(event)">定理 4.1</a>的第一条法则）。因此
+
+<a id="eq_vp_not_ass_2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    (\vc{a} \times \vc{b})\times \vc{c}  = -(\vc{c}\cdot\vc{b})\vc{a} + (\vc{c}\cdot \vc{a})\vc{b}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.40)</span>
+</td></tr>
+</table>
+
+若向量积满足结合律，即 $(\vc{a} \times \vc{b}) \times \vc{c} = \vc{a} \times (\vc{b} \times \vc{c})$，则<a href="ch04.html#eq_vp_not_ass_1" ontouchstart="samTouchDownPopup(this,'auto_label_224',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_224',3)" onmouseout="samHidePopup('auto_label_224')"onclick="samTouchClick(event)">式 (4.38)</a>与<a href="ch04.html#eq_vp_not_ass_2" ontouchstart="samTouchDownPopup(this,'auto_label_225',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_225',3)" onmouseout="samHidePopup('auto_label_225')"onclick="samTouchClick(event)">式 (4.40)</a>的右端必须相等。括号中的表达式都是标量，令两式右端相等可得
+
+<a id="auto_label_255"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+k_1 \vc{b} + k_2 \vc{c} = k_3 \vc{b} + k_4 \vc{a},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.41)</span>
+</td></tr>
+</table>
+
+其中 $k_1,k_2,k_3,k_4$ 为某些标量。只有当
+
+<a id="auto_label_256"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+k_2 \vc{c} = (k_3-k_1) \vc{b} + k_4 \vc{a},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.42)</span>
+</td></tr>
+</table>
+
+成立。这意味着 $\vc{c}$ 位于 $\vc{b}$ 与 $\vc{a}$ 所张成的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内，而一般并非如此。因此，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>不满足<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_associativity',2)" onmouseout="samHidePopup('popupterm_associativity')" onclick="void(0)">结合律</span>。
+<br><br>
+向量三重积定理还可用于证明向量积满足雅可比恒等式，如下所示。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_257"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 4.6：</span>
+    <span class="definition_font_darker">向量积的雅可比恒等式</span>
+    <br>
+        向量三重积满足
+    
+<a id="auto_label_258"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u} \times (\vc{v} \times \vc{w}) + \vc{v} \times (\vc{w} \times \vc{u}) +
+        \vc{w} \times (\vc{u} \times \vc{v}) =0.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.43)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_259" onclick="samToggleClass(this, 'Proof_no_5')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_5" class="class_section_div_visible">
+<hr class="hr_proof">
+    直接利用<a href="ch04.html#theo_vp_vector_triple_product" ontouchstart="samTouchDownPopup(this,'auto_label_223',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_223',4)" onmouseout="samHidePopup('auto_label_223')"onclick="samTouchClick(event)">定理 4.5</a>即可证明雅可比恒等式：
+    
+<a id="auto_label_260"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+        \vc{u} \times (\vc{v} \times \vc{w}) +
+        \vc{v} \times (\vc{w} \times \vc{u}) +
+        \vc{w} \times (\vc{u} \times \vc{v}) = \\
+        (\vc{u} \cdot \vc{w})\vc{v} - (\vc{u} \cdot \vc{v})\vc{w} +
+        (\vc{v} \cdot \vc{u})\vc{w} - (\vc{v} \cdot \vc{w})\vc{u} +
+        (\vc{w} \cdot \vc{v})\vc{u} - (\vc{w} \cdot \vc{u})\vc{v}=0,
+    \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.44)</span>
+</td></tr>
+</table>
+
+    因为 $\vc{u}\cdot\vc{v} = \vc{v}\cdot\vc{u}$，故得证。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_vp_examples" onclick="samToggleClass(this, 'Chapter4_Section4.7')" style="background:#ffffff;">
+4.7 例子</a>
+</div>
+<div id="Chapter4_Section4.7" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本章最后给出几个例子。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_vp_orientation_of_2D_vectors"></a>
+<div class="example_box">
+    <span class="definition_font">例 4.2：</span>
+    <span class="definition_font_darker">两个二维向量的定向</span>
+    <br>        给定标准正交基下的两个二维向量 $\vc{u}$ 和 $\vc{v}$，我们希望判断它们的定向。关于这一主题，可参见<a href="ch04.html#fig_vp_orientation_2D_vectors">图 4.4</a>中的交互式图解。
+    对三维向量而言，判断方法很简单：利用<a href="ch04.html#theo_vp_vector_product_orthonormal_basis" ontouchstart="samTouchDownPopup(this,'auto_label_217',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_217',4)" onmouseout="samHidePopup('auto_label_217')"onclick="samTouchClick(event)">定理 4.2</a>求出<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>，再考察它所指的方向即可。
+    因此，可以给二维向量补上一个为零的 $z$ 分量，得到 $\vc{u}' = (u_x, u_y, 0)$ 和 $\vc{v}' = (v_x, v_y, 0)$。此时向量积为
+    
+<a id="auto_label_261"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u}' \times \vc{v}' = (u_x, u_y, 0) \times (v_x, v_y, 0) = (0,0, u_x v_y - u_y v_x).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.45)</span>
+</td></tr>
+</table>
+
+    注意，$x$、$y$ 分量都为零。这是因为 $\vc{u}'$ 与 $\vc{v}'$ 都位于 $xy$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内（即 $z$ 分量为零），所以它们的向量积必与 $xy$ 平面正交。
+    <br>
+    因而要判断 $\vc{u}$ 与 $\vc{v}$ 的定向，只需计算 $s = u_x v_y - u_y v_x$。若 $s>0$，二者具有正定向；若 $s<0$，二者具有负定向；否则二者平行。
+    </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_262"></a>
+<div class="example_box">
+    <span class="definition_font">例 4.3：</span>
+    <span class="definition_font_darker">三角形的法向量与平面方程</span>
+    <br>        给定顶点为 $A$、$B$、$C$ 的三角形，求三角形所在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>。先构造两个边向量：
+    
+<a id="auto_label_263"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{u} =& B - A, \\
+        \vc{v} =& C - A. \\
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.46)</span>
+</td></tr>
+</table>
+
+    法向量 $\vc{n}$ 就是两个边向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>：
+    
+<a id="auto_label_264"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{n} = \vc{u} \times \vc{v}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.47)</span>
+</td></tr>
+</table>
+
+    这正是<a href="ch04.html#fig_vp_normal_shading">图 4.2</a>中计算朗伯明暗效果时采用的方法。
+    <br><br>
+    已求得平面的法向量 $\vc{n}$，并且已知 $A$、$B$、$C$ 都位于三角形所在平面内，就可以求出该三角形的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>方程（见<a href="../ch03_dotproduct/ch03.html#sec_dp_planes">第 3.6.2 节</a>）：
+    
+<a id="auto_label_265"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+        \vc{n} \cdot (P-A) = 0 \\
+        \Longleftrightarrow \\
+        (\vc{u} \times \vc{v})\cdot (P-A) =  0,
+    \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.48)</span>
+</td></tr>
+</table>
+
+    其中 $P$ 是平面上的任意点，$A$ 是已知位于平面上的一点；也可以选用 $B$ 或 $C$。由于法向量写成了向量积，整个平面方程便写成了<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_scalar_triple_product',2)" onmouseout="samHidePopup('popupterm_scalar_triple_product')" onclick="void(0)">标量三重积</span>。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_266"></a>
+<div class="example_box">
+    <span class="definition_font">例 4.4：</span>
+    <span class="definition_font_darker">四面体的体积</span>
+    <br>        
+<div class="float_right_canvas_div">
+<a id="auto_label_267"></a>    <canvas id="tetrahedron_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="tetrahedron_canvas_equation_0_" class="equations_each">
+    $A$
+    </div>
+    <div id="tetrahedron_canvas_equation_1_" class="equations_each">
+    $B$
+    </div>
+    <div id="tetrahedron_canvas_equation_2_" class="equations_each">
+    $C$
+    </div>
+    <div id="tetrahedron_canvas_equation_3_" class="equations_each">
+    $D$
+    </div>
+</div>
+
+    给定由四点 $A$、$B$、$C$、$D$ 确定的四面体，求其体积。先构造从 $A$ 出发的三个边向量：
+    
+<a id="auto_label_268"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{u} =& B - A, \\
+        \vc{v} =& C - A, \\
+        \vc{w} =& D - A. \\
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.49)</span>
+</td></tr>
+</table>
+
+    四面体的体积是这三个向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_scalar_triple_product',2)" onmouseout="samHidePopup('popupterm_scalar_triple_product')" onclick="void(0)">标量三重积</span>绝对值的六分之一；换句话说，$\vc{u}$、$\vc{v}$、$\vc{w}$ 所张成的平行六面体恰可分成六个这样的四面体。请尝试在纸上说明这一点。因此四面体体积为
+    
+<a id="auto_label_269"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \frac{1}{6} | (\vc{u} \times \vc{v}) \cdot \vc{w} |,
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.50)</span>
+</td></tr>
+</table>
+
+    这里必须取标量三重积的绝对值，以涵盖 $\vc{u}$、$\vc{v}$、$\vc{w}$ 具有负定向的情形。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_270"></a>
+<div class="example_box">
+    <span class="definition_font">例 4.5：</span>
+    <span class="definition_font_darker">由两个向量构造标准正交基</span>
+    <br>        假设有两个不平行向量 $\vc{u}$ 和 $\vc{v}$，希望构造一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>，其中 $\vc{u}$ 与一个基向量平行，即
+    
+<a id="auto_label_271"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{e}_1 = \frac{1}{\ln{\vc{u}}} \vc{u}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.51)</span>
+</td></tr>
+</table>
+
+    第一个基向量就是 $\vc{u}$ 的归一化结果。由于 $\vc{u}$ 与 $\vc{v}$ 的夹角可以任意，不能直接把归一化后的 $\vc{v}$ 作为基向量。不过，可以改用归一化后的向量积：
+    
+<a id="auto_label_272"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{e}_2 = \frac{1}{\ln{\vc{u}\times \vc{v}}} (\vc{u}\times \vc{v}).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.52)</span>
+</td></tr>
+</table>
+
+    最后，用 $\vc{e}_1$ 与 $\vc{e}_2$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>构造 $\vc{e}_3$：
+    
+<a id="auto_label_273"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{e}_3 = \vc{e}_1 \times \vc{e}_2.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.53)</span>
+</td></tr>
+</table>
+
+    也可以利用简化的向量三重积（<a href="ch04.html#theo_vp_vector_triple_product_simple" ontouchstart="samTouchDownPopup(this,'auto_label_220',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_220',4)" onmouseout="samHidePopup('auto_label_220')"onclick="samTouchClick(event)">定理 4.4</a>）直接构造第三个基向量：
+    
+<a id="auto_label_274"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{e}_3 = \vc{e}_1 \times \vc{e}_2 = \frac{1}{\ln{\vc{u}} \, \ln{\vc{u}\times \vc{v}}} \vc{u} \times (\vc{u}\times \vc{v}).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.54)</span>
+</td></tr>
+</table>
+
+    由此得到基 $\{\vc{e}_1,\vc{e}_2,\vc{e}_3\}$。
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_vp_followup" onclick="samToggleClass(this, 'Chapter4_Section4.8')" style="background:#ffffff;">
+4.8 导论示例再探</a>
+</div>
+<div id="Chapter4_Section4.8" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+在<a href="ch04.html#sec_vp_intro">第 4.1 节</a>中，我们需要计算三角形的单位法向量。三角形的法向量就是与其所在平面正交的向量。现在已经了解向量积，这项计算便很简单了。
+设三角形的三个三维顶点为 $P_1$、$P_2$、$P_3$。选取 $P_3$ 为参考点，计算从 $P_3$ 指向 $P_1$、$P_2$ 的边向量：
+
+<a id="auto_label_275"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+    \vc{e}_1 &= P_1 - P_3, \\
+    \vc{e}_2 &= P_2 - P_3.
+\end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.55)</span>
+</td></tr>
+</table>
+
+未归一化的法向量就是 $\vc{e}_1$ 与 $\vc{e}_2$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">向量积</span>：
+
+<a id="auto_label_276"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{m} = \vc{e}_1 \times \vc{e}_2.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.56)</span>
+</td></tr>
+</table>
+
+将 $\vc{m}$ 归一化即可得到单位法向量：
+
+<a id="auto_label_277"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{n} = \frac{\vc{m}}{\ln{\vc{m}}}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(4.57)</span>
+</td></tr>
+</table>
+
+注意，改变各点的排列次序会使<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>反向。
+</div>
+
+<div id="popupterm_associativity" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_associativity')">
+<b>术语提示：</b><br>
+结合律是指在保持操作数次序不变的前提下，改变运算的结合次序不会改变最终结果。
+例如，向量加法满足结合律：$\vc{u}+(\vc{v}+\vc{w}) = (\vc{u}+\vc{v}) + \vc{w}$。
+向量数乘也满足结合律：$k(l\vc{v}) = (kl)\vc{v}$。
+点积的数乘同样满足结合律：$k(\vc{u} \cdot \vc{v}) = (k\vc{u}) \cdot \vc{v}$。
+若干矩阵运算也满足结合律：
+$k(l\mx{A})  = (kl)\mx{A}$，$\mx{A}+(\mx{B}+\mx{C})=(\mx{A}+\mx{B})+\mx{C}$，以及 $(\mx{A}\mx{B})\mx{C}=\mx{A}(\mx{B}\mx{C})$。
+</div>
+<div id="popupterm_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_basis')">
+<b>术语提示：</b><br>
+    基是向量空间中一组线性无关且张成整个空间的向量。
+    若基为 $\{\vc{e}_1,\vc{e}_2,\vc{e}_3\}$，则空间中的任意向量 $\vc{v}$ 都可由三个数 $(x,y,z)$ 表示，使得 $\vc{v} = x\vc{e}_1 +y\vc{e}_2 +z\vc{e}_3$。基常常省略不写，此时可记作 $\vc{v} = (x,y,z)$。为了区分不同向量的分量，也可记作 $\vc{v}=(v_x,v_y,v_z)$、$\vc{u}=(u_x,u_y,u_z)$。
+</div>
+<div id="popupterm_dot_product" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_dot_product')">
+<b>术语提示：</b><br>
+    点积又称数量积，是一个标量，记作 $\vc{u}\cdot \vc{v}$：
+    
+<a id="auto_label_2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u}\cdot \vc{v} = \left\{
+        \begin{array}{ll}
+            \ln{\vc{u}}\ \ln{\vc{v}} \cos[\vc{u},\vc{v}], & \text{若 } \vc{u}\neq \vc{0} \text{ 且 } \vc{v}\neq \vc{0}\\
+            0, & \text{若 } \vc{u}=\vc{0} \text{ 或 } \vc{v}=\vc{0},
+        \end{array}
+        \right.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+    其中 $[\vc{u},\vc{v}]$ 是 $\vc{u}$ 与 $\vc{v}$ 之间的最小夹角。
+    $\vc{u} \cdot \vc{v} = 0$ 当且仅当两向量正交（垂直）。
+    还有 $\vc{u} \cdot \vc{v}>0 \Leftrightarrow 0 < [\vc{u},\vc{v}] < \pi/2$，以及
+    $\vc{u} \cdot \vc{v}<0 \Leftrightarrow \pi/2 < [\vc{u},\vc{v}] \leq \pi$。
+    <br>
+    在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，$\vc{u}\cdot\vc{v} = \sum_{i=1}^{n} u_i v_i$，其中 $n$ 是空间的维数。例如在三维空间中，$\vc{u}\cdot\vc{v} = u_xv_x + u_yv_y +u_zv_z$。
+ </div>
+<div id="popupterm_left-handed" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_left-handed')">
+<b>术语提示：</b><br>
+具有负定向的一组向量也称为左手系。
+</div>
+<div id="popupterm_line" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_line')">
+<b>术语提示：</b><br>
+    在参数形式下，直线由起点 $S$、方向向量 $\vc{d}$ 和标量参数 $t$ 定义。直线上的任意点都可由直线方程
+    $P(t) = S + t\vc{d}$ 得到。这种表示适用于任意维数。
+    <br>
+    在隐式形式下，直线由一点 $S$ 和法向量 $\vc{n}$ 定义。对直线上的任意点 $P$，都有 $\vc{n}\cdot (P-S) = 0$。这种表示只适用于二维空间。
+</div>
+<div id="popupterm_normalize" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_normalize')">
+<b>术语提示：</b><br>
+由向量 $\vc{v}$ 得到归一化向量 $\vc{u}$ 的方法如下：
+
+<a id="auto_label_7"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{u} = \frac{1}{\ln{\vc{v}}}\vc{v}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+归一化向量的长度为 $1$，即 $||\vc{u}||=1$，因此也称单位向量。
+</div>
+<div id="popupterm_normal" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_normal')">
+<b>术语提示：</b><br>
+法向量 $\vc{n}$ 是二维直线和三维平面隐式形式的一部分。平面方程为
+
+<a id="auto_label_8"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{n}\cdot (P-S)=0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+其中 $\vc{n}$ 与平面正交，$P$ 是平面上任意一点，$S$ 是平面上的已知点。
+类似地，直线可写成 $\vc{n}\cdot (P-S)=0$，其中 $\vc{n}$ 与直线正交，$P$ 是直线上任意一点，$S$ 是直线上的一个特定点。平面也可写成 $ax+by+cz+d=0$，直线则可写成 $ax+by+c=0$。
+</div>
+<div id="popupterm_orientation" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_orientation')">
+<b>术语提示：</b><br>
+在二维空间中，逆时针次序为<i>正</i>定向，顺时针次序为<i>负</i>定向。若沿正方向旋转 $\vc{u}$ 能使最小夹角 $[\vc{u},\vc{v}]$ 变为零，则平面中的 $\vc{u}$ 与 $\vc{v}$ 具有正定向。
+<br>
+对从同一原点出发的三维向量 $\vc{u}$、$\vc{v}$、$\vc{w}$，想象自己位于 $\vc{w}$ 的末端并望向原点；若从该处看 $\vc{u}$、$\vc{v}$ 具有正定向，则称三个向量具有<i>正定向</i>。负定向的定义类似。
+</div>
+<div id="popupterm_orthogonal" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_orthogonal')">
+<b>术语提示：</b><br>
+    例如，两条直线相交成直角时，称它们彼此正交。
+    两个向量的夹角为 $90^\circ$ 或 $\pi/2$ 弧度，即 $[\vc{u},\vc{v}]=\pi/2$ 时，称它们正交，也记作 $\vc{u} \perp \vc{v}$。这里“正交”与“垂直”含义相同。
+    两个向量正交时，它们的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>为零，即 $\vc{u}\cdot\vc{v}=0$。
+    正交矩阵 $\mx{B}$ 是列向量构成一个标准正交<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>的方阵。
+</div>
+<div id="popupterm_orthonormal_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_orthonormal_basis')">
+<b>术语提示：</b><br>
+    $n$ 维标准正交基由 $n$ 个基向量 $\vc{e}_i$ 构成，并满足：当 $i\neq j$ 时 $\vc{e}_i\cdot \vc{e}_j=0$，当 $i=j$ 时 $\vc{e}_i\cdot \vc{e}_j=1$。标准基就是标准正交基。
+    在二维空间中，$\vc{e}_1\cdot\vc{e}_2=$$(1,0)\cdot(0,1)=0$ 且 $\vc{e}_i\cdot\vc{e}_i=1$，所以这一点显然成立。
+</div>
+<div id="popupterm_parallelepiped" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_parallelepiped')">
+<b>术语提示：</b><br>
+平行六面体是六个面均为平行四边形的三维几何体，可由三个向量确定。其有向体积 $V$ 等于这三个向量的标量三重积，例如 $V_s = (\vc{u} \times \vc{v}) \cdot \vc{w}$。
+</div>
+<div id="popupterm_parallelogram" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_parallelogram')">
+<b>术语提示：</b><br>
+平行四边形是两组对边分别等长的四边形（有四个顶点的多边形）。其两组对角分别相等，两组对边也分别平行。
+</div>
+<div id="popupterm_plane" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_plane')">
+<b>术语提示：</b><br>
+在参数形式（也称显式形式）下，平面方程为 $P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2$，
+其中 $S$ 是平面内一点，$\vc{d}_1$ 和 $\vc{d}_2$ 是平面内两个不平行的非零向量。改变参数 $t_1$ 和 $t_2$，可到达平面上的任意点 $P(t_1,t_2)$。
+<br>
+在隐式形式下，平面方程为 $\vc{n}\cdot(P-S)=0$，其中 $\vc{n}$ 是平面的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>，$S$ 是平面内一点。当且仅当点 $P$ 位于该平面内时，等式左边等于 $0$。
+</div>
+<div id="popupterm_projection" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_projection')">
+<b>术语提示：</b><br>
+投影是把向量空间映到某个子空间、并使该子空间中的向量保持不变的映射，因此连续投影两次与投影一次的结果相同。例如，把三维点正交投影到平面，就是将它映到平面上距它最近的点。
+</div>
+<div id="popupterm_range" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_range')">
+<b>术语提示：</b><br>
+    映射 $F$ 的<i>值域</i>或<i>像</i>是集合 $V_F$，其中
+    
+<a id="auto_label_10"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+      V_F = \{F(x) | x \in N\}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+</div>
+<div id="popupterm_right-handed" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_right-handed')">
+<b>术语提示：</b><br>
+具有正定向的一组向量也称为右手系。
+</div>
+<div id="popupterm_scalar_triple_product" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_scalar_triple_product')">
+<b>术语提示：</b><br>
+三个三维向量 $\vc{u}$、$\vc{v}$、$\vc{w}$ 的标量三重积为 $(\vc{u} \times \vc{v}) \cdot \vc{w}$。它等于以这三个向量为列向量的矩阵的行列式，也等于它们所张成平行六面体的有向体积。
+</div>
+<div id="popupterm_length" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_length')">
+<b>术语提示：</b><br>
+    向量 $\vc{v}$ 的长度记作 $\ln{\vc{v}}$。在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，长度的平方为 $\ln{\vc{v}}^2 = \vc{v}\cdot\vc{v}$，即 $\ln{\vc{v}} = \sqrt{\vc{v}\cdot\vc{v}}$。
+    例如，对三维向量可化简为 $\ln{\vc{v}} = \sqrt{v_x^2 + v_y^2 + v_z^2}$。
+</div>
+<div id="popupterm_vector_product" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_vector_product')">
+<b>术语提示：</b><br>
+    两个三维向量 $\vc{u}$ 与 $\vc{v}$ 的向量积（叉积）是另一个三维向量，记作 $\vc{u} \times \vc{v}$。它同时与 $\vc{u}$、$\vc{v}$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>，长度为 $\ln{\vc{u}}\ln{\vc{v}}\sin [\vc{u},\vc{v}]$；向量 $\vc{u}$、$\vc{v}$ 与 $\vc{u} \times \vc{v}$ 具有正<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orientation',2)" onmouseout="samHidePopup('popupterm_orientation')" onclick="void(0)">定向</span>。
+    在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，叉积可简化为
+    $\vc{u} \times \vc{v} = (u_y v_z - u_z v_y, \, u_z v_x - u_x v_z, \, u_x v_y- u_y v_x)$.
+</div>
+<div id="popupterm_triple_product" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_triple_product')">
+<b>术语提示：</b><br>
+    三个向量 $\vc{u}$、$\vc{v}$、$\vc{w}$ 的向量三重积为
+    $\vc{u} \times (\vc{v} \times \vc{w}) = (\vc{u} \cdot \vc{w})\vc{v} - (\vc{u} \cdot \vc{v})\vc{w}$.
+</div>
+<div id="popupterm_zero_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_zero_vector')">
+<b>术语提示：</b><br>
+    零向量 $\vc{0}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $0$。给定一点 $P$，可写成 $\vc{0}=\overrightarrow{PP}$。
+ </div>
+
+<br><br>
+<div>
+    <table style="width:100%">
+    <tr>
+        <td align="left">
+            <a href="../ch03_dotproduct/ch03.html">第 3 章：点积（上一章）</a>   <!-- prev chapter -->
+        </td>
+        <td align="right">
+            <a href="../ch05_gausselim/ch05.html">第 5 章：高斯消元法（下一章）</a>   <!-- next chapter -->
+        </td>
+    </tr>
+    </table>
+</div>
+<div class="center"><img border="0" src="../images/endofchapter_gray.png"></div>
+</div>
+</body>
+</html>

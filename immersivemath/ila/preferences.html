@@ -1,0 +1,51 @@
+<html lang="zh-CN"><head>
+    <!-- to handle Swedish characters?! -->
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width initial-scale=1.0, user-scalable=no"/>
+    <title>偏好设置</title>
+    <!-- load our own css files -->
+    <link rel="stylesheet" href="css/la.css" type="text/css" />
+    <script src="javascript/samhelper.js"></script>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-67249736-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+<body onload="samPreferencesInit()">
+
+<h4>&copy 2015-2020 Jacob Str&ouml;m、Kalle &Aring;str&ouml;m 与 Tomas Akenine-M&ouml;ller</h4>
+
+<h2>偏好设置</h2>
+<hr class="hr_big_shadow">
+<br>
+
+<input type="checkbox" id="PROOFS_ON_checkbox" value="PROOFS_ON" onchange="samCheckBoxPreferences(this)">
+加载章节时显示证明。<br><br>
+
+<input type="checkbox" id="SECTIONS_ON_checkbox" value="SECTIONS_ON" onchange="samCheckBoxPreferences(this)">
+加载章节时展开各节。<br><br>
+
+<input type="checkbox" id="POPUP_KEYWORDS_ON_checkbox" value="POPUP_KEYWORDS_ON" onchange="samCheckBoxPreferences(this)">
+为数学关键词显示弹出提示。<br><br>
+
+<input type="checkbox" id="POPUP_EQUATIONS_ON_checkbox" value="POPUP_EQUATIONS_ON" onchange="samCheckBoxPreferences(this)">
+为公式引用显示弹出提示。<br><br>
+
+<input type="checkbox" id="POPUP_THEODEFS_ON_checkbox" value="POPUP_THEODEFS_ON" onchange="samCheckBoxPreferences(this)">
+为定义和定理的引用显示弹出提示。<br><br>
+
+
+<div class="center">
+<div class="proof_font">
+    <a href="tableofcontents.html">返回目录</a>
+</div>
+</div>
+<br>
+<div class="center"><img border="0" src="images/endofchapter_gray.png"></div>
+</body>
+</html>

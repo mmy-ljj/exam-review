@@ -1,0 +1,3634 @@
+<html lang="zh-CN"><head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <!--<meta name="viewport"/>-->
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=1"/>-->
+    <title>第 5 章：高斯消元法（沉浸式线性代数）</title>
+    <!-- load our own css files -->
+    <link rel="stylesheet" href="../css/la.css" type="text/css" />
+    <!-- set up MathJax -->
+    <script type="text/x-mathjax-config">
+    MathJax.Hub.Config(
+    {
+        menuSettings: { locale: "zh-hans" },
+        tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+        TeX:
+        {
+            Macros:
+            {
+                vc:     ["\\mathbf{#1}",1],
+                pvec:   ["\\overrightarrow{#1}",1],
+                mx:     ["\\mathbf{#1}",1],
+                invmx:  ["\\mathbf{#1}^{-1}",1],
+                inv:    ["{#1}^{-1}",1],
+                det:    ["\\operatorname{det}",0],
+                adj:    ["\\operatorname{adj}",0],
+                rank:   ["\\operatorname{rank}",0],
+                colrank:["\\operatorname{colrank}",0],
+                rowrank:["\\operatorname{rowrank}",0],
+                nullity:   ["\\operatorname{nullity}",0],
+                ln:     ["\\|#1\\|",1],
+                T:      ["\\mathrm{T}",0],
+                R:      ["\\mathbb{R}",0],
+                abs:    ["|#1|",1],
+                proj:   ["\\mathcal{P}_{#1}#2",2],
+                hid:    ["\\class{hidden}{#1}",1],
+                bs:     ["\\!\\!\\!\\!\\!\\!"],
+                bstwo:  ["\\!\\!"],
+                bstre:  ["\\!\\!\\!"],
+                bsfyra: ["\\!\\!\\!\\!"],
+                bsfem:  ["\\!\\!\\!\\!\\!"],
+                bfm:    ["\\!\\!\\!\\!\\!"],
+                spc:    ["\\,\\,\\,\\,"],
+                tr:     ["\\mathrm{tr}"],
+            }
+        }
+    });
+    MathJax.Hub.Config(
+    {
+        "HTML-CSS": {availableFonts: ["TeX"]},
+        MMLorHTML: {prefer: "HTML"},
+        extensions: ["TeX/color.js", "TeX/cancel.js"],
+    });
+    MathJax.Hub.Register.StartupHook("End",function ()
+    {
+        gHasLoaded--;
+        if(gHasLoaded <= 0) document.getElementById("loading_div").style.display = "none";
+        console.log("MathJax has loaded....ok");
+        samResizeAllCanvases(false);
+    });
+    </script>
+    <script type="text/javascript" src="../../mathjax/MathJax.js?config=TeX-AMS-MML_SVG-full"> </script>
+    <script src="../javascript/samtimer.js"></script>
+    <script src="../javascript/samdraw.js"></script>
+    <script src="../javascript/samcamera.js"></script>
+    <script src="../javascript/samillustration3d.js"></script>
+    <script src="../javascript/samillustration3d_helper2d.js"></script>
+    <script src="../javascript/samillustration3d_helper3d.js"></script>
+    <script src="../javascript/samobject.js"></script>
+    <script src="../javascript/samhelper.js"></script>
+    <script src="../javascript/samgame2d.js"></script>
+    <script src="../javascript/samtextwindow.js"></script>
+    <script src="../javascript/vec.js"></script>
+    <script src="ch05_init.js"></script>
+    <script src="chapter5megainit.js"></script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-67249736-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+<body onload="fChapter5MegaInit()" onresize="samResizeAllCanvases(true)" oncontextmenu="return false;" onmousemove="bodyHTMLMoveMove()" onwheel="bodyHTMLMoveMove()">
+<span class="copyright_style">&copy; 2015-2020 Jacob Str&ouml;m、Kalle &Aring;str&ouml;m 与 Tomas Akenine-M&ouml;ller</span>
+<div style="clear: both;"></div>
+<div id="loading_div" class="loadscreen">
+    <p align="right">正在加载并构建本章……</p>
+</div>
+<div style ="margin-left: 10%; margin-right: 10%"><div id="auto_label_278" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_278')">
+<b>方程 5.3：</b><br>\begin{equation}
+   \begin{cases}
+      2 x + 3 y = -5,\\ 
+      5 x + 2 y = 4.
+   \end{cases}
+   \end{equation}
+</div>
+<div id="auto_label_279" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_279')">
+<b>定理 5.1：高斯消元法则</b><br>对线性方程组实施下列任一操作，其解集均保持不变：
+    <ol>
+    <li> 交换两行的位置；</li>
+    <li> 用一个非零常数乘某一行；或</li>
+    <li> 把另一行的若干倍加到某一行上。</li>
+    </ol>
+</div>
+<div id="auto_label_280" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_280')">
+<b>方程 5.20：</b><br>\begin{equation}
+    \begin{cases}
+        \begin{array}{rl}
+             5 &\bs x + 2 y =  4,\\ 
+            10 &\bs x + 4 y = 13.
+        \end{array}
+   \end{cases}
+   \end{equation}
+</div>
+<div id="auto_label_281" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_281')">
+<b>方程 5.39：</b><br>\begin{equation}
+    \begin{cases}
+             x &=  \class{hidden}{0 +} \frac{3}{2} t_1, \\ 
+             y &=  \class{hidden}{0 + \frac{3}{2}} t_1 + t_2, \\ 
+             z &=  1 \class{hidden}{\frac{3}{2}}-t_1 + 2 t_2, 
+    \end{cases}
+    \end{equation}
+</div>
+<div id="auto_label_282" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_282')">
+<b>方程 5.16：</b><br>\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+               3 & \bs x_2 - 6 & \bs x_3 = -21, \\ 
+       2 x_1 + 4 & \bs x_2 - 2 & \bs x_3 = \hid{-}16, \\ 
+       - x_1 - 7 & \bs x_2 + 2 & \bs x_3 = -27. \\ 
+        \end{array}
+    \end{cases}
+    \end{equation}
+</div>
+<div id="auto_label_283" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_283')">
+<b>方程 5.19：</b><br>\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+  2 x_1 + 4 x_2 - 2 x_3 & = 16, \\ 
+        -10 x_2 + 2 x_3 & = -38, \\ 
+                -54 x_3 & = -324.\\ 
+        \end{array}
+    \end{cases}
+    \end{equation}
+</div>
+<div id="auto_label_284" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_284')">
+<b>定理 5.2：高斯消元法则</b><br>对线性方程组实施下列任一操作，其解集均保持不变：
+    <ol>
+    <li> 交换两个方程的位置；</li>
+    <li> 用一个非零常数乘某个方程；或</li>
+    <li> 把另一个方程的若干倍加到某个方程上。</li>
+    </ol>
+    </div>
+<div id="auto_label_285" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_285')">
+<b>方程 5.53：</b><br>\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrll}
+      a_{11} x & \bsfem  \, + a_{12} y & \bsfem  \, + a_{13} z & \bsfem  \, = b_1, & \bsfem  \, \, \, (i)\\ 
+      a_{21} x & \bsfem  \, + a_{22} y & \bsfem  \, + a_{23} z & \bsfem  \, = b_2, & \bsfem  \, \, \, (ii)\\ 
+      a_{31} x & \bsfem  \, + a_{32} y & \bsfem  \, + a_{33} z & \bsfem  \, = b_3. & \bsfem  \, \, \, (iii)\\ 
+      \end{array}
+   \end{cases}
+   \end{equation}
+</div>
+<div id="auto_label_286" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_286')">
+<b>方程 5.54：</b><br>\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrrll}
+         a_{11} x & \bsfem  \, + a_{12} y & \bsfem  \, + a_{13} z & \bsfyra = & \bsfem b_1, & \bsfem  \, \, \, (i')=(i) \\ 
+         (a_{21}+ka_{11}) x & \bsfem  \, + (a_{22}+ka_{12}) y & \bsfem  \, + (a_{23}+ka_{13}) z & \bsfyra = & \bsfem b_2 + k b_1, & \bsfem  \, \, \, (ii') = (ii)+k(i)\\ 
+         a_{31} x & \bsfem  \, + a_{32} y & \bsfem  \, + a_{33} z & \bsfyra = & \bsfem b_3. & \bsfem  \, \, \, (iii') = (iii) \\ 
+      \end{array}
+   \end{cases}
+    \end{equation}
+</div>
+<div id="auto_label_287" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_287')">
+<b>方程 5.56：</b><br>\begin{equation}
+   \begin{cases}
+      \begin{array}{rl}  
+         a_{11} x_1 + & \bs a_{12} x_2 + & \bs a_{13} x_3 + & \bs \ldots & \bsfem + a_{1M} x_M & \bs = b_1,\\ 
+                      & \bs a'_{22} x_2 + & \bs a'_{13} x_3 + & \bs \ldots & \bsfem + a'_{2M} x_M & \bs = b'_2,\\ 
+                      & \bs a'_{32} x_2 + & \bs a'_{33} x_3 + & \bs \ldots & \bsfem + a'_{3M} x_M & \bs = b'_3,\\ 
+         & & & & & \bsfem \vdots\\ 
+                      & \bs a'_{N2} x_2 + & \bs a'_{N3} x_3 + & \bs \ldots & \bsfem + a'_{NM} x_M & \bs = b'_N.\\ 
+      \end{array}
+   \end{cases}
+   \end{equation}
+</div>
+<div id="auto_label_288" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_288')">
+<b>方程 5.33：</b><br>\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+            3 \sqrt{6}&\bs x + 3&\bs y + 3&\bs z = \sqrt{6},\\ 
+            & 6&\bs y + 6&\bs z = 2\sqrt{6},\\ 
+            & & &\bs 0 = 3\sqrt{6}.\\ 
+        \end{array}
+    \end{cases}
+    \end{equation}
+</div>
+<div id="auto_label_30" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_30')">
+<b>定义 2.5：列向量记法</b><br>        给定一组基，$n$ 维列向量 $\vc{v}$（此前我们用过 $n\in [1,2,3]$）是由 $n$ 个标量组成的一列。这些标量分量有时也称为向量元素，可以编号为 $v_1$、$v_2$、$v_3$；在更方便时，也可以用 $x$、$y$、$z$ 作下标。记法如下：\begin{gather} \underbrace{ \vc{u} = \begin{pmatrix} u_x \end{pmatrix} = \begin{pmatrix} u_1 \end{pmatrix}}_{\text{一维向量}}, \spc\spc \underbrace{ \vc{v} = \begin{pmatrix} v_x \\ v_y \end{pmatrix} = \begin{pmatrix} v_1 \\ v_2 \end{pmatrix}}_{\text{二维向量}}, \spc\spc \\ \underbrace{ \vc{w} = \begin{pmatrix} w_x \\ w_y \\ w_z \end{pmatrix} = \begin{pmatrix} w_1 \\ w_2 \\ w_3 \end{pmatrix}}_{\text{三维向量}}, \end{gather} 其中 $\vc{u} = u_x \vc{e}_1$、$\vc{v} = v_x \vc{e}_1 + v_y \vc{e}_2$，且 $\vc{w} = w_x \vc{e}_1 + w_y \vc{e}_2 + w_z \vc{e}_3$。
+    </div>
+<div id="auto_label_289" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_289')">
+<b>方程 5.67：</b><br>\begin{equation}
+        k_1\vc{v}_1 + k_2 \vc{v}_2 + \dots + k_n \vc{v}_n = \vc{0},
+            \end{equation}
+</div>
+<div id="auto_label_290" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_290')">
+<b>定义 5.2：线性无关与线性相关</b><br>        若方程 \begin{equation} k_1\vc{v}_1 + k_2 \vc{v}_2 + \dots + k_n \vc{v}_n = \vc{0}, \end{equation}
+    <i>仅有</i>唯一解 \begin{equation} k_1 = k_2 = \dots = k_n =0. \end{equation} 则称向量组 $\vc{v}_1,\dots,\vc{v}_n$ 线性无关。若还存在至少一个其他解，则称该向量组线性相关。
+    </div>
+<div id="auto_label_291" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_291')">
+<b>方程 5.78：</b><br>\begin{equation}
+        k_1 \begin{pmatrix}1\\ 
+ 2 \\ 
+ 3\end{pmatrix}
+ +
+        k_2 \begin{pmatrix}2\\ 
+ 3 \\ 
+ 4\end{pmatrix}
+ +
+        k_3 \begin{pmatrix}-1\\ 
+ 0 \\ 
+ 1\end{pmatrix}
+ = 
+        \begin{pmatrix}0\\ 
+ 0 \\ 
+ 0\end{pmatrix}
+\end{equation}
+</div>
+<div id="auto_label_292" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_292')">
+<b>定理 5.4：线性组合与线性相关</b><br>        向量 $\vc{v}_1, \vc{v}_2, \dots, \vc{v}_n$ 中有一个可以写成其余向量的线性组合 <i>当且仅当</i> 向量 $\vc{v}_1, \vc{v}_2, \dots, \vc{v}_n$ 线性相关。 
+</div>
+<div id="auto_label_27" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_27')">
+<b>定理 2.4：二维坐标</b><br>                                                                                设 $\vc{e}_1$ 与 $\vc{e}_2$ 是同一平面内两个不平行的向量。对于该平面内任意向量 $\vc{v}$，都存在唯一坐标对 $(x,y)$，使得 \begin{equation} \vc{v} = x\vc{e}_1 + y\vc{e}_2. \end{equation}（图中的向量 $\vc{v}$、$\vc{e}_1$ 和 $\vc{e}_2$ 均可拖动。）
+    </div>
+<div id="auto_label_293" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_293')">
+<b>定理 2.5：三维坐标</b><br>        设 $\vc{e}_1$、$\vc{e}_2$ 和 $\vc{e}_3$ 是三个非零基向量，并且不存在同时与这三个向量平行的平面。对于三维空间中的任意向量 $\vc{v}$，都存在唯一坐标三元组 $(x,y,z)$，使得 \begin{equation} \vc{v} = x\vc{e}_1 + y\vc{e}_2 + z\vc{e}_3. \end{equation}
+    </div>
+<div id="auto_label_294" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_294')">
+<b>定义 2.10：$\R^n$ 中的基</b><br>        $\R^n$ 中的一组基，是向量组 $\{\vc{e}_1,\ldots,\vc{e}_m\}$，使得对每个向量 $\vc{u}\in\R^n$，都存在唯一的一组<i>坐标</i> $(u_1, \ldots, u_m)$，满足
+    \begin{equation}
+    \vc{u} = \sum_{i=1}^m u_i \vc{e}_i.
+    \end{equation}
+     
+ </div>
+<div id="auto_label_295" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_295')">
+<b>定义 5.3：张成</b><br>        若对 <i> 任意 </i> 	向量 $\vc{u}$，方程 \begin{equation} k_1\vc{v}_1 + k_2 \vc{v}_2 + \dots + k_q \vc{v}_q = \vc{u}, \end{equation} 都至少有一个解，则称 $\R^n$ 中的向量组 $\{\vc{v}_1,\dots,\vc{v}_q\}$ 张成 $\R^n$。
+     </div>
+<div id="auto_label_296" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_296')">
+<b>方程 5.102：</b><br>\begin{gather}
+\hat{\vc{e}}_1 = x_{11} \vc{e}_1 + x_{21} \vc{e}_2,\\ 
+\hat{\vc{e}}_2 = x_{12} \vc{e}_1 + x_{22} \vc{e}_2.
+\end{gather}
+</div>
+<div id="auto_label_297" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_297')">
+<b>方程 5.104：</b><br>\begin{gather}
+\vc{u} = \hat{u}_1 \hat{\vc{e}}_1 + \hat{u}_2 \hat{\vc{e}}_2.\\ 
+\end{gather}
+</div>
+<div id="auto_label_298" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_298')">
+<b>方程 5.106：</b><br>\begin{gather}
+\vc{u} = (x_{11} \hat{u}_1 + x_{12} \hat{u}_2 ) \vc{e}_1 + (x_{21}\hat{u}_1 + x_{22}\hat{u}_2 ) \vc{e}_2.
+\end{gather}
+</div>
+<div id="auto_label_299" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_299')">
+<b>方程 5.103：</b><br>\begin{gather}
+\vc{u} = u_1 \vc{e}_1 + u_2 \vc{e}_2 .\\ 
+\end{gather}
+</div>
+
+<a id="ch_ge">
+<h1>第 5 章：高斯消元法</h1>
+</a>
+<hr class="hr_big_shadow">
+<br>
+
+<div id="menu_button" class="menu_class">
+    <input type="button" class="roundmenubutton" value="菜单" onclick="samToggleMainMenu('menu', 'menu_button')">
+</div>
+<form action="http://graphics.cs.lth.se/" method="get">
+<div id="menu" style="display:none" class="menu_class">
+        <input type="submit" class="mymenubutton" value="目录" formaction="../tableofcontents.html">
+        <input type="submit" class="mymenubutton" value="上一章" formaction="../ch04_vectorproduct/ch04.html">
+        <input type="submit" class="mymenubutton" value="下一章" formaction="../ch06_matrices/ch06.html">
+        <input type="submit" class="mymenubutton" value="提交问题报告" formaction="mailto:immersivemath@gmail.com?Subject=%E3%80%8A%E6%B2%89%E6%B5%B8%E5%BC%8F%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E3%80%8B%E6%94%B9%E8%BF%9B%E5%BB%BA%E8%AE%AE" target="_top">
+        <input type="button" class="mymenubutton" value="关闭菜单" onclick="samToggleMainMenu('menu_button', 'menu')">
+</div>
+</form>
+<input type="button" onclick="samToggleDivObject(this, 'table_of_contents', '本章目录', '隐藏本章目录');" value="本章目录">
+<br>
+<div id="table_of_contents" class="ii_caption_box" style="display:none">
+
+<a href="ch05.html#sec_ge_introduction">
+<h4>5.1 引言</h4>
+</a>
+<a href="ch05.html#sec_ge_examples">
+<h4>5.2 示例</h4>
+</a>
+<a href="ch05.html#sec_ge_gaussian_elimination">
+<h4>5.3 高斯消元法</h4>
+</a>
+<a href="ch05.html#sec_ge_special_cases">
+<h4>5.4 特殊情形</h4>
+</a>
+<a href="ch05.html#sec_ge_homogeneous">
+<h4>5.5 齐次情形</h4>
+</a>
+<a href="ch05.html#sec_ge_implicit_and_explicit">
+<h4>5.6 隐式形式与显式形式</h4>
+</a>
+<a href="ch05.html#sec_ge_theoretical_underpinning">
+<h4>5.7 理论基础</h4>
+</a>
+<a href="ch05.html#sec_ge_gauss_elim_rules">
+<h4>5.7.1 高斯消元法则</h4>
+</a>
+<a href="ch05.html#sec_ge_the_general_case">
+<h4>5.7.2 一般情形</h4>
+</a>
+<a href="ch05.html#auto_label_300">
+<h4>5.8 线性相关与线性无关</h4>
+</a>
+<a href="ch05.html#sec_ge_spanning">
+<h4>5.9 张成</h4>
+</a>
+<a href="ch05.html#sec_ge_change_of_basis">
+<h4>5.10 基变换</h4>
+</a>
+</div>
+<br>
+
+本章介绍<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>，它是一种求解<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_systems_of_equations',2)" onmouseout="samHidePopup('popupterm_systems_of_equations')" onclick="void(0)">线性方程组</span>的方法。在解决实际问题时，我们经常会遇到这类方程组。例如在计算机视觉中：给定一个物体的若干幅图像，求出该物体的三维模型。
+
+<div class="figurediv">
+<a id="fig_ge_preteaser"></a>
+<div class="center"><img border="0" src="orebro_slott_x4_small.png" width="100%"></div>
+    <div class="ii_caption_box_container">
+        <div id="auto_label_301_caption" class="ii_caption_box_regular">
+        <div id="auto_label_301_caption_steps">
+            <div id="auto_label_301_caption_step1" >
+            <span class="ii_caption_font">图 5.1：</span>
+            厄勒布鲁城堡 671 张照片中的 4 张。图片由隆德大学 Carl Olsson 提供。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">图 5.1：</span>
+        厄勒布鲁城堡 671 张照片中的 4 张。图片由隆德大学 Carl Olsson 提供。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+<a href="ch05.html#fig_ge_preteaser">图 5.1</a> 展示了厄勒布鲁城堡的四幅图像。利用这些图像以及另外 667 幅类似图像，可以计算出 <a href="ch05.html#fig_ge_teaser">图 5.2</a> 所示的点云。计算过程需要求解许多<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_systems_of_equations',2)" onmouseout="samHidePopup('popupterm_systems_of_equations')" onclick="void(0)">方程组</span>。<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>是理解这类方程组的绝佳切入点。关于这个例子的更多信息，请观看这段 <a href="https://www.youtube.com/watch?v=i7ierVkXYa8">YouTube 视频</a>。
+
+<div class="figurediv">
+<a id="fig_ge_teaser"></a>
+    <canvas id="computer_vision_teaser_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="computer_vision_teaser_canvas_caption" class="ii_caption_box_regular">
+        <div id="computer_vision_teaser_canvas_caption_steps">
+            <div id="computer_vision_teaser_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 5.2：</span>
+            由 671 幅图像计算得到的点云。按左上角的旋转图标可使点云转动；也可以按住鼠标右键拖动，从任意方向观察模型。不妨从城堡上方俯视，看看它的几何结构！            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 5.2：</span>
+        由 671 幅图像计算得到的点云。按左上角的旋转图标可使点云转动；也可以按住鼠标右键拖动，从任意方向观察模型。不妨从城堡上方俯视，看看它的几何结构！
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+
+<div class="section_style">
+<a id="sec_ge_introduction" onclick="samToggleClass(this, 'Chapter5_Section5.1')" style="background:#ffffff;">
+5.1 引言</a>
+</div>
+<div id="Chapter5_Section5.1" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+要熟悉<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_systems_of_equations',2)" onmouseout="samHidePopup('popupterm_systems_of_equations')" onclick="void(0)">方程组</span>，可以先研究两条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>相交时会发生什么。
+<br><br>
+为了描述<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>中的二维<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>，许多人最先接触的表示法是
+
+<a id="auto_label_302"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+y = kx + m,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.1)</span>
+</td></tr>
+</table>
+
+其中 $k$ 表示直线的斜率，$m$ 表示<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>在 $y$ 轴上的截距。这种表示法适用于大多数<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>，但并非全部。无论 $k$ 取何值，都无法表示完全竖直的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>（例如 $x=4$）。因此，数学上通常采用更方便的表示法：
+
+<a id="auto_label_303"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ax + by + c = 0
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.2)</span>
+</td></tr>
+</table>
+
+它适用于所有形如 $y=kx+m$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>：只需令 $a=-k$、$b=1$、$c=-m$。此外，它也能表示竖直<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>。例如，令 $a=1$、$b=0$、$c=-4$，就表示<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> $x=4$；它经过点 $(4,0)$，并与 $y$ 轴平行。在 <a href="ch05.html#fig_ge_showTwoLines">图 5.3</a> 中，我们画出了两条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>，其方程分别为 $2x + 3y + 5 = 0$ 和 $5x+2y-4=0$。
+
+<div class="figurediv">
+<a id="fig_ge_showTwoLines"></a>
+    <canvas id="show_two_lines_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="show_two_lines_canvas_equation_0_" class="equations_each">
+    $2 x + 3 y + 5 = 0$
+    </div>
+    <div id="show_two_lines_canvas_equation_1_" class="equations_each">
+    $5 x + 2 y -4 = 0$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="show_two_lines_canvas_caption" class="ii_caption_box_regular">
+        <div id="show_two_lines_canvas_caption_steps">
+            <div id="show_two_lines_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 5.3：</span>
+            两条用 $ax+by+c=0$ 表示的直线。它们相交于 $(2,-3)$。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 5.3：</span>
+        两条用 $\hid{ax+by+c=0}$ 表示的直线。它们相交于 $\hid{(2,-3)}$。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> $2x+3y+5=0$ 由所有满足 $2x+3y+5=0$ 的点 $(x,y)$ 组成。同样，另一条 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> 由所有满足 $5x+2y-4=0$ 的 $(x,y)$ 组成。两条 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> 的交点坐标 $(x,y)$ 必须同时满足两个方程。因此，要找交点，就需要求解这个<i>方程组</i>
+
+<a id="eq_ge_simple_2d_case"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      2 x + 3 y = -5,\\
+      5 x + 2 y = 4.
+   \end{cases}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.3)</span>
+</td></tr>
+</table>
+
+上述方程组称为 <i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span></i>方程组，因为其中只含有 $2x$、$3y$ 这样的一次多项式项，而不含 $x^2$、$xy$、$y^3$ 等高次项，也不含其他 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nonlinear',2)" onmouseout="samHidePopup('popupterm_nonlinear')" onclick="void(0)">非线性</span> 项，例如 $\cos x$ 或 $e^x$。这类方程组有一个很好的性质：容易进行系统分析。例如，只要解存在，就总能求出来。若方程组无解，比如两条 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> 平行且不重合，分析过程也会揭示这一点。最后，若有多个解，比如两条 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> 平行且重合，分析同样会把这一点显示出来。
+<br><br>
+<a href="ch05.html#fig_ge_two_lines_intersecting">交互式图解 5.4</a> 展示了两条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>的交点，也就是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_systems_of_equations',2)" onmouseout="samHidePopup('popupterm_systems_of_equations')" onclick="void(0)">方程组</span>（例如<a href="ch05.html#eq_ge_simple_2d_case" ontouchstart="samTouchDownPopup(this,'auto_label_278',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_278',3)" onmouseout="samHidePopup('auto_label_278')"onclick="samTouchClick(event)">方程组（5.3）</a>）的解如何随两条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>方程的改变而交互变化。
+
+<div class="figurediv">
+<a id="fig_ge_two_lines_intersecting"></a>
+    <canvas id="two_lines_intersecting_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="two_lines_intersecting_canvas_caption" class="ii_caption_box_regular">
+        <div id="two_lines_intersecting_canvas_caption_steps">
+            <div id="two_lines_intersecting_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 5.4：</span>
+            你可以移动直线上的红点和蓝点，改变相应的直线方程。随后，插图会使用本章的方法求出两条直线的交点（绿色）。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 5.4：</span>
+        你可以移动直线上的红点和蓝点，改变相应的直线方程。随后，插图会使用本章的方法求出两条直线的交点（绿色）。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+<br><br>
+本章将介绍一种系统方法，称为 <i>高斯消元法</i>，用来分析并求解这类方程组。不过，我们先来看几个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span> 方程的例子。
+</div>
+
+<div class="section_style">
+<a id="sec_ge_examples" onclick="samToggleClass(this, 'Chapter5_Section5.2')" style="background:#ffffff;">
+5.2 示例</a>
+</div>
+<div id="Chapter5_Section5.2" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_304"></a>
+<div class="example_box">
+    <span class="definition_font">例 5.1：</span>
+    <span class="definition_font_darker">视频压缩</span>
+    <br>        视频帧中的每个像素都通过点亮屏幕上的三个子像素来显示，分别对应红、绿、蓝三种颜色。在 <a href="ch05.html#fig_ge_yuv">图 5.5</a>的上排，右侧分别显示了这三个颜色分量。
+    
+<div class="figurediv">
+<a id="fig_ge_yuv"></a>
+<div class="center"><img border="0" src="combined2.png" width="100%"></div>
+    <div class="ii_caption_box_container">
+        <div id="auto_label_305_caption" class="ii_caption_box_regular">
+        <div id="auto_label_305_caption_steps">
+            <div id="auto_label_305_caption_step1" >
+            <span class="ii_caption_font">图 5.5：</span>
+            上：图像的红、绿、蓝分量，以灰度值显示。下：RGB 颜色分量已变换为 $Y$（大致表示亮度）以及 $Cb$、$Cr$（色度），同样以灰度值显示。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">图 5.5：</span>
+        上：图像的红、绿、蓝分量，以灰度值显示。下：RGB 颜色分量已变换为 $\hid{Y}$（大致表示亮度）以及 $\hid{Cb}$、$\hid{Cr}$（色度），同样以灰度值显示。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+    可以看到，这些颜色通道（RGB）彼此十分相似，这是因为三者都受到亮度——也就是每个像素整体明暗程度——的影响。把同一信息重复存储三次效率很低，因此 H.264 等视频编码方案并不以 $(R,G,B)$ 的形式存储像素，而是存储 $(Y,Cb,Cr)$，其中
+    
+<a id="auto_label_306"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{cases}
+            \begin{array}{rrrl}
+               Y  = & \bs  0.299 & \bs R + 0.587 & \bs G + 0.114 & \bs B,\\
+               Cb = & \bs -0.169 & \bs R - 0.331 & \bs G + 0.500 & \bs B + 128,\\
+               Cr = & \bs  0.500 & \bs R - 0.419 & \bs G - 0.081 & \bs B + 128.
+            \end{array}
+        \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.4)</span>
+</td></tr>
+</table>
+
+ 
+    从 <a href="ch05.html#fig_ge_yuv">图 5.5</a>下排可见，$Y$、$Cb$、$Cr$ 三个通道之间的相似度降低了。后两个通道看起来也更为平淡，而这恰好意味着可以用更少的比特来表示图像。此外，人类视觉系统对亮度（大致对应 $Y$）误差的敏感程度，远高于对另外两个通道误差的敏感程度。利用这一特点，可以降低色度通道的表示精度，从而进一步减少所需比特数。
+    <br><br>
+    解压缩时，为了在屏幕上显示像素，需要从 $(Y,Cb,Cr)$ 还原到 $(R,G,B)$。假设某个像素在 $(Y,Cb,Cr)$ 空间中的颜色为 $Y=180$、$Cb=80$、$Cr=150$。它对应怎样的 $(R,G,B)$ 颜色？把 $Y$、$Cb$、$Cr$ 的值代入上式，并求解所得 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span> 方程组即可得到答案，即
+    
+<a id="auto_label_307"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{cases}
+            \begin{array}{rrrl}
+                0.299 &\bs R + 0.587 &\bs G + 0.114 &\bs B = &\bs 180,\\
+               -0.169 &\bs R - 0.331 &\bs G + 0.500 &\bs B = &\bs -48,\\
+                0.500 &\bs R - 0.419 &\bs G - 0.081 &\bs B = &\bs 22.
+            \end{array} 
+        \end{cases}
+     \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.5)</span>
+</td></tr>
+</table>
+
+ 
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_308"></a>
+<div class="example_box">
+    <span class="definition_font">例 5.2：</span>
+    <span class="definition_font_darker">电路</span>
+    <br>        在下面的电路中，我们希望计算电流 $I_1$、$I_2$ 和 $I_3$。
+    
+<div class="figurediv">
+<a id="fig_ge_circuit"></a>
+<div class="center"><img border="0" src="circuit.svg" width="50%"></div>
+    <div class="ii_caption_box_container">
+        <div id="auto_label_309_caption" class="ii_caption_box_regular">
+        <div id="auto_label_309_caption_steps">
+            <div id="auto_label_309_caption_step1" >
+            <span class="ii_caption_font">图 5.6：</span>
+            一个电路示例。电流 $I_1$、$I_2$ 和 $I_3$ 未知。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">图 5.6：</span>
+        一个电路示例。电流 $\hid{I_1}$、$\hid{I_2}$ 和 $\hid{I_3}$ 未知。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+    基尔霍夫电压定律指出，沿电路中的任一闭合回路，电压的代数和为零。将它应用于电路左侧，得到 $5V-I_2 1\mathrm{k}\Omega-I_2 2\mathrm{k}\Omega=0$；应用于外侧回路，得到 $5V-I_3 4\mathrm{k}\Omega=0$。最后，在电路中的红点处应用基尔霍夫电流定律，得到第三个方程 $I_1=I_2+I_3$。综上，得到如下方程组
+    
+<a id="auto_label_310"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{cases}
+                1000 I_2 + 2000 I_2 \hid{+ 4000 I_3} = 5,\\
+                \hid{1000 I_1 + 2000 I_2 +} 4000 I_3 = 5,\\
+                \hid{1000}I_1\hid{2000} -I_2\hid{4000}-I_3 = 0,\\
+        \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.6)</span>
+</td></tr>
+</table>
+
+    其中省略了单位。求解该方程组即可得到 $I_1$、$I_2$ 和 $I_3$。求解这类 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_systems_of_equations',2)" onmouseout="samHidePopup('popupterm_systems_of_equations')" onclick="void(0)">方程组</span> 正是本章余下部分的主题。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_311"></a>
+<div class="example_box">
+    <span class="definition_font">例 5.3：</span>
+    <span class="definition_font_darker">用三个点拟合圆</span>
+    <br>       有些问题虽然是 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nonlinear',2)" onmouseout="samHidePopup('popupterm_nonlinear')" onclick="void(0)">非线性</span>的，但经过变量代换后可以化为 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span> 方程组。下面通过用三个点拟合圆的问题说明这一点。圆由圆心 $(u,v)$ 和半径 $r$ 确定。点 $(x_1,y_1)$ 在圆上，当且仅当 
+
+<a id="auto_label_312"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+(x_1-u)^2 + (y_1-v)^2 = r^2 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.7)</span>
+</td></tr>
+</table>
+
+由于有三个未知量（$u$、$v$ 和 $r$），我们自然会想到需要三个方程。也就是说，可以用三个点 $(x_1,y_1)$、$(x_2,y_2)$ 和 $(x_3,y_3)$ 来确定一个圆。经过 $(-2,3)$、$(-1,1)$、$(-1,2)$ 三点的圆是什么？由此得到三个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nonlinear',2)" onmouseout="samHidePopup('popupterm_nonlinear')" onclick="void(0)">非线性</span> 方程
+    
+<a id="auto_label_313"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{cases}
+                (-2-u)^2 + (3-v)^2 = r^2 ,\\
+                (-1-u)^2 + (1-v)^2 = r^2 ,\\
+                (-1-u)^2 + (2-v)^2 = r^2 .\\
+        \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.8)</span>
+</td></tr>
+</table>
+
+展开方程中的平方项，得到
+    
+<a id="auto_label_314"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{cases}
+                4+4u+u^2 + 9-6v+v^2 = r^2 ,\\
+                1+2u+u^2 + 1-2v+v^2 = r^2 ,\\
+                1+2u+u^2 + 4-4v+v^2 = r^2 .\\
+         \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.9)</span>
+</td></tr>
+</table>
+
+整理各项后得到
+    
+<a id="auto_label_315"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{cases}
+                (r^2 - u^2 - v^2) -4u +6v = 13 ,\\
+                (r^2 - u^2 - v^2) -2u +2v = 2 ,\\
+                (r^2 - u^2 - v^2) -2u +4v = 5 .\\
+         \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.10)</span>
+</td></tr>
+</table>
+
+引入 $w=r^2-u^2-v^2$，便得到一个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span> 方程
+     
+<a id="auto_label_316"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{cases}
+                w -4u +6v = 13 ,\\
+                w -2u +2v = 2 ,\\
+                w -2u +4v = 5 .\\
+         \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.11)</span>
+</td></tr>
+</table>
+
+    再次注意，这个看似 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nonlinear',2)" onmouseout="samHidePopup('popupterm_nonlinear')" onclick="void(0)">非线性</span> 的问题可以转化为 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span> 方程组。求解后得到 $w$、$u$ 和 $v$，再利用 $w=r^2-u^2-v^2$，即 $r^2=w+u^2+v^2$，即可求出半径。
+    <br><br>
+    上面的例子展示于 <a href="ch05.html#fig_ge_three_point_fitting_circle">交互式图解 5.7</a>。
+    
+<div class="figurediv">
+<a id="fig_ge_three_point_fitting_circle"></a>
+    <canvas id="circle_solution_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="circle_solution_canvas_caption" class="ii_caption_box_regular">
+        <div id="circle_solution_canvas_caption_steps">
+            <div id="circle_solution_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 5.7：</span>
+            给定三个点（红、绿、蓝）$(x_i,y_i)$，$i\in\{1,2,3\}$，可以计算圆心 $(u,v)$ 和半径 $r$。你可以移动红、绿、蓝三个点。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 5.7：</span>
+        给定三个点（红、绿、蓝）$\hid{(x_i,y_i)}$，$\hid{i\in\{1,2,3\}}$，可以计算圆心 $\hid{(u,v)}$ 和半径 $\hid{r}$。你可以移动红、绿、蓝三个点。
+        </div>
+    </div>
+    </div>
+
+    <div id="circle_solution_canvas_equation_0_" class="equations_each">
+    $(x_1,y_1)$
+    </div>
+    <div id="circle_solution_canvas_equation_1_" class="equations_each">
+    $(x_2,y_2)$
+    </div>
+    <div id="circle_solution_canvas_equation_2_" class="equations_each">
+    $(x_3,y_3)$
+    </div>
+    <div id="circle_solution_canvas_equation_3_" class="equations_each">
+    $(u,v)$
+    </div>
+    <div id="circle_solution_canvas_equation_4_" class="equations_each">
+    $r$
+    </div>
+</div>
+
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_317"></a>
+<div class="example_box">
+    <span class="definition_font">例 5.4：</span>
+    <span class="definition_font_darker">四千年前的巴比伦问题</span>
+    <br>    四千年前的巴比伦泥板上就已有<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_systems_of_equations',2)" onmouseout="samHidePopup('popupterm_systems_of_equations')" onclick="void(0)">方程组</span>的记载。其中一个问题如下：
+<br><br>
+“有两块田地，总面积为 1800 平方码。一块田地每平方码产粮 $2/3$ 蒲式耳，另一块每平方码产粮 $1/2$ 蒲式耳。若总产量为 1100 蒲式耳，两块田地的面积各是多少？” 
+<br><br>
+为两块田地的面积分别引入变量：第一块为 $x_1$ 平方码，第二块为 $x_2$ 平方码。于是问题可改写为
+   
+<a id="auto_label_318"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+     \begin{cases}
+       \begin{array}{rrrl}
+             \frac{2}{3} x_1 & \bfm + & \bfm  \frac{1}{2} x_2 & \bfm  = 1100, \\
+              x_1 & \bfm + & \bfm  x_2 & \bfm = 1800. \\
+       \end{array}
+     \end{cases}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.12)</span>
+</td></tr>
+</table>
+
+    求解即可得到 $x_1$、$x_2$。求解这类 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_systems_of_equations',2)" onmouseout="samHidePopup('popupterm_systems_of_equations')" onclick="void(0)">方程组</span> 正是本章余下部分的主题。
+</div>
+
+
+   
+</div>
+
+<div class="section_style">
+<a id="sec_ge_gaussian_elimination" onclick="samToggleClass(this, 'Chapter5_Section5.3')" style="background:#ffffff;">
+5.3 高斯消元法</a>
+</div>
+<div id="Chapter5_Section5.3" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+求解<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_systems_of_equations',2)" onmouseout="samHidePopup('popupterm_systems_of_equations')" onclick="void(0)">方程组</span>有很多方法，你很可能已经学过其中一些。不过，高斯消元法提供了一种<i>始终有效</i>的方法。可以把它想成一道食谱：只要按步骤操作，总能做出同样可口的菜肴。当然，我们得到的结果不能吃，而是一个呈
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triangular',2)" onmouseout="samHidePopup('popupterm_triangular')" onclick="void(0)">三角形</span>结构的方程组，因此称为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triangular',2)" onmouseout="samHidePopup('popupterm_triangular')" onclick="void(0)">三角形</span>方程组，如
+<a href="ch05.html#fig_ge_triangular_systems_of_equations">图 5.8</a> 所示。
+
+<div class="figurediv">
+<a id="fig_ge_triangular_systems_of_equations"></a>
+    <canvas id="triangular_systems_of_eq_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="triangular_systems_of_eq_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('triangular_systems_of_eq_canvas')">后退</button>        <button onclick="samResetButtonClicked('triangular_systems_of_eq_canvas')">重置</button>        <button onclick="samForwardButtonClicked('triangular_systems_of_eq_canvas')">前进</button>    </div>
+    <div id="triangular_systems_of_eq_canvas_equation_0_" class="equations_each">
+    $\begin{array}{rrrl}            6 & \!\!\!\!\!\! x +  &\!\!\!\!\!\!\!y - 4 &\!\!\!\!\!\!z  = \hid{-}4 \\            &   2 &\!\!\!\!\!\!y + 3 &\!\!\!\!\!\!z = -5 \\            &       & 11 &\!\!\!\!\!\!z  = -33 \\        \end{array}$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="triangular_systems_of_eq_canvas_caption" class="ii_caption_box_regular">
+        <div id="triangular_systems_of_eq_canvas_caption_steps">
+            <div id="triangular_systems_of_eq_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 5.8：</span>
+            这里给出了一个方程组。按 <i>前进</i> 按钮继续。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="triangular_systems_of_eq_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.8：</span>
+            图中的三角形突出显示了方程组的三角结构。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 5.8：</span>
+        图中的三角形突出显示了方程组的三角结构。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+虽然
+<a href="ch05.html#fig_ge_triangular_systems_of_equations">图 5.8</a> 中的方程组有三个方程和三个未知量，却很容易求解。最下面的方程非常简单，两边同除以 $11$，得到 $z=\frac{-33}{11}=-3$。把 $z$ 代入倒数第二个方程，得到 $2y+3(-3)=-5$，即 $2y=4$，所以 $y=2$。再把 $y$ 和 $z$ 代入最上面的方程，就得到一个关于 $x$ 的简单方程。
+<br><br>
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>的目标，是从任意<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>方程组出发，把它化为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triangular',2)" onmouseout="samHidePopup('popupterm_triangular')" onclick="void(0)">三角形</span>方程组。整个过程只需使用下面定理中的三条简单法则。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_ge_gausselim"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 5.1：</span>
+    <span class="definition_font_darker">高斯消元法则</span>
+    <br>
+对一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>方程组实施下列任一操作，其解集均保持不变：
+    <ol>
+    <li> 交换两行的位置；</li>
+    <li> 用一个非零常数乘某一行；或</li>
+    <li> 把另一行的若干倍加到某一行上。</li>
+    </ol>
+</div>
+
+
+这个定理的证明暂留到 <a href="ch05.html#sec_ge_gauss_elim_rules">第 5.7.1 节</a>。届时为完整起见，我们还会再次陈述该定理。
+<br>
+例如，设有如下方程组：
+
+<a id="auto_label_319"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rl}
+           -x + \hid{4} y =& \!\!\!\!  8,\\
+           2 x + 4y =& \!\!\!\!-10.
+        \end{array}
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.13)</span>
+</td></tr>
+</table>
+
+使用第二、第三条法则，把第一行的两倍加到最后一行，得到
+
+<a id="auto_label_320"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+         -x + \hid{6} y =   8,\\
+        \hid{-x+}6y =  6,
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.14)</span>
+</td></tr>
+</table>
+
+，即一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triangular',2)" onmouseout="samHidePopup('popupterm_triangular')" onclick="void(0)">三角形</span>方程组。正如前面所见，它很容易求解。由最后一行可得 $y=1$，代入第一行得到 $-x+1=8$，即 $x=-7$。
+<br><br>
+上例容易计算，是因为可以使用整数倍。但一般情况下并非总能如此。例如，考虑
+
+<a id="auto_label_321"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+         2 x + 3 y = -5, \\
+         5 x + 2 y = 4.
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.15)</span>
+</td></tr>
+</table>
+
+若要消去变量 $x$，需要先把第一行乘以 $-\frac{5}{2}$，再加到第二行。整数计算通常比分数计算简单，因此更方便的做法是把第一个方程乘以 $5$、第二个方程乘以 $2$，再将二者相减。
+具体过程见<a href="ch05.html#fig_ge_firstGaussianElimination">交互式图解 5.9</a>。
+
+<div class="figurediv">
+<a id="fig_ge_firstGaussianElimination"></a>
+    <canvas id="first_gaussian_elim_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="first_gaussian_elim_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('first_gaussian_elim_canvas')">后退</button>        <button onclick="samResetButtonClicked('first_gaussian_elim_canvas')">重置</button>        <button onclick="samForwardButtonClicked('first_gaussian_elim_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="first_gaussian_elim_canvas_caption" class="ii_caption_box_regular">
+        <div id="first_gaussian_elim_canvas_caption_steps">
+            <div id="first_gaussian_elim_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 5.9：</span>
+            一个典型的高斯消元示例。第一步只是抄写第一个方程，单击或点按<b>前进</b>。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="first_gaussian_elim_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.9：</span>
+            我们从下面的方程开始处理。现在要消去第一个变量，这里是 $x$。右侧列出了辅助计算：先把第一个方程抄到草稿区。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="first_gaussian_elim_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.9：</span>
+            把它乘以第二个方程中 $x$ 的系数，图中以红色标出。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="first_gaussian_elim_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.9：</span>
+            先乘等号左边……            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="first_gaussian_elim_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.9：</span>
+            ……再乘等号右边。接着，把第二个方程抄到草稿区。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="first_gaussian_elim_canvas_caption_step6" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.9：</span>
+            这个方程要乘以绿色标出的系数。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="first_gaussian_elim_canvas_caption_step7" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.9：</span>
+            现在将这两行相减。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="first_gaussian_elim_canvas_caption_step8" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.9：</span>
+            可以看到，$x$ 的系数为 $(\textcolor{#00dd00}{5}\cdot 2-\textcolor{red}{2}\cdot 5)=0$。因此可以重写该方程（见下一步）。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="first_gaussian_elim_canvas_caption_step9" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.9：</span>
+            再把重写后的方程从草稿区移回去。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="first_gaussian_elim_canvas_caption_step10" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.9：</span>
+            至此完成了高斯消元的第一步。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="first_gaussian_elim_canvas_caption_step11" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.9：</span>
+            通常右侧的辅助计算会在心算中完成，因此最后一步展示了在纸面上进行高斯消元时通常写出的结果。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 5.9：</span>
+        我们从下面的方程开始处理。现在要消去第一个变量，这里是 $\hid{x}$。右侧列出了辅助计算：先把第一个方程抄到草稿区。
+        </div>
+    </div>
+    </div>
+
+    <div id="first_gaussian_elim_canvas_equation_0_" class="equations_each">
+            $\Big\{\begin{array}{l}            2 x + 3 y = -5 \\            5 x + 2 y = 4        \end{array}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_1_" class="equations_each">
+    $2 x + 3 y = -5$
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_2_" class="equations_each">
+           $\Big\{\begin{array}{rl}               \class{hidden}{2 x + 3 y} & \class{hidden}{= -5} \\               \class{hidden}{11 y} & \class{hidden}{= -33}          \end{array}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_3_" class="equations_each">
+            $\class{hidden}{\Big\{}\begin{array}{l}             2 x + 3 y = -5 \\             \class{hidden}{5 x + 2 y = 4}          \end{array}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_4_" class="equations_each">
+    $2 x + 3 y = -5$
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_5_" class="equations_each">
+            $\Big\{\begin{array}{l}             2 x + 3 y = -5 \\             \textcolor{red}{5} x + 2 y = 4          \end{array}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_6_" class="equations_each">
+           $\textcolor{red}{5}\class{hidden}{(2 x + 3 y) = 5 (-5) }$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_7_" class="equations_each">
+           $\textcolor{red}{5}\class{hidden}{(2 x + 3 y) = 5 (-5) }$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_8_" class="equations_each">
+           $\class{hidden}{5}(2 x + 3 y) = \class{hidden}{5} (-5)$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_9_" class="equations_each">
+           $\textcolor{red}{5} (2 x + 3 y) = \textcolor{red}{5} (-5)$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_10_" class="equations_each">
+           $5 x + 2 y = 4$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_11_" class="equations_each">
+           $5 x + 2 y = 4$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_12_" class="equations_each">
+           $\class{hidden}{2}(5 x + 2 y) = \class{hidden}{2}(4)$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_13_" class="equations_each">
+           $\Big\{\begin{array}{l}            \textcolor{#00dd00}{2} x + 3 y = -5 \\             5 x + 2 y = 4          \end{array}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_14_" class="equations_each">
+          $\textcolor{#00dd00}{2}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_15_" class="equations_each">
+           $\textcolor{#00dd00}{2}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_16_" class="equations_each">
+           $\textcolor{#00dd00}{2}\class{hidden}{(5 x + 2 y) =}\textcolor{#00dd00}{2}\class{hidden}{(4)}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_17_" class="equations_each">
+          _____________________
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_18_" class="equations_each">
+           $(\textcolor{red}{5}\cdot 2 - \textcolor{#00dd00}{2}\cdot 5) x + (\textcolor{red}{5} \cdot 3 - \textcolor{#00dd00}{2} \cdot 2) y = (\textcolor{red}{5})(-5) - \textcolor{#00dd00}{2}(4)$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_19_" class="equations_each">
+           $\Leftrightarrow$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_20_" class="equations_each">
+           $11 y = -33$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_21_" class="equations_each">
+           $\class{hidden}{\Big\{}\begin{align*}               \class{hidden}{2 x + 3 y} & \class{hidden}{= -5} \\               11 y & = -33          \end{align*}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_22_" class="equations_each">
+           $\class{hidden}{5(2 x + 3 y) = }\textcolor{red}{5}\class{hidden}{(-5)}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_23_" class="equations_each">
+           $\class{hidden}{2(5 x + 2 y) =}\textcolor{#00dd00}{2}\class{hidden}{(4)}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_24_" class="equations_each">
+           $\class{hidden}{\Big\{}\begin{align*}               \class{hidden}{2 x + 3 y} & \class{hidden}{= -5} \\               11 y & = -33          \end{align*}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_25_" class="equations_each">
+           $\class{hidden}{\Big\{}\begin{align*}               2 x + 3 y & = -5 \\               \class{hidden}{11 y} & \class{hidden}{= -33}          \end{align*}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_26_" class="equations_each">
+           $2 x + 3 y = -5$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_27_" class="equations_each">
+           $\textcolor{red}{5}\class{hidden}{(2 x + 3 y) = 5 (-5) }$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_28_" class="equations_each">
+           $\class{hidden}{5(2 x + 3 y) =}\textcolor{red}{5}\class{hidden}{(-5)}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_29_" class="equations_each">
+           $5 x + 2 y = 4$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_30_" class="equations_each">
+           $\textcolor{#00dd00}{2}\class{hidden}{(5 x + 2 y) = 2(4)}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_31_" class="equations_each">
+           $\class{hidden}{2(5 x + 2 y) =}\textcolor{#00dd00}{2}\class{hidden}{(4)}$
+    
+    </div>
+    <div id="first_gaussian_elim_canvas_equation_32_" class="equations_each">
+           $\class{hidden}{\Big\{}\begin{align*}               \class{hidden}{2 x + 3 y} & \class{hidden}{= -5} \\               11 y & = -33          \end{align*}$
+    
+    </div>
+</div>
+
+
+注意，<a href="ch05.html#fig_ge_firstGaussianElimination">交互式图解 5.9</a> 中从原方程组变换到<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triangular',2)" onmouseout="samHidePopup('popupterm_triangular')" onclick="void(0)">三角形</span>
+方程组的步骤，并不是直接应用某一条法则。例如，我们把一行的若干倍加到另一行的若干倍上，而法则中并没有这样的表述。不过，这可以看成连续应用两条法则：先把第二行乘以 $-2$（法则 2），再把第一行的 5 倍加到所得行上（法则 3）。因此，
+<a href="ch05.html#fig_ge_firstGaussianElimination">交互式图解 5.9</a> 
+中的变换最终仍然是合法的。
+<br><br>
+有时第一行不含第一个变量，因而不能直接从下面各行消去它。例如
+
+<a id="eq_ge_example1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+               3 & \bs x_2 - 6 & \bs x_3 = -21, \\
+       2 x_1 + 4 & \bs x_2 - 2 & \bs x_3 = \hid{-}16, \\
+       - x_1 - 7 & \bs x_2 + 2 & \bs x_3 = -27. \\
+        \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.16)</span>
+</td></tr>
+</table>
+
+这时只需按照第一条法则重新排列方程。把第一个方程移到最后，得到
+
+<a id="eq_ge_example2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+            2 & \!\!\!\!\!\! x_1 + 4 &\!\!\!\!\!\!\!x_2 - 2 &\!\!\!\!\!\!x_3  = \hid{-}16, \\
+            - & \!\!\!\!\!\! x_1 - 7 &\!\!\!\!\!\!x_2 + 2 &\!\!\!\!\!\!x_3 = -27, \\
+            &      3 &\!\!\!\!\!\!x_2 - 6 &\!\!\!\!\!\!x_3  = -21. \\
+        \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.17)</span>
+</td></tr>
+</table>
+
+把第二行乘以 2，再加到第一行，即可从第二行中消去 $x_1$，得到
+
+<a id="eq_ge_example3"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}\!
+          2 x_1 + 4&\!\!\!\!\!\!x_2 - 2&\!\!\!\!\!\!x_3  = \hid{-}16, \\
+                -10&\!\!\!\!\!\!x_2 + 2&\!\!\!\!\!\!x_3  = -38, \\
+                  3&\!\!\!\!\!\!x_2 - 6&\!\!\!\!\!\!x_3  = -21. \\
+        \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.18)</span>
+</td></tr>
+</table>
+
+为了消去 $x_2$，把第二行乘以 3、最后一行乘以 10，再将二者相加，得到
+<div class="center">
+
+<a id="eq_ge_example4"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+  2 x_1 + 4 x_2 - 2 x_3 & = 16, \\
+        -10 x_2 + 2 x_3 & = -38, \\
+                -54 x_3 & = -324.\\
+        \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.19)</span>
+</td></tr>
+</table>
+
+</div>
+此时方程组已经化为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triangular',2)" onmouseout="samHidePopup('popupterm_triangular')" onclick="void(0)">三角形方程组</span>，很容易算出 $x_3=\frac{-324}{-54}=6$。代入第二行，得到 $-10x_2+12=-38$，等价于 $-10x_2=-50$，即 $x_2=5$。最后，把 $x_2=5$、$x_3=6$ 代入第一行，得到 $2x_1+20-12=16$，化简为 $2x_1=8$，所以 $x_1=4$。方程组至此求解完毕。
+</div>
+
+<div class="section_style">
+<a id="sec_ge_special_cases" onclick="samToggleClass(this, 'Chapter5_Section5.4')" style="background:#ffffff;">
+5.4 特殊情形</a>
+</div>
+<div id="Chapter5_Section5.4" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+到目前为止，我们遇到的 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_systems_of_equations',2)" onmouseout="samHidePopup('popupterm_systems_of_equations')" onclick="void(0)">方程组</span> 都恰好有一个解。但情况并非总是如此，例如
+
+<a id="eq_ge_no_solution"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rl}
+             5 &\bs x + 2 y =  4,\\
+            10 &\bs x + 4 y = 13.
+        \end{array}
+   \end{cases}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.20)</span>
+</td></tr>
+</table>
+
+求解这个方程组的常规做法，是把第一个方程乘以 $-2$ 后加到第二个方程上，得到
+
+<a id="auto_label_322"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rl}
+             5 x + 2 &\bs y =  4\\
+                     &\bs 0 = 5
+        \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.21)</span>
+</td></tr>
+</table>
+
+零绝不可能等于五，但我们确实严格遵循了高斯消元法则（<a href="ch05.html#def_ge_gausselim" ontouchstart="samTouchDownPopup(this,'auto_label_279',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_279',4)" onmouseout="samHidePopup('auto_label_279')"onclick="samTouchClick(event)">定理 5.1</a>）。原因是这个方程组 <i>无解</i>。若改为把第一个方程乘以 2，原因便一目了然：
+
+<a id="auto_label_323"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        10 x + 4 y = 8,\\
+        10 x + 4 y = 13.
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.22)</span>
+</td></tr>
+</table>
+
+这两个方程彼此矛盾：左边完全相同，右边却不同。因此该方程组无解。对这类方程组实施高斯消元，会得到类似上面的 $0=5$ 这样的矛盾。一旦出现这种情况，就可以断定方程组无解。
+
+<div class="float_right_canvas_div">
+<a id="fig_ge_no_solutions"></a>    <canvas id="no_solution_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="no_solution_canvas_equation_0_" class="equations_each">
+    $5 x + 2 y -4 = 0$
+    </div>
+    <div id="no_solution_canvas_equation_1_" class="equations_each">
+    $10 x + 4 y -13 = 0$
+    </div>
+</div>
+
+把 <a href="ch05.html#eq_ge_no_solution" ontouchstart="samTouchDownPopup(this,'auto_label_280',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_280',3)" onmouseout="samHidePopup('auto_label_280')"onclick="samTouchClick(event)">方程组（5.20）</a> 中的两个方程解释为两条 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>，就能从图形上看清原因。第一个方程 $5x+2y=4$ 表示 <a href="ch05.html#fig_ge_no_solutions">图 5.10</a> 中左侧的 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>；第二个方程 $10x+4y=13$ 表示右侧的 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>。从图中可以看到，这两条 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> 彼此平行，因此
+<i>永不相交</i>。由于交点代表方程组的解，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内两条互不重合的平行<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>就对应一个无解的方程组。
+<br><br>
+无解并不是唯一的特殊情形。例如，设有如下方程组：
+
+<a id="auto_label_324"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rll}
+             - &\bs x +   &\bs y = \hid{-}8,\\
+             3 &\bs x - 3 &\bs y = -24.
+        \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.23)</span>
+</td></tr>
+</table>
+
+对第一个变量实施 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span> 时，可以把第一行的三倍加到第二行，得到
+
+<a id="auto_label_325"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rl}
+            -x +  y & \!\!\!\!= 8,\\
+                  0 & \!\!\!\!= 0.
+        \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.24)</span>
+</td></tr>
+</table>
+
+第二行于是化为恒等式 $0=0$，没有提供任何关于变量 $y$ 的信息。此时满足方程组的 $(x,y)$ 不止一个，而有许多个。为了表示所有这样的数对，令 $y=t$，得到
+
+<a id="auto_label_326"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rl}
+             -x + t &\bsfyra = 8,\\
+                  y &\bsfyra = t,\\
+        \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.25)</span>
+</td></tr>
+</table>
+
+再解出 $x$，得到
+
+<a id="auto_label_327"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        x =  -8 + t,\\
+        y = \class{hidden}{-}0 + t.\\
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.26)</span>
+</td></tr>
+</table>
+
+
+<div class="float_right_canvas_div">
+<a id="fig_ge_inf_solutions"></a>    <canvas id="inf_solutions_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="inf_solutions_canvas_buttons" class="center">        <button onclick="samResetButtonClicked('inf_solutions_canvas')">重置</button>        <button onclick="samForwardButtonClicked('inf_solutions_canvas')">前进</button>    </div>
+    <div id="inf_solutions_canvas_equation_0_" class="equations_each">
+    $\textcolor{#009600}{S = \begin{pmatrix} -8\\ 0 \end{pmatrix}}$
+    </div>
+    <div id="inf_solutions_canvas_equation_1_" class="equations_each">
+    $\textcolor{#c80000}{\mathrm{\bf d} = \begin{pmatrix} 1\\ 1 \end{pmatrix}}$
+    </div>
+    <div id="inf_solutions_canvas_equation_2_" class="equations_each">
+    $P(t) = S + \mathrm{\bf d}$
+    </div>
+    <div id="inf_solutions_canvas_equation_3_" class="equations_each">
+    $-x + y = 8$
+    </div>
+    <div id="inf_solutions_canvas_equation_4_" class="equations_each">
+    $3x - 3y = -24$
+    </div>
+</div>
+
+因此，向量 $\begin{pmatrix}x\\y\end{pmatrix}$ 可以写成 $\begin{pmatrix}-8\\0\end{pmatrix}+\begin{pmatrix}1\\1\end{pmatrix}t$。正如
+<a href="../ch03_dotproduct/ch03.html#sec_dp_lines">第 3.6.1 节</a>所述，这是一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>，形如 $P(t)=S+t\mathrm{\bf d}$，其中 $S=\begin{pmatrix}-8\\0\end{pmatrix}$，$\mathrm{\bf d}=\begin{pmatrix}1\\1\end{pmatrix}$。换言之，整条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>上的点都是这个方程组的解。如
+<a href="ch05.html#fig_ge_inf_solutions">插图 5.11</a>所示，绿点为 $S$，红色箭头表示方向向量 $\mathrm{\bf d}$，所得 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> 以黑色绘出。
+<br><br>
+ 
+也可以回到原方程，从另一个角度理解这一点：
+
+<a id="auto_label_328"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rll}
+             - &\bs x +   &\bs y = \hid{-}8,\\
+             3 &\bs x - 3 &\bs y = -24.
+        \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.27)</span>
+</td></tr>
+</table>
+
+把下面的方程乘以 $-\frac{1}{3}$，得到
+
+<a id="auto_label_329"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+         -x +  y = 8,\\
+         -x +  y = 8.
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.28)</span>
+</td></tr>
+</table>
+
+也就是说，得到了两个完全相同的方程。第二个方程只是重复已有信息，并未提供新信息。两条 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> $-x+y=8$ 与 $3x-3y=-24$ 完全重合，也就是同一条 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>。在 <a href="ch05.html#fig_ge_inf_solutions">交互式图解 5.11</a> 中按“前进”按钮即可看到这一点。事实上，$-x+y=8$ 和 $3x-3y=-24$ 采用隐式形式，而 $P(t)=S+t\mathrm{\bf d}$ 采用显式形式，三者表示的是同一条直线。
+<br><br>
+下面考虑一个含三个方程、三个未知量的方程组，例如
+
+<a id="auto_label_330"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+            2 & \!\!\!\!\!\! x + 4 &\!\!\!\!\!\!\!y - 2 &\!\!\!\!\!\!z  = \hid{-}16, \\
+            - & \!\!\!\!\!\! x - 7 &\!\!\!\!\!\!y + 2 &\!\!\!\!\!\!z = -27, \\
+            &      3 &\!\!\!\!\!\!y - 6 &\!\!\!\!\!\!z  = -21. \\
+        \end{array}
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.29)</span>
+</td></tr>
+</table>
+
+与含两个方程的简单情形一样，这类方程组也可以作几何解释。不过此时，每个方程都对应三维空间中的一个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> （见 <a href="../ch03_dotproduct/ch03.html#sec_dp_planes">第 3.6.2 节</a>）。方程组的解就是三个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> 共同相交的点。这展示在 <a href="ch05.html#fig_ge_one_or_many_solutions">交互式图解 5.12</a>的第一步中：每个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>
+表示一个方程，三个平面交于图中的一个黑点。你可以按住鼠标右键并移动鼠标来改变交互式图解的视角（Mac 上按住 Control 再按鼠标键，或在 Mac 笔记本触控板上用双指按下）。在 iPad 上，用双指拖动即可改变相机位置。
+
+<div class="figurediv">
+<a id="fig_ge_one_or_many_solutions"></a>
+    <canvas id="one_or_many_solutions_plane_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="one_or_many_solutions_plane_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('one_or_many_solutions_plane_canvas')">后退</button>        <button onclick="samResetButtonClicked('one_or_many_solutions_plane_canvas')">重置</button>        <button onclick="samForwardButtonClicked('one_or_many_solutions_plane_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="one_or_many_solutions_plane_canvas_caption" class="ii_caption_box_regular">
+        <div id="one_or_many_solutions_plane_canvas_caption_steps">
+            <div id="one_or_many_solutions_plane_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 5.12：</span>
+            <b>唯一解示例：</b>
+             当三个平面交于一点时，方程组恰好有一个解。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="one_or_many_solutions_plane_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.12：</span>
+            <b>多解示例：</b> 若三个平面沿同一条直线相交，则该直线上的每一点都是一个解。解所在的直线以黑色实线标出。             <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="one_or_many_solutions_plane_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.12：</span>
+            <b>多解示例：</b> 这是另一个沿直线有无穷多个解的例子。两个方程表示同一个平面（虚线），第三个平面与它相交，所得交线就是解集。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="one_or_many_solutions_plane_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.12：</span>
+            <b>多解示例：</b> 最后，若所有方程都表示同一个平面，则该平面上的每一点都是解。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 5.12：</span>
+        <b>多解示例：</b> 这是另一个沿直线有无穷多个解的例子。两个方程表示同一个平面（虚线），第三个平面与它相交，所得交线就是解集。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+不过有时，各方程所表示的 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> 都包含同一条 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>，如 <a href="ch05.html#fig_ge_one_or_many_solutions">交互式图解 5.12</a>第二步所示。此时方程组不是只有一个解，而是有无穷多个解；解集正是图中黑色的 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> 。
+<br><br>
+另一些情况下，两个方程表示同一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>。原因可能是它们的系数相同，也可能是一个方程等于另一个方程的常数倍。于是整个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>都同时满足这两个方程，图中用虚线平面表示。<a href="ch05.html#fig_ge_one_or_many_solutions">交互式图解 5.12</a>中整个方程组的解，就是这个重合<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>与第三个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>的交集，也就是一整条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>上的解，如图中的黑色实线所示。
+<br><br>
+方程组有解的最后一种情形，是三个方程都表示同一个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>，例如方程组
+
+<a id="auto_label_331"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+            & \bs x + \!\!\!\!&\bs y + &\bs z = 1,\\
+            2&\bs x + 2&\bs y + 2&\bs z = 2,\\
+            3&\bs x + 3&\bs y + 3&\bs z = 3.\\
+        \end{array}
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.30)</span>
+</td></tr>
+</table>
+
+若点 $(x,y,z)$ 满足第一个方程，那么它也满足第二、第三个方程，因为后两者只是第一个方程分别乘以 $2$ 和 $3$。因此，该点也是整个方程组的解。于是解集被绘制成整个黑色<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>，见
+<a href="ch05.html#fig_ge_one_or_many_solutions">图 5.12</a>。
+<br><br>
+对于含两个方程、两个未知量的方程组，若要无解，表示两个方程的两条 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> 必须平行，如 <a href="ch05.html#fig_ge_no_solutions">交互式图解 5.10</a>所示。但在三维空间中，情形不止如此。例如，考虑如下方程组。
+
+<a id="auto_label_332"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+            3 \sqrt{6}&\bs x + 3&\bs y + 3&\bs z = \sqrt{6}\\
+            -3 \sqrt{6}&\bs x + 3&\bs y + 3&\bs z = \sqrt{6}\\
+            & -6&\bs y - 6&\bs z = \sqrt{6}\\
+        \end{array}
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.31)</span>
+</td></tr>
+</table>
+
+不难看出，这些 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> 两两均不平行，因为它们的
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span> 各不相同，而且不能通过乘以常数使之相同。三个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span> 分别为 $(3\sqrt{6},3,3)$、$(-3\sqrt{6},3,3)$ 和 $(0,-6,-6)$。然而，实施 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>即可看出方程组仍然无解。把第一行与第二行相加，消去 $x$，得到
+
+<a id="auto_label_333"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+            3 \sqrt{6}&\bs x + 3&\bs y + 3&\bs z = \sqrt{6},\\
+            & 6&\bs y + 6&\bs z = 2\sqrt{6},\\
+            & -6&\bs y - 6&\bs z = \sqrt{6}.\\
+        \end{array}
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.32)</span>
+</td></tr>
+</table>
+
+接着把最后两个方程相加以消去 $y$，得到
+
+<a id="eq_ge_zero_equals_non_zero"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+            3 \sqrt{6}&\bs x + 3&\bs y + 3&\bs z = \sqrt{6},\\
+            & 6&\bs y + 6&\bs z = 2\sqrt{6},\\
+            & & &\bs 0 = 3\sqrt{6}.\\
+        \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.33)</span>
+</td></tr>
+</table>
+
+这一步同时消去了 $z$，最终得到矛盾 $0=3\sqrt{6}$，说明方程组无解。其几何图形见
+<a href="ch05.html#fig_ge_no_plane_solutions">图 5.13</a>的第一步。有些位置满足其中两个方程，却不满足第三个方程，这些位置用虚 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>标出。注意，不存在同时位于三个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>上的点，因此方程组无解，尽管这些 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> 并不平行。
+
+<div class="figurediv">
+<a id="fig_ge_no_plane_solutions"></a>
+    <canvas id="no_solutions_plane_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="no_solutions_plane_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('no_solutions_plane_canvas')">后退</button>        <button onclick="samResetButtonClicked('no_solutions_plane_canvas')">重置</button>        <button onclick="samForwardButtonClicked('no_solutions_plane_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="no_solutions_plane_canvas_caption" class="ii_caption_box_regular">
+        <div id="no_solutions_plane_canvas_caption_steps">
+            <div id="no_solutions_plane_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 5.13：</span>
+            <b>无解示例：</b>
+    三个平面两两相交，却没有共同交点。虚线是两平面的交线，表示满足其中两个方程但不满足第三个方程的位置。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="no_solutions_plane_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.13：</span>
+            <b>无解示例：</b>
+    这是另一种无解情形：三个平面彼此平行。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="no_solutions_plane_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.13：</span>
+            <b>无解示例：</b>
+    此时有两个平面重合。相应区域用虚线表示，说明这里同时满足两个方程；但没有任何点还满足第三个方程，所以方程组无解。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="no_solutions_plane_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 5.13：</span>
+            <b>无解示例：</b>
+    即使只有两个平面彼此平行，方程组也可能无解。虚线表示同时满足两个方程的位置，另一个平行平面表示第三个方程。            <a href="ch05.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 5.13：</span>
+        <b>无解示例：</b>
+    此时有两个平面重合。相应区域用虚线表示，说明这里同时满足两个方程；但没有任何点还满足第三个方程，所以方程组无解。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+如果三个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> 彼此平行且互不重合，方程组便无解，如
+<a href="ch05.html#fig_ge_no_plane_solutions">图 5.13</a>。
+<br><br>
+一种特殊情形是两个方程表示同一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>，而第三个方程表示另一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>，它与前者平行但不重合。这个例子见
+<a href="ch05.html#fig_ge_no_plane_solutions">图 5.13</a>的第三步，其中虚线 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>
+满足两个方程，另一个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> 满足第三个方程。因此方程组仍然无解。
+<br><br>
+最后一种无解情形，是三个
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>中有两个彼此平行且不重合。第三个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>分别与这两个平行<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>相交，形成两条
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> （在 <a href="ch05.html#fig_ge_no_plane_solutions">交互式图解 5.13</a>第四步中以虚线表示），但不存在同时属于三个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>的点，因此方程组无解。
+<br><br>
+综上，方程组的解只可能有三种情形：
+<ol>
+    <li>恰好一个解；</li>
+    <li>无解；或</li>
+    <li>有无穷多个解。</li>
+</ol>
+</div>
+
+<div class="section_style">
+<a id="sec_ge_homogeneous" onclick="samToggleClass(this, 'Chapter5_Section5.5')" style="background:#ffffff;">
+5.5 齐次情形</a>
+</div>
+<div id="Chapter5_Section5.5" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+一个特殊情形是所有方程的右端都为零，例如
+
+<a id="eq_ge_homogeneous1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+       2 x_1 + 5 & \bs x_2 + 3 & \bs x_3 = 0, \\
+       4 x_1 + 2 & \bs x_2 +\hid{3}& \bs x_3 = 0, \\
+       2 x_1 - 3 & \bs x_2 - 2 & \bs x_3 = 0, \\
+        \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.34)</span>
+</td></tr>
+</table>
+
+这样的方程组称为 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_homogeneous',2)" onmouseout="samHidePopup('popupterm_homogeneous')" onclick="void(0)">齐次方程组</span>，它总有解 $x_1=x_2=x_3=0$。这个解很容易找到，通常称为“平凡解”。不过，有时方程组还存在非平凡解。我们用 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span> 判断是否如此。第一步，从下面两个方程中消去 $x_1$。对中间的方程，用第一个方程的两倍减去第二个方程；对最后一个方程，用第一个方程减去最后一个方程，得到
+
+<a id="eq_ge_homogeneous2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+       2 x_1 + 5 & \bs x_2 + 3 & \bs x_3 = 0, \\
+               8 & \bs x_2 + 5 & \bs x_3 = 0, \\
+               8 & \bs x_2 + 5 & \bs x_3 = 0. \\
+        \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.35)</span>
+</td></tr>
+</table>
+
+从最后两行消去 $x_2$，得到 
+
+<a id="eq_ge_homogeneous3"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+       2 x_1 + 5 & \bs x_2 + 3 & \bs x_3 = 0, \\
+               8 & \bs x_2 + 5 & \bs x_3 = 0, \\
+                             & & \bs   0 = 0. \\
+        \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.36)</span>
+</td></tr>
+</table>
+
+现在令 $x_3=t$，得到
+
+<a id="eq_ge_homogeneous4"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+       2 x_1 + 5 & \bs x_2 + 3 & \bs t = 0, \\
+               8 & \bs x_2 + 5 & \bs t = 0, \\
+                             & & \bs\bs x_3 = t. \\
+        \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.37)</span>
+</td></tr>
+</table>
+
+解得 $x_2=-\frac{5}{8}t$，代入第一个方程，得到 $2x_1+5(-\frac{5}{8})t+3t=0$。化简可得 $x_1=\frac{1}{16}t$。因此
+
+<a id="eq_ge_homogeneous5"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrl}
+         x_1 = & \bs \frac{1}{16} & \bs t, \\
+         x_2 = & \bs -\frac{5}{8} & \bs t, \\
+         x_3 = & \bs &\bs t, \\
+        \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.38)</span>
+</td></tr>
+</table>
+
+这说明除平凡解 $x_1=x_2=x_3=0$ 外，该方程组还有无穷多个解。
+</div>
+
+<div class="section_style">
+<a id="sec_ge_implicit_and_explicit" onclick="samToggleClass(this, 'Chapter5_Section5.6')" style="background:#ffffff;">
+5.6 隐式形式与显式形式</a>
+</div>
+<div id="Chapter5_Section5.6" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+正如 <a href="../ch03_dotproduct/ch03.html#sec_dp_lines_and_planes">第 3.6 节</a>所述，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>
+和 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> 既可以写成隐式形式，也可以写成显式形式。利用
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>可以在两种形式之间转换。回忆一下，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> $P(t_1,t_2)=S+t_1\vc{d}_1+t_2\vc{d}_2$ 采用显式形式，而 $\vc{n}\cdot(P-S)=0$ 则采用隐式形式。设有如下 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>
+
+<a id="eq_ge_explicit_plane1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+             x &=  \class{hidden}{0 +} \frac{3}{2} t_1, \\
+             y &=  \class{hidden}{0 + \frac{3}{2}} t_1 + t_2, \\
+             z &=  1 \class{hidden}{\frac{3}{2}}-t_1 + 2 t_2, 
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.39)</span>
+</td></tr>
+</table>
+
+其中 $S=(0,0,1)$、$\vc{d}_1=(\frac{3}{2},1,-1)$、$\vc{d}_2=(0,1,2)$。利用高斯消元法消去变量 $t_1$ 和 $t_2$，可以把它变换为隐式形式。为说明具体过程，先重写方程组，把待消去的变量放在最左侧，即
+
+<a id="auto_label_334"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{cases}
+\frac{3}{2} &\bs t_1 \class{hidden}{+2t_2}= x,\\
+            &\bs t_1 \class{hidden}{2}+ t_2 = y,\\
+           -&\bs t_1 + 2 t_2 = z - 1.\\
+\end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.40)</span>
+</td></tr>
+</table>
+
+为使 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span> 更容易进行，把第一行移到最下面，得到
+
+<a id="auto_label_335"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{cases}
+            &\bs t_1 \class{hidden}{2}+ t_2 = y,\\
+           -&\bs t_1 + 2 t_2 = z - 1,\\
+\frac{3}{2} &\bs t_1 \class{hidden}{+2t_2}= x.\\
+\end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.41)</span>
+</td></tr>
+</table>
+
+把前两行相加，消去第二行中的 $t_1$；把第一行乘以 $\frac{3}{2}$ 后减去最后一行，消去最后一行中的 $t_1$。得到
+
+<a id="auto_label_336"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rl}
+                  t_1 + & \bsfem t_2 = y,\\
+                      3 & \bsfem t_2 = y + z - 1,\\
+            \frac{3}{2} & \bsfem t_2  = \frac{3}{2}y - x.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.42)</span>
+</td></tr>
+</table>
+
+现在用中间一行减去最后一行的两倍，即可从最后一个方程中消去 $t_2$：
+
+<a id="auto_label_337"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rl}
+            t_1 \class{hidden}{2}+ t_2 & \bsfem = y,\\
+                                 3 t_2 & \bsfem = y + z - 1,\\
+                                     0 & \bsfem= y + z - 1 - 2(\frac{3}{2}y - x).\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.43)</span>
+</td></tr>
+</table>
+
+最后一行化简为 $2x-2y+z-1=0$，这就是该 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> 方程的隐式形式。从隐式形式转换为显式形式更容易。令 $y=t_1$、$z=t_2$，得到方程组
+
+<a id="auto_label_338"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rl}
+             2x - 2t_1 +t_2 + -1 &\bsfem = 0,\\
+                                y &\bsfem = t_1,\\
+                                z &\bsfem = t_2,
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.44)</span>
+</td></tr>
+</table>
+
+可将其改写为
+
+<a id="auto_label_339"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rlll}
+       x &\bsfem =  \frac{1}{2} + t_1 -\frac{1}{2}t_2, \\
+       y &\bsfem =  \class{hidden}{\frac{1}{2} } +t_1, \\
+       z &\bsfem =  \class{hidden}{\frac{1}{2} + t1 \frac{1}{2}}  + t_2.
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.45)</span>
+</td></tr>
+</table>
+
+
+<div class="float_right_canvas_div">
+<a id="fig_ge_two_params"></a>    <canvas id="two_parameterizations_of_plane3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+</div>
+
+这就是显式形式，即 $P(t_1,t_2)=\hat{S}+t_1\hat{\vc{d}}_1+t_2\hat{\vc{d}}_2$，其中 $\hat{S}=(\frac{1}{2},0,0)$、$\hat{\vc{d}}_1=(1,1,0)$、$\hat{\vc{d}}_2=(-\frac{1}{2},0,1)$。注意，这个显式形式与起初的形式（<a href="ch05.html#eq_ge_explicit_plane1" ontouchstart="samTouchDownPopup(this,'auto_label_281',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_281',3)" onmouseout="samHidePopup('auto_label_281')"onclick="samTouchClick(event)">方程（5.39）</a>）看起来并不相同，即 $\hat{S}\neq S$、$\hat{\vc{d}_1}\neq\vc{d}_1$、$\hat{\vc{d}_2}\neq\vc{d}_2$，但两者表示的是同一个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>。原因很简单：同一个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>可以有许多不同的参数化方式。如
+<a href="ch05.html#fig_ge_two_params">图 5.14</a>所示，点 $S$ 以及向量 $\vc{d}_1$、$\vc{d}_2$ 以红色绘出，表示例子中的 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>
+。也可以用蓝色绘出的另一个点 $\hat{S}$ 和另外两个向量 $\hat{\vc{d}}_1$、$\hat{\vc{d}}_2$ 表示同一<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>。
+</div>
+
+<div class="section_style">
+<a id="sec_ge_theoretical_underpinning" onclick="samToggleClass(this, 'Chapter5_Section5.7')" style="background:#ffffff;">
+5.7 理论基础</a>
+</div>
+<div id="Chapter5_Section5.7" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+前面各节给出了 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span> 的若干例子，并在可能时给出了几何解释。下一节将从理论上说明高斯消元法为何成立。
+
+<a id="sec_ge_gauss_elim_rules">
+<h4>5.7.1 高斯消元法则</h4>
+</a>
+<hr class="hr_small_shadow">
+<br>
+
+回顾例子
+<a href="ch05.html#eq_ge_example1" ontouchstart="samTouchDownPopup(this,'auto_label_282',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_282',3)" onmouseout="samHidePopup('auto_label_282')"onclick="samTouchClick(event)">方程组（5.16）</a>，即
+
+<a id="eq_ge_example1_again"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+               3 & \bs x_2 - 6 & \bs x_3 = -21, \\
+       2 x_1 + 4 & \bs x_2 - 2 & \bs x_3 = \hid{-}16, \\
+       - x_1 - 7 & \bs x_2 + 2 & \bs x_3 = -27. \\
+        \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.46)</span>
+</td></tr>
+</table>
+
+利用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>，我们得到<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triangular',2)" onmouseout="samHidePopup('popupterm_triangular')" onclick="void(0)">三角形</span>方程组
+<a href="ch05.html#eq_ge_example4" ontouchstart="samTouchDownPopup(this,'auto_label_283',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_283',3)" onmouseout="samHidePopup('auto_label_283')"onclick="samTouchClick(event)">（5.19）</a>，其解为 $\vc{x}=(x_1,x_2,x_3)=(4,5,6)$。但如何确定它也是上面原方程组的解？当然可以直接验证：把解 $\vc{x}$ 代入上面的方程组，得到
+
+<a id="eq_ge_example1_verified"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrrl}
+                  3 \cdot & \bs  5 - 6 \cdot & \bs  6  = & \bstwo 15 - 36 &   =  -21, \\
+       2\cdot 4 + 4 \cdot & \bs  5 - 2 \cdot & \bs  6  = & \bstwo 8 + 20 - 12  &  = \hid{-}16, \\
+            - 4 - 7 \cdot & \bs  5 + 2 \cdot & \bs  6 = & \bstwo -4 -35 + 12 &   = -27, \\
+        \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.47)</span>
+</td></tr>
+</table>
+
+等式全部成立。不过，即使验证了这个具体例子，我们仍希望证明 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>
+绝不会改变方程组的解集。
+<br><br>
+这里适合引入蕴含 $\Rightarrow$ 与等价 $\Leftrightarrow$ 的概念。若第一个方程组的每个解也都是第二个方程组的解，就说第一个方程组蕴含第二个方程组。若两个方向都成立，则称两个 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_systems_of_equations',2)" onmouseout="samHidePopup('popupterm_systems_of_equations')" onclick="void(0)">方程组</span> 等价。因此可以写成
+
+<a id="auto_label_340"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrrrl}
+       1 x_1 & \bsfem +& \bsfem 2  x_2 & \bsfem = 1, \\
+       2 x_1 & \bsfem +& \bsfem 5  x_2 & \bsfem = 7, \\
+          \end{array}
+    \end{cases}
+    \Leftrightarrow
+        \begin{cases}
+        \begin{array}{rrrrrl}
+       1 x_1 & \bsfem +& \bsfem 2  x_2 & \bsfem = 1, \\
+                 & \bsfem +& \bsfem 1  x_2 & \bsfem = 5, \\
+          \end{array}
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.48)</span>
+</td></tr>
+</table>
+
+表示第二个方程组的解集与第一个方程组完全相同。但在变换 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_systems_of_equations',2)" onmouseout="samHidePopup('popupterm_systems_of_equations')" onclick="void(0)">方程组</span> 的过程中，如何确保解集不变？下面的定理回答了这个问题。为方便阅读，它重述了 <a href="ch05.html#def_ge_gausselim" ontouchstart="samTouchDownPopup(this,'auto_label_279',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_279',4)" onmouseout="samHidePopup('auto_label_279')"onclick="samTouchClick(event)">定理 5.1</a>。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_ge_gauss_elim_rules"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 5.2：</span>
+    <span class="definition_font_darker">高斯消元法则</span>
+    <br>
+对一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>方程组实施下列任一操作，其解集均保持不变：
+    <ol>
+    <li> 交换两个方程的位置；</li>
+    <li> 用一个非零常数乘某个方程；或</li>
+    <li> 把另一个方程的若干倍加到某个方程上。</li>
+    </ol>
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_341" onclick="samToggleClass(this, 'Proof_no_0')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_0" class="class_section_div_visible">
+<hr class="hr_proof">
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>的第一条法则，即
+<a href="ch05.html#theo_ge_gauss_elim_rules" ontouchstart="samTouchDownPopup(this,'auto_label_284',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_284',4)" onmouseout="samHidePopup('auto_label_284')"onclick="samTouchClick(event)">定理 5.2</a> 指出，可以交换两个方程的位置。显然，仅仅重排方程不会改变方程组的解，即
+
+<a id="eq_switch"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl} 
+        a_{11} x & \bsfem  \, + a_{12} y & \bsfem  \, + a_{13} z & \bsfem  \, = b_1 , \\
+        a_{21} x & \bsfem  \, + a_{22} y & \bsfem  \, + a_{23} z & \bsfem  \, = b_2 ,
+         \end{array}
+    \end{cases}
+    \Leftrightarrow
+        \begin{cases}
+        \begin{array}{rrrl} 
+        a_{21} x & \bsfem  \, + a_{22} y & \bsfem  \, + a_{23} z & \bsfem  \, = b_2 , \\
+        a_{11} x & \bsfem  \, + a_{12} y & \bsfem  \, + a_{13} z & \bsfem  \, = b_1 .
+         \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.49)</span>
+</td></tr>
+</table>
+
+<br><br>
+第二条法则允许用一个非零常数乘某个方程。由代数知识可知，等式两边同乘一个非零常数不会改变方程的解，因此也不会影响方程组的解。 
+
+<a id="eq_multiply_with_k"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrll} 
+        a_{11} x & \bsfem  \, + a_{12} y & \bsfem  \, + a_{13} z & \bsfem  \, = b_1 , & \bsfem \, \, \, (i) \\
+        a_{21} x & \bsfem  \, + a_{22} y & \bsfem  \, + a_{23} z & \bsfem  \, = b_2 , & \bsfem \, \, \, (ii)
+         \end{array}
+    \end{cases}
+    \Leftrightarrow
+        \begin{cases}
+        \begin{array}{rrrll} 
+        ka_{11} x & \bsfem  \, + ka_{12} y & \bsfem  \, + ka_{13} z & \bsfem  \, = kb_1 ,  & \bsfem \, \, \, (i') = k (i)\\
+        a_{21} x & \bsfem  \, + a_{22} y & \bsfem  \, + a_{23} z & \bsfem  \, = b_2 . & \bsfem \, \, \, (ii') = (ii)
+         \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.50)</span>
+</td></tr>
+</table>
+
+注意，将 $(i')$ 除以 $k$ 就能还原原方程组。因此，$(i),(ii)$ 的每个解都是 $(i'),(ii')$ 的解，反之亦然。
+<br><br>
+反之，乘以零可能改变解。例如，$(x,y)=(2,3)$ 不满足方程
+
+<a id="auto_label_342"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+x + y = 1, \, \, \, (i)
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.51)</span>
+</td></tr>
+</table>
+
+却满足方程
+
+<a id="auto_label_343"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+0\cdot (x + y) = 0 \cdot 1. \, \, \, \, (i') = 0 (i)
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.52)</span>
+</td></tr>
+</table>
+
+这里，$(i)$ 的每个解都是 $(i')$ 的解，但 $(i')$ 可能还有并不满足 $(i)$ 的解。我们无法从 $(i')$ 还原方程 $(i)$。 
+<br><br>
+第三条法则允许把另一行的若干倍加到某一行。设解 $(x,y,z)$ 满足方程组
+
+<a id="eq_ge_general4"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrll}
+      a_{11} x & \bsfem  \, + a_{12} y & \bsfem  \, + a_{13} z & \bsfem  \, = b_1, & \bsfem  \, \, \, (i)\\
+      a_{21} x & \bsfem  \, + a_{22} y & \bsfem  \, + a_{23} z & \bsfem  \, = b_2, & \bsfem  \, \, \, (ii)\\
+      a_{31} x & \bsfem  \, + a_{32} y & \bsfem  \, + a_{33} z & \bsfem  \, = b_3. & \bsfem  \, \, \, (iii)\\
+      \end{array}
+   \end{cases}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.53)</span>
+</td></tr>
+</table>
+
+把第一行的 $k$ 倍加到第二行，得到
+
+<a id="eq_ge_general4_changed"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrrll}
+         a_{11} x & \bsfem  \, + a_{12} y & \bsfem  \, + a_{13} z & \bsfyra = & \bsfem b_1, & \bsfem  \, \, \, (i')=(i) \\
+         (a_{21}+ka_{11}) x & \bsfem  \, + (a_{22}+ka_{12}) y & \bsfem  \, + (a_{23}+ka_{13}) z & \bsfyra = & \bsfem b_2 + k b_1, & \bsfem  \, \, \, (ii') = (ii)+k(i)\\
+         a_{31} x & \bsfem  \, + a_{32} y & \bsfem  \, + a_{33} z & \bsfyra = & \bsfem b_3. & \bsfem  \, \, \, (iii') = (iii) \\
+      \end{array}
+   \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.54)</span>
+</td></tr>
+</table>
+
+由于这里只使用了标准代数法则（例如等式两边同加一个常数并不改变等式），原 <a href="ch05.html#eq_ge_general4" ontouchstart="samTouchDownPopup(this,'auto_label_285',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_285',3)" onmouseout="samHidePopup('auto_label_285')"onclick="samTouchClick(event)">方程组（5.53）</a> 的解 $(x,y,z)$ 必然也是上面
+<a href="ch05.html#eq_ge_general4_changed" ontouchstart="samTouchDownPopup(this,'auto_label_286',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_286',3)" onmouseout="samHidePopup('auto_label_286')"onclick="samTouchClick(event)">方程组（5.54）</a> 的解。更重要的是，可以从新
+<a href="ch05.html#eq_ge_general4_changed" ontouchstart="samTouchDownPopup(this,'auto_label_286',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_286',3)" onmouseout="samHidePopup('auto_label_286')"onclick="samTouchClick(event)">方程组（5.54）</a>还原原<a href="ch05.html#eq_ge_general4" ontouchstart="samTouchDownPopup(this,'auto_label_285',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_285',3)" onmouseout="samHidePopup('auto_label_285')"onclick="samTouchClick(event)">方程组（5.53）</a>：只需把第一行 $(i')$ 的 $-k$ 倍加到第二行 $(ii')$。因此，<a href="ch05.html#eq_ge_general4_changed" ontouchstart="samTouchDownPopup(this,'auto_label_286',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_286',3)" onmouseout="samHidePopup('auto_label_286')"onclick="samTouchClick(event)">方程组（5.54）</a> 的解 $(x,y,z)$ 必然也是上面
+<a href="ch05.html#eq_ge_general4" ontouchstart="samTouchDownPopup(this,'auto_label_285',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_285',3)" onmouseout="samHidePopup('auto_label_285')"onclick="samTouchClick(event)">方程组（5.53）</a> 的解。由此证明了两个方程组等价。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<a id="sec_ge_the_general_case">
+<h4>5.7.2 一般情形</h4>
+</a>
+<hr class="hr_small_shadow">
+<br>
+
+本章已经给出了 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_systems_of_equations',2)" onmouseout="samHidePopup('popupterm_systems_of_equations')" onclick="void(0)">线性方程组</span> 无解、唯一解或无穷多解的例子。本节将讨论一般情形，并严格证明线性方程组的解必属这三种情况之一。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_344"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 5.3：</span>
+    <span class="definition_font_darker">线性方程组的解</span>
+    <br>
+      一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>方程组的解只可能是
+   <ol>
+      <li>无解；或</li>
+      <li>恰好一个解；</li>
+      <li>有无穷多个解。</li>
+   </ol>
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_345" onclick="samToggleClass(this, 'Proof_no_1')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_1" class="class_section_div_visible">
+<hr class="hr_proof">
+一般的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>方程组形如
+
+<a id="eq_ge_truly_general"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrrrl}  
+         a_{11} x_1 + & \bs a_{12} x_2 + & \bs a_{13} x_3 + & \bs \ldots + & \bs a_{1M} x_M & \bs = b_1,\\
+         a_{21} x_1 + & \bs a_{22} x_2 + & \bs a_{23} x_3 + & \bs \ldots + & \bs a_{2M} x_M & \bs = b_2,\\
+         a_{31} x_1 + & \bs a_{32} x_2 + & \bs a_{33} x_3 + & \bs \ldots + & \bs a_{3M} x_M & \bs = b_3,\\
+         & & & & & \bsfem \vdots\\
+         a_{N1} x_1 + & \bs a_{N2} x_2 + & \bs a_{N3} x_3 + & \bs \ldots + & \bs a_{NM} x_M & \bs = b_N,\\
+      \end{array}
+   \end{cases}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.55)</span>
+</td></tr>
+</table>
+
+其中 $a_{kl}$ 和 $b_k$ 是已知常数，$x_k$ 是未知量。先处理第一个变量 $x_1$。此时有两种可能：若所有系数 $a_{i1}$ 均为零，就无法再对这个变量进行消元。在 <a href="ch05.html#ex_vanishing_coefficients">例 5.5</a> 中会更详细地说明这种情形。更常见的是至少有一个系数 $a_{i1}$ 非零。这时总能利用 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>的第一条法则重新排列方程，使 $a_{11}\neq0$。随后，把第一行的 $-(a_{21}/a_{11})$ 倍加到第二行，把第一行的 $-(a_{31}/a_{11})$ 倍加到第三行，依此类推，便可从除第一行外的所有方程中消去 $x_1$。把新常数记为 $a'_{kl}$ 和 $b'_k$，得到
+
+<a id="eq_ge_truly_general2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rl}  
+         a_{11} x_1 + & \bs a_{12} x_2 + & \bs a_{13} x_3 + & \bs \ldots & \bsfem + a_{1M} x_M & \bs = b_1,\\
+                      & \bs a'_{22} x_2 + & \bs a'_{13} x_3 + & \bs \ldots & \bsfem + a'_{2M} x_M & \bs = b'_2,\\
+                      & \bs a'_{32} x_2 + & \bs a'_{33} x_3 + & \bs \ldots & \bsfem + a'_{3M} x_M & \bs = b'_3,\\
+         & & & & & \bsfem \vdots\\
+                      & \bs a'_{N2} x_2 + & \bs a'_{N3} x_3 + & \bs \ldots & \bsfem + a'_{NM} x_M & \bs = b'_N.\\
+      \end{array}
+   \end{cases}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.56)</span>
+</td></tr>
+</table>
+
+完成这一步后，$x_1$ 的系数要么只在第一个方程中非零，要么全部为零。 
+<br><br>
+现在对带撇号常数构成的较小方程组重复同样过程，也就是处理 <a href="ch05.html#eq_ge_truly_general2" ontouchstart="samTouchDownPopup(this,'auto_label_287',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_287',3)" onmouseout="samHidePopup('auto_label_287')"onclick="samTouchClick(event)">方程组（5.56）</a>中所有不含 $x_1$ 的行。仍有两种情况：要么待消去变量 $x_2$ 在所有这些方程中的系数都为零；要么至少有一个方程中 $x_2$ 的系数非零。重新排序并消元后，$x_2$ 的系数要么在所有方程中都为零，要么恰好只在一个方程中非零。
+<br><br>
+重复这一过程，直到没有更多含未知量的方程。最后可能剩下一些 $0=0$ 形式的恒等式，直接删去即可。最终有三种可能结果。 
+<br><br>
+第一种：至少出现一个形如 $0=\hat{b}_i\neq0$ 的方程，此时方程组无解。例如 <a href="ch05.html#eq_ge_zero_equals_non_zero" ontouchstart="samTouchDownPopup(this,'auto_label_288',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_288',3)" onmouseout="samHidePopup('auto_label_288')"onclick="samTouchClick(event)">方程组（5.33）</a>展示了这种情形。后续讨论中，假设不出现这种矛盾。 
+<br><br>
+第二种：所得方程组为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triangular',2)" onmouseout="samHidePopup('popupterm_triangular')" onclick="void(0)">三角形</span>方程组，即
+
+<a id="eq_ge_truly_general3"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rl}  
+         \hat{a}_{11} x_1 + & \bs \hat{a}_{12} x_2 + & \bs \hat{a}_{13} x_3 + & \bs \ldots + & \bsfem \hat{a}_{1M} x_M & \bs = \hat{b}_1,\\
+                      & \bs \hat{a}_{22} x_2 + & \bs \hat{a}_{13} x_3 + & \bs \ldots + & \bsfem \hat{a}_{2M} x_M & \bs = \hat{b}_2,\\
+                                        & & \bs \hat{a}_{33} x_3 + & \bs \ldots + & \bsfem \hat{a}_{3M} x_M & \bs = \hat{b}_3,\\
+         & & & & & \bsfem \vdots\\
+                      & & & & \bsfem \hat{a}_{MM} x_M & \bs = \hat{b}_M,\\
+      \end{array}
+   \end{cases}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.57)</span>
+</td></tr>
+</table>
+
+其中 $\hat{a}_{kl}$ 和 $\hat{b}_k$ 是完成高斯消元后得到的常数。此时可由最后一个方程唯一求出 $x_M$，再利用该结果从倒数第二个方程求出 $x_{M-1}$，依此类推。因此方程组有唯一解。
+<br><br>
+第三种：消元后，方程数少于未知量数，例如
+
+<a id="eq_ge_truly_general4"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rl}
+         \hat{a}_{11} x_1 + & \bs \hat{a}_{12} x_2 + & \bs \hat{a}_{13} x_3 + & \bs \hat{a}_{14} x_4 + & \bsfem \hat{a}_{15} x_M & \bs = \hat{b}_1,\\
+                                      &                                     & \bs \hat{a}_{23} x_3 + & \bs \hat{a}_{24} x_4 + & \bsfem \hat{a}_{25} x_5 & \bs = \hat{b}_2,\\
+                                      &                                     &                                     & \bs \hat{a}_{34} x_4 + & \bsfem \hat{a}_{35} x_5 & \bs = \hat{b}_3.\\
+      \end{array}
+   \end{cases}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.58)</span>
+</td></tr>
+</table>
+
+上例有三个方程，其非零首项系数分别对应三个变量 $x_1$、$x_3$、$x_4$。剩余两个变量 $x_2$、$x_5$ 实际上不受约束。因此可令 $x_2=t_1$、$x_5=t_2$，再求其余变量。这里
+
+<a id="auto_label_346"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ x_4  = \frac{1}{\hat{a}_{34}}(\hat{b}_3 -\hat{a}_{35} t_{2}) . \\
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.59)</span>
+</td></tr>
+</table>
+
+随后可求出剩余变量（这里是 $x_1$ 和 $x_3$）。由于解依赖于可任意取值的参数 $\{t_1,t_2\}$，所以方程组有无穷多个解。
+<br><br>
+因此，线性方程组要么无解，要么有唯一解，要么有无穷多个解。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+对于有无穷多个解的情形，还值得考察解集中有多少个自由变量，换句话说，就是解集的维数。这个问题可用秩 $\rank$ 来刻画，详见 <a href="../ch08_rank/ch08.html#ch_rank">第 8 章</a>。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_vanishing_coefficients"></a>
+<div class="example_box">
+    <span class="definition_font">例 5.5：</span>
+    <span class="definition_font_darker">系数全为零</span>
+    <br>         正如上面的证明所述，在实施 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>时，某个变量在所有剩余方程中的系数有时都会变成零。此时只需跳过相应一步，如下例所示：
+   
+<a id="auto_label_347"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+     \begin{cases}
+       \begin{array}{rrrrrrrl}
+               x_1 & \bfm + & \bfm   x_2 & \bfm + & \bfm 2 x_3 & \bfm + & \bfm  3 x_4 & \bfm = 1, \\
+             2 x_1 & \bfm + & \bfm 2 x_2 & \bfm + & \bfm 4 x_3 & \bfm + & \bfm  7 x_4 & \bfm = 1, \\
+             3 x_1 & \bfm + & \bfm 3 x_2 & \bfm + & \bfm 6 x_3 & \bfm + & \bfm 10 x_4 & \bfm = 2. \\
+       \end{array}
+     \end{cases}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.60)</span>
+</td></tr>
+</table>
+
+   在第二行中，把第一个方程的 $-2$ 倍加到第二个方程，以消去 $x_1$；在第三行中，把第一个方程的 $-3$ 倍加到最后一个方程，以消去 $x_1$。得到
+   
+<a id="auto_label_348"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+     \begin{cases}
+       \begin{array}{rrrrrrrl}
+               x_1 & \bfm + & \bfm   x_2 & \bfm + & \bfm 2 x_3 & \bfm + & \bfm  3 x_4 & \bfm = 1, \\
+                   &        &           &         &           & \bfm  & \bfm    x_4 & \bfm = -1, \\
+                   &        &           &         &           & \bfm  & \bfm    x_4 & \bfm = -1. \\
+       \end{array}
+     \end{cases}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.61)</span>
+</td></tr>
+</table>
+
+   通常消去 $x_1$ 后，下一步应尝试消去 $x_2$。但这里第二、第三
+   行中 $x_2$ 的系数都为零。因此直接跳过它，处理下一个变量 $x_3$。$x_3$ 的情形相同，于是继续跳到最后一个变量 $x_4$。消去 $x_4$ 只得到 $0=0$，所以方程组可改写为
+   
+<a id="auto_label_349"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+     \begin{cases}
+       \begin{array}{rrrrrrrl}
+               x_1 & \bfm + & \bfm   x_2 & \bfm + & \bfm 2 x_3 & \bfm + & \bfm  3 x_4 & \bfm = 1, \\
+                   &        &           &         &           & \bfm  & \bfm    x_4 & \bfm = -1. \\
+       \end{array}
+     \end{cases}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.62)</span>
+</td></tr>
+</table>
+
+   由最后一个方程可知 $x_4=-1$。令 $x_2=s$、$x_3=t$，再代入第一个方程： 
+   
+<a id="auto_label_350"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   x_1 + s + 2t + 3(-1) = 1,
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.63)</span>
+</td></tr>
+</table>
+
+   由此得到
+   
+<a id="auto_label_351"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   x_1 = -s - 2t + 4.
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.64)</span>
+</td></tr>
+</table>
+
+   综上，解为
+   
+<a id="auto_label_352"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+     \begin{cases}
+       \begin{array}{rllll}
+               x_1 =& \bstre  - & \bs s  -2 \bs & t  \bs & +4,\\
+               x_2 =& \bstre    & \bs s,    \bs &    \bs &    \\
+               x_3 =& \bstre    & \bs       \bs & t, \bs &    \\
+               x_4 =& \bstre    & \bs       \bs &    \bs & -1.\\
+       \end{array}
+     \end{cases}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.65)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="auto_label_300" onclick="samToggleClass(this, 'Chapter5_Section5.8')" style="background:#ffffff;">
+5.8 线性相关与线性无关</a>
+</div>
+<div id="Chapter5_Section5.8" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节介绍 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span> 和 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>，它们是 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span> 代数中的两个重要概念。不过先从
+<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span></i>开始，这是另一个常用概念。定义如下。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_ge_linear_combination"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 5.1：</span>
+    <span class="definition_font_darker">线性组合</span>
+    <br>
+        若向量 $\vc{u}$ 可表示为
+    
+<a id="auto_label_353"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u} = k_1\vc{v}_1 + k_2\vc{v}_2 + \dots + k_n \vc{v}_n = \sum_{i=1}^{n} k_i \vc{v}_i,
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.66)</span>
+</td></tr>
+</table>
+
+    则称 $\vc{u}$ 是向量 $\vc{v}_1,\dots,\vc{v}_n$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>，其中 $k_1,k_2,\dots,k_n$ 为标量。
+    </div>
+
+
+在 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>记法中（<a href="../ch02_vectors/ch02.html#def_vec_column_vector" ontouchstart="samTouchDownPopup(this,'auto_label_30',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_30',4)" onmouseout="samHidePopup('auto_label_30')"onclick="samTouchClick(event)">定义 2.5</a>），例如有 $\vc{w}=w_x\vc{e}_1+w_y\vc{e}_2+w_z\vc{e}_3$。也就是说，三维向量 $\vc{w}$ 是
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量 $\vc{e}_1$、$\vc{e}_2$、$\vc{e}_3$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>，标量系数分别是 $w_x$、$w_y$、$w_z$。
+<br><br>
+下面利用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>的定义，考察<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>的向量组。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_linear_independence_and_dependence"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 5.2：</span>
+    <span class="definition_font_darker">线性无关与线性相关</span>
+    <br>
+        若向量组 $\vc{v}_1,\dots,\vc{v}_n$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>，则方程
+    
+<a id="eq_vec_linear_independence"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        k_1\vc{v}_1 + k_2 \vc{v}_2 + \dots + k_n \vc{v}_n = \vc{0},
+            \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.67)</span>
+</td></tr>
+</table>
+
+    的<i>唯一</i>解为
+    
+<a id="auto_label_354"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        k_1 = k_2 = \dots = k_n =0.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.68)</span>
+</td></tr>
+</table>
+
+    若该方程至少还存在一个其他解，则该向量组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>。
+    </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_vec_standard_basis"></a>
+<div class="example_box">
+    <span class="definition_font">例 5.6：</span>
+    <span class="definition_font_darker">标准基</span>
+    <br>        这组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_standard_basis',2)" onmouseout="samHidePopup('popupterm_standard_basis')" onclick="void(0)">标准基</span>由以下<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量组成：
+    
+<a id="auto_label_355"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{e}_x & = (1,0,0), \\
+        \vc{e}_y & = (0,1,0), \\
+        \vc{e}_z & = (0,0,1).
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.69)</span>
+</td></tr>
+</table>
+
+    为了判断它们是否<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>，可针对这一情形写出<a href="ch05.html#eq_vec_linear_independence" ontouchstart="samTouchDownPopup(this,'auto_label_289',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_289',3)" onmouseout="samHidePopup('auto_label_289')"onclick="samTouchClick(event)">方程（5.67）</a>：
+    
+<a id="auto_label_356"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        k_1\vc{e}_x + k_2\vc{e}_y + k_3\vc{e}_z = \vc{0}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.70)</span>
+</td></tr>
+</table>
+
+    用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>记法改写（<a href="../ch02_vectors/ch02.html#def_vec_column_vector" ontouchstart="samTouchDownPopup(this,'auto_label_30',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_30',4)" onmouseout="samHidePopup('auto_label_30')"onclick="samTouchClick(event)">定义 2.5</a>），得到
+    
+<a id="auto_label_357"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{0} &= k_1\vc{e}_x + k_2\vc{e}_y + k_3\vc{e}_z =
+        k_1 \begin{pmatrix}1\\ 0 \\ 0\end{pmatrix} +
+        k_2 \begin{pmatrix}0\\ 1 \\ 0\end{pmatrix} +
+        k_3 \begin{pmatrix}0\\ 0 \\ 1\end{pmatrix} \\
+        &=
+         \begin{pmatrix}k_1\\ 0 \\ 0\end{pmatrix} +
+         \begin{pmatrix}0\\ k_2 \\ 0\end{pmatrix} +
+         \begin{pmatrix}0\\ 0 \\ k_3\end{pmatrix}
+         = \begin{pmatrix}k_1\\ k_2 \\ k_3\end{pmatrix}.
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.71)</span>
+</td></tr>
+</table>
+
+    于是得到 $(k_1,k_2,k_3)=(0,0,0)$，这证明 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_standard_basis',2)" onmouseout="samHidePopup('popupterm_standard_basis')" onclick="void(0)">标准基</span>
+    <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。
+    </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="th_ge_linear_comb"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 5.4：</span>
+    <span class="definition_font_darker">线性组合与线性相关</span>
+    <br>
+        向量 $\vc{v}_1,\vc{v}_2,\dots,\vc{v}_n$ 中有一个可以写成其余向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>，<i>当且仅当</i>向量 $\vc{v}_1,\vc{v}_2,\dots,\vc{v}_n$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_358" onclick="samToggleClass(this, 'Proof_no_2')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_2" class="class_section_div_visible">
+<hr class="hr_proof">
+    由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>与线性相关
+    （<a href="ch05.html#def_linear_independence_and_dependence" ontouchstart="samTouchDownPopup(this,'auto_label_290',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_290',4)" onmouseout="samHidePopup('auto_label_290')"onclick="samTouchClick(event)">定义 5.2</a>）可知，若这些向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>，则方程
+    
+<a id="auto_label_359"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        k_1\vc{v}_1 + k_2\vc{v}_2 + \dots + k_n \vc{v}_n = \vc{0}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.72)</span>
+</td></tr>
+</table>
+
+    存在至少一个 $k_1,k_2,\dots,k_n$ 不为零的解。设最后一个系数 $k_n$ 非零（总可以重新排列下标使之成立）。把第 $n$ 项移到等式另一边，得到
+    
+<a id="auto_label_360"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        k_1\vc{v}_1 + k_2\vc{v}_2 + \dots + k_{n-1} \vc{v}_{n-1} = - k_n \vc{v}_n,
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.73)</span>
+</td></tr>
+</table>
+
+    由于 $k_n\neq0$，两边除以 $-k_n$ 并交换等式两边，得到
+    
+<a id="auto_label_361"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{v}_n = -\frac{k_1}{k_n}\vc{v}_1 - \dots - \frac{k_{n-1}}{k_n} \vc{v}_{n-1}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.74)</span>
+</td></tr>
+</table>
+
+    可见，我们已经把向量 $\vc{v}_n$ 写成其余向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>。
+    <br><br>
+反方向的证明更简单。设其中一个向量可以写成其余向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>。重新编号后，不妨设这个向量是 $\vc{v}_n$，则
+    
+<a id="auto_label_362"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{v}_n = a_1\vc{v}_1 + a_2\vc{v}_2 + \dots + a_{n-1} \vc{v}_{n-1}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.75)</span>
+</td></tr>
+</table>
+
+    把 $\vc{v}_n$ 项移到另一边，得到 
+    
+<a id="auto_label_363"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        0 = a_1\vc{v}_1 + a_2\vc{v}_2 + \dots + a_{n-1} \vc{v}_{n-1} - 1\vc{v}_n,
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.76)</span>
+</td></tr>
+</table>
+
+    取 $k_1=a_1,k_2=a_2,\dots,k_{n-1}=a_{n-1},k_n=-1$，便得到方程的一个解
+    
+<a id="auto_label_364"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        k_1\vc{v}_1 + k_2\vc{v}_2 + \dots + k_{n-1} \vc{v}_{n-1} - k_n\vc{v}_n  = 0
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.77)</span>
+</td></tr>
+</table>
+
+    其中并非所有 $k_j$ 都为零，因为 $k_n=-1$。这说明向量 $\vc{v}_1,\vc{v}_2,\dots,\vc{v}_n$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_365"></a>
+<div class="example_box">
+    <span class="definition_font">例 5.7：</span>
+    <span class="definition_font_darker"></span>
+    <br>向量 $\vc{u}=(1,2,3)$ 与 $\vc{v}=(2,4,6)$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>。这是因为 $\vc{v}$ 可以写成 $\vc{u}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>：$\vc{v}=2\vc{u}$。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_366"></a>
+<div class="example_box">
+    <span class="definition_font">例 5.8：</span>
+    <span class="definition_font_darker"></span>
+    <br>    三个向量 $\vc{u}=(1,2,3)$、$\vc{v}=(2,4,6)$、$\vc{w}=(1,0,7)$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>。这是因为 $\vc{v}$ 可以写成 $\vc{u}$ 和 $\vc{w}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>：$\vc{v}=2\vc{u}+0\vc{w}$。由此可知，向一个已经<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>的向量组中再加入一个向量，所得新向量组绝不可能变成<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_367"></a>
+<div class="example_box">
+    <span class="definition_font">例 5.9：</span>
+    <span class="definition_font_darker"></span>
+    <br>    只含向量 $\vc{v}=(0,0,0)$ 的向量组 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>。根据  <a href="ch05.html#def_linear_independence_and_dependence" ontouchstart="samTouchDownPopup(this,'auto_label_290',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_290',4)" onmouseout="samHidePopup('auto_label_290')"onclick="samTouchClick(event)">定义 5.2</a>，当 $k_1$ 取非零值时，例如 $k_1=5$，仍有 $k_1\vc{v}=\vc{0}$。同理，只含一个非<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>的向量组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_368"></a>
+<div class="example_box">
+    <span class="definition_font">例 5.10：</span>
+    <span class="definition_font_darker"></span>
+    <br>    判断三个向量 $\vc{u}=(1,2,3)$、$\vc{v}=(2,3,4)$、$\vc{w}=(-1,0,1)$ 是否<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。
+<br><br>
+无法一眼看出这些向量是否<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>。例如，没有一个向量等于 $(0,0,0)$，也没有一个向量是另一个向量的简单倍数。回到定义：这些向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>，当且仅当
+
+<a id="eq_ge_the_equation_to_test"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        k_1 \begin{pmatrix}1\\ 2 \\ 3\end{pmatrix} +
+        k_2 \begin{pmatrix}2\\ 3 \\ 4\end{pmatrix} +
+        k_3 \begin{pmatrix}-1\\ 0 \\ 1\end{pmatrix} = 
+        \begin{pmatrix}0\\ 0 \\ 0\end{pmatrix}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.78)</span>
+</td></tr>
+</table>
+
+只有解 $(k_1,k_2,k_3)=(0,0,0)$。三个分量各产生一个方程，得到方程组
+
+<a id="auto_label_369"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrl}  
+           k_1 \bsfem & + \ 2 k_2 \bsfem & - \ k_3 \bsfem & = 0,\\
+         2 k_1 \bsfem & + \ 3 k_2 \bsfem & & = 0,\\
+         3 k_1 \bsfem & + \ 4 k_2 \bsfem & + \ k_3 \bsfem & = 0.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.79)</span>
+</td></tr>
+</table>
+
+从第二、第三个方程中消去 $k_1$，得到
+
+<a id="auto_label_370"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrl}  
+           k_1 \bsfem & + \ 2 k_2 \bsfem & - \ \hid{2} k_3 \bsfem & = 0,\\
+                      &   k_2 \bsfem & - \ 2 k_3 \bsfem & = 0,\\
+                      & 2 k_2 \bsfem & - \ 4 k_3 \bsfem & = 0.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.80)</span>
+</td></tr>
+</table>
+
+再尝试从第三个方程中消去 $k_2$，得到
+
+<a id="auto_label_371"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrl}  
+           k_1 \bsfem & + \ 2 k_2 \bsfem & - \ \hid{2} k_3 \bsfem & = 0,\\
+                      &   k_2 \bsfem & - \ 2 k_3 \bsfem & = 0,\\
+                                                    & & 0 \bsfem & = 0.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.81)</span>
+</td></tr>
+</table>
+
+该方程组是欠定的，有无穷多个解。令 $k_3=t$，代入第二个方程得到 $k_2=2t$；再把这两个值代入第一个方程，得到
+
+<a id="auto_label_372"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+           k_1 + \ 4 t - \ t = 0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.82)</span>
+</td></tr>
+</table>
+
+化简得 $k_1=-3t$。由于 $t$ 可以非零，这三个向量 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>。例如，取 $t=1$，得到 $k_1=-3$、$k_2=2$、$k_3=1$，代入 <a href="ch05.html#eq_ge_the_equation_to_test" ontouchstart="samTouchDownPopup(this,'auto_label_291',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_291',3)" onmouseout="samHidePopup('auto_label_291')"onclick="samTouchClick(event)">方程（5.78）</a>，得到
+
+<a id="auto_label_373"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        -3 \begin{pmatrix}1\\ 2 \\ 3\end{pmatrix} 
+        +2 \begin{pmatrix}2\\ 3 \\ 4\end{pmatrix} +
+        1 \begin{pmatrix}-1\\ 0 \\ 1\end{pmatrix} = 
+        \begin{pmatrix}0\\ 0 \\ 0\end{pmatrix},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.83)</span>
+</td></tr>
+</table>
+
+把前两个向量移到右边，可见 $\vc{w}=3\vc{u}-2\vc{v}$。 
+<br><br>
+若把最后一个向量改为 $\vc{w}'=(-1,0,2)$，则得到方程组
+
+<a id="auto_label_374"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrl}  
+           k_1 \bsfem & + \ 2 k_2 \bsfem & - \hid{2}k_3 \bsfem & = 0,\\
+         2 k_1 \bsfem & + \ 3 k_2 \bsfem & & = 0,\\
+         3 k_1 \bsfem & + \ 4 k_2 \bsfem & + 2k_3 \bsfem & = 0.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.84)</span>
+</td></tr>
+</table>
+
+消去 $k_1$，得到
+
+<a id="auto_label_375"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrl}  
+           k_1 \bsfem & + \ 2 k_2 \bsfem & - \ \hid{2} k_3 \bsfem & = 0,\\
+                      &   k_2 \bsfem & - \ 2 k_3 \bsfem & = 0,\\
+                      & 2 k_2 \bsfem & - \ 5 k_3 \bsfem & = 0.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.85)</span>
+</td></tr>
+</table>
+
+
+<a id="auto_label_376"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrl}  
+           k_1 \bsfem & + \ 2 k_2 \bsfem & - \ \hid{2} k_3 \bsfem & = 0,\\
+                      &   k_2 \bsfem & - \ 2 k_3 \bsfem & = 0,\\
+                      & & k_3 \bsfem & = 0.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.86)</span>
+</td></tr>
+</table>
+
+由最后一个方程得 $k_3=0$，代入第二个方程得 $k_2=0$，再把二者代入第一个方程得 $k_1=0$。因此 $(k_1,k_2,k_3)=(0,0,0)$ 是唯一解，向量 $\vc{u}$、$\vc{v}$、$\vc{w}'$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_ge_basis_theorem"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 5.5：</span>
+    <span class="definition_font_darker">基定理</span>
+    <br>
+        <ol>
+    <li><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内的两个向量 $\vc{u}$ 和 $\vc{v}$ 构成一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，当且仅当它们<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。</li>
+    <li>三维空间中的三个向量 $\vc{u}$、$\vc{v}$、$\vc{w}$ 构成一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，当且仅当它们<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。</li>
+    <li><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内三个或更多向量总是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>。</li>
+    <li>三维空间中的四个或更多向量总是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>。</li>
+    </ol>
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_377" onclick="samToggleClass(this, 'Proof_no_3')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_3" class="class_section_div_visible">
+<hr class="hr_proof">
+前两条结论都是双向的，因此用 $\Rightarrow$ 标记正向证明，用 $\Leftarrow$ 标记反向证明。
+<br><br>
+1 $\Rightarrow$：设 $\vc{u}$ 和 $\vc{v}$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。由 <a href="ch05.html#th_ge_linear_comb" ontouchstart="samTouchDownPopup(this,'auto_label_292',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_292',4)" onmouseout="samHidePopup('auto_label_292')"onclick="samTouchClick(event)">定理 5.4</a>，$\vc{u}$ 不能写成 $\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>，即 $\vc{u}\neq\lambda\vc{v}$；同理，$\vc{v}\neq\lambda\vc{u}$。所以 $\vc{u}$ 与 $\vc{v}$ 不平行，再由 <a href="../ch02_vectors/ch02.html#theo_vec_two_dim_coord" ontouchstart="samTouchDownPopup(this,'auto_label_27',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_27',4)" onmouseout="samHidePopup('auto_label_27')"onclick="samTouchClick(event)">定理 2.4</a> 可知，它们构成<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>的一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。
+<br><br>
+1 $\Leftarrow$：设 $\vc{u}$ 和 $\vc{v}$ 构成<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>的一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。反设它们<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>，但仍能通过 $x_u\vc{u}+x_v\vc{v}$ 表示平面中的每一点。由<a href="ch05.html#th_ge_linear_comb" ontouchstart="samTouchDownPopup(this,'auto_label_292',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_292',4)" onmouseout="samHidePopup('auto_label_292')"onclick="samTouchClick(event)">定理 5.4</a>，可以写成 $\vc{u}=\lambda\vc{v}$ 或 $\vc{v}=\lambda\vc{u}$。不妨设 $\vc{u}=\lambda\vc{v}$（必要时可交换 $\vc{u}$ 与 $\vc{v}$ 的名称）。用这组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>表示任意向量 $\vc{w}=x_u\vc{u}+x_v\vc{v}$，代入得 $\vc{w}=x_u\lambda\vc{v}+x_v\vc{v}=(x_u\lambda+x_v)\vc{v}=\mu\vc{v}$，其中标量 $\mu=x_u\lambda+x_v$。这说明 $x_u\vc{u}+x_v\vc{v}$ 只能表示与 $\vc{v}$ 平行的向量，因此 $\vc{u}$、$\vc{v}$ 不可能构成整个平面的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。
+<br><br>
+2 $\Rightarrow$：设 $\vc{u}$、$\vc{v}$、$\vc{w}$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。<a href="../ch02_vectors/ch02.html#theo_vec_three_dim_coord" ontouchstart="samTouchDownPopup(this,'auto_label_293',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_293',4)" onmouseout="samHidePopup('auto_label_293')"onclick="samTouchClick(event)">定理 2.5</a> 指出，若不存在 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> 同时与 $\vc{u}$、$\vc{v}$、$\vc{w}$ 平行，则这三个向量构成三维空间的一组 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。反设存在一个同时与三个向量平行的 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> $\pi$。由于它与 $\vc{u}$、$\vc{v}$ 平行，可以写成
+
+<a id="auto_label_378"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\pi: \vc{p} + s\vc{u} + t\vc{v},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.87)</span>
+</td></tr>
+</table>
+
+，其中 $\vc{p}$ 是该<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>中的一点，$s,t$ 为标量。若 $\pi$ 与 $\vc{w}$ 平行，那么对<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>中的任一点 $\vc{q}$，点 $\vc{q}+\vc{w}$ 也在该<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内。$\vc{q}$ 位于该<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>，意味着存在标量 $s_1,t_1$，使得
+
+<a id="auto_label_379"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{q} = \vc{p} + s_1\vc{u} + t_1\vc{v},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.88)</span>
+</td></tr>
+</table>
+
+而 $\vc{q}+\vc{w}$ 位于该<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>，意味着存在标量 $s_2,t_2$，使得
+
+<a id="auto_label_380"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{q} + \vc{w} = \vc{p} + s_2\vc{u} + t_2\vc{v}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.89)</span>
+</td></tr>
+</table>
+
+用第二个方程减去第一个方程，得到
+
+<a id="auto_label_381"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{w} =  (s_2-s_1)\vc{u} + (t_2-t_1)\vc{v}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.90)</span>
+</td></tr>
+</table>
+
+因此 $\vc{w}$ 可以写成 $\vc{u}$ 和 $\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>。根据 <a href="ch05.html#th_ge_linear_comb" ontouchstart="samTouchDownPopup(this,'auto_label_292',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_292',4)" onmouseout="samHidePopup('auto_label_292')"onclick="samTouchClick(event)">定理 5.4</a>，这将使 $\vc{u}$、$\vc{v}$、$\vc{w}$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>，与假设矛盾。因此，三个线性无关向量不可能同时平行于同一个平面。由 <a href="../ch02_vectors/ch02.html#theo_vec_three_dim_coord" ontouchstart="samTouchDownPopup(this,'auto_label_293',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_293',4)" onmouseout="samHidePopup('auto_label_293')"onclick="samTouchClick(event)">定理 2.5</a> 可知，三个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>向量 $\vc{u}$、$\vc{v}$、$\vc{w}$ 构成三维空间的一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。
+<br><br>
+2 $\Leftarrow$：设 $\vc{u}$、$\vc{v}$、$\vc{w}$ 构成三维空间的一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。反设它们<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>。由<a href="ch05.html#th_ge_linear_comb" ontouchstart="samTouchDownPopup(this,'auto_label_292',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_292',4)" onmouseout="samHidePopup('auto_label_292')"onclick="samTouchClick(event)">定理 5.4</a>，至少有一个向量可以写成另两个向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>。不妨设 $\vc{u}=\lambda_v\vc{v}+\lambda_w\vc{w}$。于是任意表达式 $\vc{q}=x_u\vc{u}+x_v\vc{v}+x_w\vc{w}$ 都可化为 $\vc{q}=\mu_v\vc{v}+\mu_w\vc{w}$，只能表示与 $\vc{v}$、$\vc{w}$ 所张成<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>平行的向量，不可能覆盖整个三维空间。这与它们构成一组基矛盾。因此 $\vc{u}$、$\vc{v}$、$\vc{w}$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。
+<br><br>
+3：设 $\vc{u}$、$\vc{v}$、$\vc{w}$ 是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内的向量。若 $\vc{u}$ 与 $\vc{v}$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>，则整个向量组也线性相关。若 $\vc{u}$ 与 $\vc{v}$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>，则由（1）知它们构成该平面的一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，因此 $\vc{w}$ 可写成二者的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>：
+<br><br>
+<a id="auto_label_382"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{w} = \lambda_1 \vc{u} + \lambda_2 \vc{v}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.91)</span>
+</td></tr>
+</table>
+
+其中 $\lambda_1,\lambda_2$ 为某些标量。可改写为
+
+<a id="auto_label_383"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\lambda_1 \vc{u} + \lambda_2 \vc{v} + (-1)\vc{w} = 0
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.92)</span>
+</td></tr>
+</table>
+
+根据 <a href="ch05.html#def_linear_independence_and_dependence" ontouchstart="samTouchDownPopup(this,'auto_label_290',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_290',4)" onmouseout="samHidePopup('auto_label_290')"onclick="samTouchClick(event)">定义 5.2</a>，这说明三个向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>，因为 $k_1=\lambda_1$、$k_2=\lambda_2$、$k_3=-1$ 满足<a href="ch05.html#eq_vec_linear_independence" ontouchstart="samTouchDownPopup(this,'auto_label_289',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_289',3)" onmouseout="samHidePopup('auto_label_289')"onclick="samTouchClick(event)">方程（5.67）</a>。
+<br><br>
+4：第 4 条的证明与第 3 条相同。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_ge_spanning" onclick="samToggleClass(this, 'Chapter5_Section5.9')" style="background:#ffffff;">
+5.9 张成</a>
+</div>
+<div id="Chapter5_Section5.9" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节介绍“张成”的概念。它可以描述一个向量组通过 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>能够“覆盖”向量空间的多大部分。先看定义。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ge_def_span"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 5.3：</span>
+    <span class="definition_font_darker">张成</span>
+    <br>
+        若向量组 $\{\vc{v}_1,\dots,\vc{v}_q\}\subset\R^n$ 满足：方程
+    
+<a id="eq_vec_span"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        k_1\vc{v}_1 + k_2 \vc{v}_2 + \dots + k_q \vc{v}_q = \vc{u},
+            \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.93)</span>
+</td></tr>
+</table>
+
+    对<i>任意</i>向量 $\vc{u}\in\R^n$ 都至少有一个解，则称该向量组张成 $\R^n$。
+     </div>
+
+
+ 
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_384"></a>
+<div class="example_box">
+    <span class="definition_font">例 5.11：</span>
+    <span class="definition_font_darker"></span>
+    <br>    判断三个向量 $\vc{u}=(1,2,3)$、$\vc{v}=(2,3,4)$、$\vc{w}=(-1,0,1)$ 是否张成 $\R^3$。
+<br><br>
+根据定义，需要判断 
+
+<a id="eq_ge_equations_test_span"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        k_1 \begin{pmatrix}1\\ 2 \\ 3\end{pmatrix} +
+        k_2 \begin{pmatrix}2\\ 3 \\ 4\end{pmatrix} +
+        k_3 \begin{pmatrix}-1\\ 0 \\ 1\end{pmatrix} = 
+        \begin{pmatrix}u_1\\ u_2 \\ u_3\end{pmatrix}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.94)</span>
+</td></tr>
+</table>
+
+对每个 $\vc{u}=(u_1,u_2,u_3)$ 是否至少有一个解。三个分量各产生一个方程，得到
+
+<a id="auto_label_385"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrl}  
+           k_1 \bsfem & + \ 2 k_2 \bsfem & - \ k_3 \bsfem & = u_1,\\
+         2 k_1 \bsfem & + \ 3 k_2 \bsfem & & = u_2,\\
+         3 k_1 \bsfem & + \ 4 k_2 \bsfem & + \ k_3 \bsfem & = u_3.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.95)</span>
+</td></tr>
+</table>
+
+从第二、第三个方程中消去 $k_1$，得到
+
+<a id="auto_label_386"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrl}  
+           k_1 \bsfem & + \ 2 k_2 \bsfem & - \ \hid{2} k_3 \bsfem & = u_1,\\
+                      &   k_2 \bsfem & - \ 2 k_3 \bsfem & = 2u_1-u_2,\\
+                      & 2 k_2 \bsfem & - \ 4 k_3 \bsfem & = 3 u_1-u_3.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.96)</span>
+</td></tr>
+</table>
+
+再尝试从第三个方程中消去 $k_2$，得到
+
+<a id="auto_label_387"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrl}  
+           k_1 \bsfem & + \ 2 k_2 \bsfem & - \ \hid{2} k_3 \bsfem & = u_1,\\
+                      &   k_2 \bsfem & - \ 2 k_3 \bsfem & = 2 u_1-u_2,\\
+                                                    & & 0 \bsfem & = u_1-2 u_2+u_3.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.97)</span>
+</td></tr>
+</table>
+
+并非对每个 $\vc{u}=(u_1,u_2,u_3)$，这个方程组都有解。事实上，只有当向量位于 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> $u_1-2u_2+u_3=0$ 所定义的平面内时才有解。因此这三个向量不张成 $\R^3$。
+<br><br>
+若把最后一个向量改为 $\vc{w}'=(-1,0,2)$，则得到方程组
+
+<a id="auto_label_388"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrl}  
+           k_1 \bsfem & + \ 2 k_2 \bsfem & - \hid{2}k_3 \bsfem & = u_1,\\
+         2 k_1 \bsfem & + \ 3 k_2 \bsfem & & = u_2,\\
+         3 k_1 \bsfem & + \ 4 k_2 \bsfem & + 2k_3 \bsfem & = u_3.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.98)</span>
+</td></tr>
+</table>
+
+消去 $k_1$，得到
+
+<a id="auto_label_389"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrl}  
+           k_1 \bsfem & + \ 2 k_2 \bsfem & - \ \hid{2} k_3 \bsfem & = u_1,\\
+                      &   k_2 \bsfem & - \ 2 k_3 \bsfem & = 2 u_1-u_2,\\
+                      & 2 k_2 \bsfem & - \ 5 k_3 \bsfem & = 3 u_1-u_3.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.99)</span>
+</td></tr>
+</table>
+
+
+<a id="auto_label_390"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{rrrl}  
+           k_1 \bsfem & + \ 2 k_2 \bsfem & - \ \hid{2} k_3 \bsfem & = u_1,\\
+                      &   k_2 \bsfem & - \ 2 k_3 \bsfem & = 2 u_1-u_2,\\
+                      & & k_3 \bsfem & = u_1-2 u_2+u_3.\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.100)</span>
+</td></tr>
+</table>
+
+对任意 $\vc{u}=(u_1,u_2,u_3)$，该方程都有解。因此这三个向量确实张成 $\R^3$。由最后一个方程得 $k_3=u_1-2u_2+u_3$；代入第二个方程得 $k_2=4u_1-5u_2+2u_3$；再代入第一个方程得 $k_1=-6u_1+8u_2-3u_3$。于是对 
+<a id="auto_label_391"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+      \begin{array}{lrrr}  
+           k_1 & = -6 u_1 \bsfem & + \ 8 u_2 \bsfem & - \ 3 u_3 & \bsfem\\
+           k_2 & =  4 u_1 \bsfem & - \ 5 u_2 \bsfem & + \ 2 u_3 & \bsfem\\
+           k_3 & =  \hid{1} u_1 \bsfem & - \ 2 u_2 \bsfem & + \ \hid{1} u_3 & \bsfem\\
+      \end{array}
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.101)</span>
+</td></tr>
+</table>
+
+每个 $\vc{u}=(u_1,u_2,u_3)$ 都有唯一解。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ge_thm_basis_independent_span"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 5.6：</span>
+    <span class="definition_font_darker">基的判定条件</span>
+    <br>
+向量组 $\{\vc{u}_1,\vc{u}_2,\ldots,\vc{u}_k\}$ 是 $\R^n$ 的一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，当且仅当这些向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>且张成 $\R^n$。
+ </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_392" onclick="samToggleClass(this, 'Proof_no_4')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_4" class="class_section_div_visible">
+<hr class="hr_proof">
+设向量 $\vc{u}_1,\vc{u}_2,\ldots,\vc{u}_q$ 是 $\R^n$ 的一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。由
+<a href="../ch02_vectors/ch02.html#def_basis_rn" ontouchstart="samTouchDownPopup(this,'auto_label_294',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_294',4)" onmouseout="samHidePopup('auto_label_294')"onclick="samTouchClick(event)">定义 2.10</a>，对每个 $\vc{u}$，方程 $k_1\vc{v}_1+k_2\vc{v}_2+\dots+k_q\vc{v}_q=\vc{u}$ 都有解，因此根据
+<a href="ch05.html#ge_def_span" ontouchstart="samTouchDownPopup(this,'auto_label_295',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_295',4)" onmouseout="samHidePopup('auto_label_295')"onclick="samTouchClick(event)">定义 5.3</a>，这些向量张成 $\R^n$。为了证明它们<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>，注意方程 $\sum_{i=1}^q k_i\vc{v}_i=\vc{0}$ 有解 $k_1=0,k_2=0,\ldots,k_q=0$。根据<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>的定义
+(<a href="../ch02_vectors/ch02.html#def_basis_rn" ontouchstart="samTouchDownPopup(this,'auto_label_294',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_294',4)" onmouseout="samHidePopup('auto_label_294')"onclick="samTouchClick(event)">定义 2.10</a>），该解是唯一的，所以这些向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。
+<br><br>
+为证明反方向，设向量 $\vc{u}_1,\vc{u}_2,\ldots,\vc{u}_q$ 张成 $\R^n$，并且<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。需要证明对每个 $\vc{u}$，方程 $\sum_{i=1}^q k_i\vc{v}_i=\vc{u}$ 恰有一个解。由于这些向量张成 $\R^n$，对每个 $\vc{u}$ 至少有一个解。假设有两个解 $(k_1,k_2,\ldots,k_q)$ 和 $(k'_1,k'_2,\ldots,k'_q)$。用 $\sum_{i=1}^q k_i\vc{v}_i=\vc{u}$ 减去 $\sum_{i=1}^q k'_i\vc{v}_i=\vc{u}$，得到 $\sum_{i=1}^q(k_i-k'_i)\vc{v}_i=\vc{0}$。由于这些向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>（<a href="ch05.html#def_linear_independence_and_dependence" ontouchstart="samTouchDownPopup(this,'auto_label_290',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_290',4)" onmouseout="samHidePopup('auto_label_290')"onclick="samTouchClick(event)">定义 5.2</a>），必有 $k_i-k'_i=0$，即 $k_i=k'_i$，所以两个解实际上相同。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_ge_change_of_basis" onclick="samToggleClass(this, 'Chapter5_Section5.10')" style="background:#ffffff;">
+5.10 基变换</a>
+</div>
+<div id="Chapter5_Section5.10" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+设<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内有一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，即两个不平行的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量 $\vc{e}_1$、$\vc{e}_2$。再设另一对不平行向量 $\hat{\vc{e}}_1$、$\hat{\vc{e}}_2$ 也构成一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。根据前面的结论，后两个向量可用前两个向量表示为
+
+<a id="eq_ge_basisrelation"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+\hat{\vc{e}}_1 = x_{11} \vc{e}_1 + x_{21} \vc{e}_2,\\
+\hat{\vc{e}}_2 = x_{12} \vc{e}_1 + x_{22} \vc{e}_2.
+\end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.102)</span>
+</td></tr>
+</table>
+
+任定向量 $\vc{u}$，它在第一组 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span> 下的坐标为 $(u_1,u_2)$：
+
+<a id="eq_firstbasis"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+\vc{u} = u_1 \vc{e}_1 + u_2 \vc{e}_2 .\\
+\end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.103)</span>
+</td></tr>
+</table>
+
+同一个向量在第二组 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span> 下的坐标为 $(\hat{u}_1,\hat{u}_2)$，即
+
+<a id="eq_secondbasis"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+\vc{u} = \hat{u}_1 \hat{\vc{e}}_1 + \hat{u}_2 \hat{\vc{e}}_2.\\
+\end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.104)</span>
+</td></tr>
+</table>
+
+把 <a href="ch05.html#eq_ge_basisrelation" ontouchstart="samTouchDownPopup(this,'auto_label_296',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_296',3)" onmouseout="samHidePopup('auto_label_296')"onclick="samTouchClick(event)">方程（5.102）</a> 代入 <a href="ch05.html#eq_secondbasis" ontouchstart="samTouchDownPopup(this,'auto_label_297',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_297',3)" onmouseout="samHidePopup('auto_label_297')"onclick="samTouchClick(event)">方程（5.104）</a>，得到
+
+<a id="auto_label_393"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+\vc{u} = \hat{u}_1 (x_{11} \vc{e}_1 + x_{21} \vc{e}_2) + \hat{u}_2 (x_{12} \vc{e}_1 + x_{22} \vc{e}_2),
+\end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.105)</span>
+</td></tr>
+</table>
+
+整理可得
+
+<a id="eq_rearranged_u"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+\vc{u} = (x_{11} \hat{u}_1 + x_{12} \hat{u}_2 ) \vc{e}_1 + (x_{21}\hat{u}_1 + x_{22}\hat{u}_2 ) \vc{e}_2.
+\end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.106)</span>
+</td></tr>
+</table>
+
+由于在给定 <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>下，向量的坐标唯一确定，所以 <a href="ch05.html#eq_rearranged_u" ontouchstart="samTouchDownPopup(this,'auto_label_298',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_298',3)" onmouseout="samHidePopup('auto_label_298')"onclick="samTouchClick(event)">方程（5.106）</a> 中 $\vc{e}_1$ 前的系数 $(x_{11}\hat{u}_1+x_{12}\hat{u}_2)$ 必须等于 <a href="ch05.html#eq_firstbasis" ontouchstart="samTouchDownPopup(this,'auto_label_299',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_299',3)" onmouseout="samHidePopup('auto_label_299')"onclick="samTouchClick(event)">方程（5.103）</a>中 $\vc{e}_1$ 前的系数 $u_1$；$u_2$ 同理。综上
+
+<a id="eq_coordinaterelation"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+u_1 = x_{11} \hat{u}_1 + x_{12} \hat{u}_2, \\
+u_2 = x_{21}\hat{u}_1 + x_{22}\hat{u}_2.
+\end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(5.107)</span>
+</td></tr>
+</table>
+
+注意，描述<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量关系的 <a href="ch05.html#eq_ge_basisrelation" ontouchstart="samTouchDownPopup(this,'auto_label_296',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_296',3)" onmouseout="samHidePopup('auto_label_296')"onclick="samTouchClick(event)">方程（5.102）</a> 与上面描述坐标关系的方程很相似，但有两点重要区别：帽号出现在等式另一边，且行变成了列（例如行 $x_{11}\ x_{12}$ 变成了一列）。
+<br><br>
+我们将在<a href="../ch06_matrices/ch06.html#ch_mtx">第 6 章</a>讨论矩阵时，再回到<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>变换。
+</div>
+
+<div id="popupterm_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_basis')">
+<b>术语提示：</b><br>
+    基是向量空间中一组线性无关且张成整个空间的向量。
+    若基为 $\{\vc{e}_1,\vc{e}_2,\vc{e}_3\}$，则空间中的任意向量 $\vc{v}$ 都可由三个数 $(x,y,z)$ 表示，使得 $\vc{v} = x\vc{e}_1 +y\vc{e}_2 +z\vc{e}_3$。基常常省略不写，此时可记作 $\vc{v} = (x,y,z)$。为了区分不同向量的分量，也可记作 $\vc{v}=(v_x,v_y,v_z)$、$\vc{u}=(u_x,u_y,u_z)$。
+</div>
+<div id="popupterm_column_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_column_vector')">
+<b>术语提示：</b><br>
+$n$ 维列向量 $\vc{v}$ 相对于一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>表示，由 $n$ 个标量排成一列。
+向量元素有时记作 $v_1$、$v_2$、……、$v_n$。对于二维和三维向量，有时也用 $v_x$、$v_y$、$v_z$。
+记法为
+
+<a id="auto_label_1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \underbrace{
+    \vc{u} =
+    \begin{pmatrix}
+        u_x
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        u_1
+    \end{pmatrix}}_{\text{一维向量}},
+    \spc\spc
+    \underbrace{
+    \vc{v} =
+    \begin{pmatrix}
+        v_x \\
+        v_y
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        v_1 \\
+        v_2
+    \end{pmatrix}}_{\text{二维向量}},
+            \spc\spc
+    \underbrace{
+    \vc{w} =
+    \begin{pmatrix}
+        w_x \\
+        w_y \\
+        w_z
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        w_1 \\
+        w_2 \\
+        w_3
+    \end{pmatrix}}_{\text{三维向量}},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+其中 $\vc{u} = u_x \vc{e}_1$，$\vc{v} = v_x \vc{e}_1 + v_y \vc{e}_2$，
+$\vc{w} = w_x \vc{e}_1 + w_y \vc{e}_2 + w_z \vc{e}_3$。注意，$\vc{e}_i$ 是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量。
+<br>
+正文中也使用简写 $\vc{w} = \bigl(w_1,w_2,w_3\bigr)$，含义与上式相同（注意各向量元素之间有逗号）。行向量的各元素之间则不加逗号。
+</div>
+<div id="popupterm_gaussian_elimination" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_gaussian_elimination')">
+<b>术语提示：</b><br>
+高斯消元法通过逐行消去未知量，把线性方程组化为阶梯形；随后通过回代求出主元变量，并在存在自由变量时用它们表示通解。
+</div>
+<div id="popupterm_homogeneous" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_homogeneous')">
+<b>术语提示：</b><br>
+满足 $\mx{A}\vc{x}=\vc{0}$ 的方程组称为齐次方程组。
+</div>
+<div id="popupterm_line" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_line')">
+<b>术语提示：</b><br>
+    在参数形式下，直线由起点 $S$、方向向量 $\vc{d}$ 和标量参数 $t$ 定义。直线上的任意点都可由直线方程
+    $P(t) = S + t\vc{d}$ 得到。这种表示适用于任意维数。
+    <br>
+    在隐式形式下，直线由一点 $S$ 和法向量 $\vc{n}$ 定义。对直线上的任意点 $P$，都有 $\vc{n}\cdot (P-S) = 0$。这种表示只适用于二维空间。
+</div>
+<div id="popupterm_linear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear')">
+<b>术语提示：</b><br>
+“线性”表示有关对象与运算保持加法和数乘结构。映射 $F$ 是线性的，当且仅当 $F(\vc{u}+\vc{v})=F(\vc{u})+F(\vc{v})$ 且 $F(k\vc{v})=kF(\vc{v})$。线性方程组只含未知量的一次项与常数项。
+</div>
+<div id="popupterm_linear_combination" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear_combination')">
+<b>术语提示：</b><br>
+    若向量 $\vc{u}$ 可表示为 $\vc{u}=k_1\vc{v}_1+k_2\vc{v}_2+\dots+k_n\vc{v}_n$，则称 $\vc{u}$ 是向量 $\vc{v}_1,\dots,\vc{v}_n$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>组合。
+</div>
+<div id="popupterm_linear_dependence" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear_dependence')">
+<b>术语提示：</b><br>
+    若方程
+    
+<a id="auto_label_4"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        k_1\vc{v}_1 + k_2 \vc{v}_2 + \dots + k_n \vc{v}_n = \vc{0},
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+    <i>仅有</i>一个解 $k_1=k_2=\dots=k_n=0$，则称向量组 $\vc{v}_1,\dots,\vc{v}_n$ 线性无关。若至少还存在一个其他解，则称该向量组线性相关。
+</div>
+<div id="popupterm_nonlinear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_nonlinear')">
+<b>术语提示：</b><br>
+    若<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span> $F$ 不满足下面至少一条法则，则称它为非<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>映射：
+    
+<a id="auto_label_6"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \begin{cases}
+        F( \vc{x}' + \vc{x}'') = F(\vc{x}') + F(\vc{x}''), \\
+        F( \lambda \vc{x} ) = \lambda F(\vc{x}). \\
+       \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+</div>
+<div id="popupterm_normal" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_normal')">
+<b>术语提示：</b><br>
+法向量 $\vc{n}$ 是二维直线和三维平面隐式形式的一部分。平面方程为
+
+<a id="auto_label_8"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{n}\cdot (P-S)=0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+其中 $\vc{n}$ 与平面正交，$P$ 是平面上任意一点，$S$ 是平面上的已知点。
+类似地，直线可写成 $\vc{n}\cdot (P-S)=0$，其中 $\vc{n}$ 与直线正交，$P$ 是直线上任意一点，$S$ 是直线上的一个特定点。平面也可写成 $ax+by+cz+d=0$，直线则可写成 $ax+by+c=0$。
+</div>
+<div id="popupterm_plane" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_plane')">
+<b>术语提示：</b><br>
+在参数形式（也称显式形式）下，平面方程为 $P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2$，
+其中 $S$ 是平面内一点，$\vc{d}_1$ 和 $\vc{d}_2$ 是平面内两个不平行的非零向量。改变参数 $t_1$ 和 $t_2$，可到达平面上的任意点 $P(t_1,t_2)$。
+<br>
+在隐式形式下，平面方程为 $\vc{n}\cdot(P-S)=0$，其中 $\vc{n}$ 是平面的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>，$S$ 是平面内一点。当且仅当点 $P$ 位于该平面内时，等式左边等于 $0$。
+</div>
+<div id="popupterm_standard_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_standard_basis')">
+<b>术语提示：</b><br>
+    $n$ 维标准基的基向量为 $\vc{e}_i$：除第 $i$ 个分量为 $1$ 外，其余分量均为 $0$。例如，当 $n=2$ 时，$\vc{e}_1=(1,0)$、$\vc{e}_2=(0,1)$；当 $n=3$ 时，$\vc{e}_1=(1,0,0)$、$\vc{e}_2=(0,1,0)$、$\vc{e}_3=(0,0,1)$。与往常一样，有时也用 $\vc{e}_x$、$\vc{e}_y$、$\vc{e}_z$ 代替 $\vc{e}_1$、$\vc{e}_2$、$\vc{e}_3$。
+</div>
+<div id="popupterm_systems_of_equations" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_systems_of_equations')">
+<b>术语提示：</b><br>
+    一个（<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>）方程组，就是若干个需要联立求解的（<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>）方程，其解必须同时满足其中每一个方程。
+</div>
+<div id="popupterm_triangular" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_triangular')">
+<b>术语提示：</b><br>
+    对含 $n$ 个方程和 $n$ 个未知量 $x_1,\dots,x_n$ 的线性方程组，若第 $i$ 个方程只含 $x_i,\dots,x_n$，则称其为三角形方程组。
+</div>
+<div id="popupterm_zero_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_zero_vector')">
+<b>术语提示：</b><br>
+    零向量 $\vc{0}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $0$。给定一点 $P$，可写成 $\vc{0}=\overrightarrow{PP}$。
+ </div>
+
+<br><br>
+<div>
+    <table style="width:100%">
+    <tr>
+        <td align="left">
+            <a href="../ch04_vectorproduct/ch04.html">第 4 章：向量积（上一章）</a>   <!-- prev chapter -->
+        </td>
+        <td align="right">
+            <a href="../ch06_matrices/ch06.html">第 6 章：矩阵（下一章）</a>   <!-- next chapter -->
+        </td>
+    </tr>
+    </table>
+</div>
+<div class="center"><img border="0" src="../images/endofchapter_gray.png"></div>
+</div>
+</body>
+</html>

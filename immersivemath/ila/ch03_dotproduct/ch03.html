@@ -1,0 +1,3214 @@
+<html lang="zh-CN"><head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <!--<meta name="viewport"/>-->
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=1"/>-->
+    <title>第 3 章：点积（沉浸式线性代数）</title>
+    <!-- load our own css files -->
+    <link rel="stylesheet" href="../css/la.css" type="text/css" />
+    <!-- set up MathJax -->
+    <script type="text/x-mathjax-config">
+    MathJax.Hub.Config(
+    {
+        menuSettings: { locale: "zh-hans" },
+        tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+        TeX:
+        {
+            Macros:
+            {
+                vc:     ["\\mathbf{#1}",1],
+                pvec:   ["\\overrightarrow{#1}",1],
+                mx:     ["\\mathbf{#1}",1],
+                invmx:  ["\\mathbf{#1}^{-1}",1],
+                inv:    ["{#1}^{-1}",1],
+                det:    ["\\operatorname{det}",0],
+                adj:    ["\\operatorname{adj}",0],
+                rank:   ["\\operatorname{rank}",0],
+                colrank:["\\operatorname{colrank}",0],
+                rowrank:["\\operatorname{rowrank}",0],
+                nullity:   ["\\operatorname{nullity}",0],
+                ln:     ["\\|#1\\|",1],
+                T:      ["\\mathrm{T}",0],
+                R:      ["\\mathbb{R}",0],
+                abs:    ["|#1|",1],
+                proj:   ["\\mathcal{P}_{#1}#2",2],
+                hid:    ["\\class{hidden}{#1}",1],
+                bs:     ["\\!\\!\\!\\!\\!\\!"],
+                bstwo:  ["\\!\\!"],
+                bstre:  ["\\!\\!\\!"],
+                bsfyra: ["\\!\\!\\!\\!"],
+                bsfem:  ["\\!\\!\\!\\!\\!"],
+                bfm:    ["\\!\\!\\!\\!\\!"],
+                spc:    ["\\,\\,\\,\\,"],
+                tr:     ["\\mathrm{tr}"],
+            }
+        }
+    });
+    MathJax.Hub.Config(
+    {
+        "HTML-CSS": {availableFonts: ["TeX"]},
+        MMLorHTML: {prefer: "HTML"},
+        extensions: ["TeX/color.js", "TeX/cancel.js"],
+    });
+    MathJax.Hub.Register.StartupHook("End",function ()
+    {
+        gHasLoaded--;
+        if(gHasLoaded <= 0) document.getElementById("loading_div").style.display = "none";
+        console.log("MathJax has loaded....ok");
+        samResizeAllCanvases(false);
+    });
+    </script>
+    <script type="text/javascript" src="../../mathjax/MathJax.js?config=TeX-AMS-MML_SVG-full"> </script>
+    <script src="../javascript/samtimer.js"></script>
+    <script src="../javascript/samdraw.js"></script>
+    <script src="../javascript/samcamera.js"></script>
+    <script src="../javascript/samillustration3d.js"></script>
+    <script src="../javascript/samillustration3d_helper2d.js"></script>
+    <script src="../javascript/samillustration3d_helper3d.js"></script>
+    <script src="../javascript/samobject.js"></script>
+    <script src="../javascript/samhelper.js"></script>
+    <script src="../javascript/samgame2d.js"></script>
+    <script src="../javascript/samtextwindow.js"></script>
+    <script src="../javascript/vec.js"></script>
+    <script src="ch03_init.js"></script>
+    <script src="samraytracer.js"></script>
+    <script src="chapter3megainit.js"></script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-67249736-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+<body onload="fChapter3MegaInit()" onresize="samResizeAllCanvases(true)" oncontextmenu="return false;" onmousemove="bodyHTMLMoveMove()" onwheel="bodyHTMLMoveMove()">
+<span class="copyright_style">&copy; 2015-2020 Jacob Str&ouml;m、Kalle &Aring;str&ouml;m 与 Tomas Akenine-M&ouml;ller</span>
+<div style="clear: both;"></div>
+<div id="loading_div" class="loadscreen">
+    <p align="right">正在加载并构建本章……</p>
+</div>
+<div style ="margin-left: 10%; margin-right: 10%"><div id="auto_label_95" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_95')">
+<b>定义 3.1：点积</b><br>        向量 $\vc{u}$ 与 $\vc{v}$ 的点积记作 $\vc{u}\cdot \vc{v}$，定义为标量
+    \begin{equation}
+        \vc{u}\cdot \vc{v} = \left\{
+        \begin{array}{ll}
+            \ln{\vc{u}}\ \ln{\vc{v}} \cos[\vc{u},\vc{v}], & \text{若 } \vc{u}\neq \vc{0} \text{ 且 } \vc{v}\neq \vc{0},\\
+            0, & \text{若 } \vc{u}=\vc{0} \text{ 或 } \vc{v}=\vc{0}.
+        \end{array}
+        \right.
+    \end{equation}
+    </div>
+<div id="auto_label_96" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_96')">
+<b>式 (3.5)：</b><br>\begin{equation}
+    \cos \theta= \frac{a}{c},
+\end{equation}
+</div>
+<div id="auto_label_97" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_97')">
+<b>式 (3.6)：</b><br>\begin{equation}
+    \vc{w} = \ln{\vc{w}}\ \vc{v} = \ln{\vc{u}} \cos [\vc{u},\vc{v}]\ \vc{v}.
+    \end{equation}
+</div>
+<div id="auto_label_98" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_98')">
+<b>定义 3.2：正交投影</b><br>        若 $\vc{v}$ 为非零向量，则 $\vc{u}$ 在 $\vc{v}$ 上的正交投影记作 $\proj{\vc{v}}{\vc{u}}$，定义为
+    \begin{equation}
+        \proj{\vc{v}}{\vc{u}} = \frac{\vc{u} \cdot \vc{v}}{ \ln{\vc{v}}^2 } \vc{v}.
+    \end{equation}
+    注意，若 $\ln{\vc{v}}=1$，即 $\vc{v}$ 已归一化，则投影公式可简化为
+    $\proj{\vc{v}}{\vc{u}} = (\vc{u} \cdot \vc{v})\vc{v}$.
+    </div>
+<div id="auto_label_99" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_99')">
+<b>定理 3.1：点积运算法则</b><br>        点积满足下列常用法则：
+    \begin{align}
+        \begin{array}{llr}
+            (i)   & \vc{u} \cdot \vc{v} = \vc{v} \cdot \vc{u}                                 & \spc\text{（交换律）}  \\
+            (ii)  & k(\vc{u} \cdot \vc{v}) = (k\vc{u}) \cdot \vc{v}                           & \spc\text{（结合律）}  \\
+            (iii) & \vc{v} \cdot (\vc{u} +\vc{w}) = \vc{v} \cdot \vc{u} + \vc{v} \cdot \vc{w} & \spc\text{（分配律）}  \\
+            (iv)  & \vc{v} \cdot \vc{v} = \ln{\vc{v}}^2 \geq 0, \mathrm{且仅当\ } \vc{v}=\vc{0}\mathrm{\ 时等号成立}.  & \spc\text{（长度的平方）}  \\
+        \end{array}
+    \end{align}
+    </div>
+<div id="auto_label_100" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_100')">
+<b>式 (1.5)：</b><br>\begin{equation}
+    c^2 = a^2 + b^2 - 2ab\cos \gamma.
+    \end{equation}
+</div>
+<div id="auto_label_101" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_101')">
+<b>定义 3.4：标准正交基下的点积计算</b><br>        在任意标准正交基下，两个 $n$ 维向量 $\vc{u}$ 与 $\vc{v}$ 的点积可按下式计算：
+    \begin{equation}
+        \vc{u}\cdot\vc{v} = \sum_{i=1}^{n} u_i v_i,
+    \end{equation}
+    即各对应分量乘积之和。二维和三维点积分别为
+    \begin{align}
+        \mathrm{二维\ }   &:\ \  \vc{u}\cdot\vc{v} = u_xv_x + u_yv_y, \\
+        \mathrm{三维\ } &:\ \  \vc{u}\cdot\vc{v} = u_xv_x + u_yv_y +u_zv_z. \\
+    \end{align}
+    </div>
+<div id="auto_label_102" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_102')">
+<b>定义 3.7：二维直线的隐式形式</b><br>        一条直线可由起点 $S$ 和法向量 $\vc{n}$ 以隐式形式表示。直线上的所有点 $P$ 均满足
+    \begin{equation}
+        \vc{n} \cdot (P - S) = 0.
+    \end{equation}
+    注意 $\vc{n}\neq \vc{0}$，否则所有点 $P$ 都会落在这条“直线”上。
+    </div>
+<div id="auto_label_103" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_103')">
+<b>式 (3.65)：</b><br>\begin{equation}
+    e(P) = \vc{n} \cdot (P - S).
+    \end{equation}
+</div>
+<div id="auto_label_104" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_104')">
+<b>式 (3.73)：</b><br>\begin{equation}
+    P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2
+    \ \ \ \Longleftrightarrow \ \ \
+    \begin{cases}
+        p_x(t_1,t_2) = s_x + t_1 d_{1,x} + t_2 d_{2,x},\\
+        p_y(t_1,t_2) = s_y + t_1 d_{1,y} + t_2 d_{2,y},\\
+        p_z(t_1,t_2) = s_z + t_1 d_{1,z} + t_2 d_{2,z}.
+    \end{cases}
+    \end{equation}
+</div>
+<div id="auto_label_105" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_105')">
+<b>定义 3.6：参数化直线</b><br>        以 $t\in \R$ 为参数的直线可由起点 $S$ 和方向向量 $\vc{d}$ 描述。直线上的所有点 $P(t)$ 均可写成
+    \begin{equation}
+        P(t) = S + t\vc{d}.
+    \end{equation}
+    注意 $\vc{d}\neq \vc{0}$，否则只能生成一个点 $S$（即无法得到直线）。
+    </div>
+
+<a id="ch_dp">
+<h1>第 3 章：点积</h1>
+</a>
+<hr class="hr_big_shadow">
+<br>
+
+<div id="menu_button" class="menu_class">
+    <input type="button" class="roundmenubutton" value="菜单" onclick="samToggleMainMenu('menu', 'menu_button')">
+</div>
+<form action="http://graphics.cs.lth.se/" method="get">
+<div id="menu" style="display:none" class="menu_class">
+        <input type="submit" class="mymenubutton" value="目录" formaction="../tableofcontents.html">
+        <input type="submit" class="mymenubutton" value="上一章" formaction="../ch02_vectors/ch02.html">
+        <input type="submit" class="mymenubutton" value="下一章" formaction="../ch04_vectorproduct/ch04.html">
+        <input type="submit" class="mymenubutton" value="报告问题" formaction="mailto:immersivemath@gmail.com?Subject=%E3%80%8A%E6%B2%89%E6%B5%B8%E5%BC%8F%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E3%80%8B%E6%94%B9%E8%BF%9B%E5%BB%BA%E8%AE%AE" target="_top">
+        <input type="button" class="mymenubutton" value="关闭菜单" onclick="samToggleMainMenu('menu_button', 'menu')">
+</div>
+</form>
+<input type="button" onclick="samToggleDivObject(this, 'table_of_contents', '本章目录', '隐藏目录');" value="本章目录">
+<br>
+<div id="table_of_contents" class="ii_caption_box" style="display:none">
+
+<a href="ch03.html#sec_dp_introduction">
+<h4>3.1 引言</h4>
+</a>
+<a href="ch03.html#auto_label_106">
+<h4>3.2 定义与应用</h4>
+</a>
+<a href="ch03.html#sec_dp_normalization">
+<h4>3.2.1 单位向量与归一化</h4>
+</a>
+<a href="ch03.html#auto_label_107">
+<h4>3.2.2 投影</h4>
+</a>
+<a href="ch03.html#sec_dp_rules_and_properties">
+<h4>3.2.3 法则与性质</h4>
+</a>
+<a href="ch03.html#sec_dp_orthogonal_basis">
+<h4>3.3 标准正交基</h4>
+</a>
+<a href="ch03.html#sec_dp_vector_length">
+<h4>3.3.1 标准正交基下的向量长度</h4>
+</a>
+<a href="ch03.html#sec_dp_inequalities">
+<h4>3.4 不等式</h4>
+</a>
+<a href="ch03.html#sec_dp_examples">
+<h4>3.5 若干例子</h4>
+</a>
+<a href="ch03.html#sec_dp_lines_and_planes">
+<h4>3.6 直线与平面</h4>
+</a>
+<a href="ch03.html#sec_dp_lines">
+<h4>3.6.1 直线</h4>
+</a>
+<a href="ch03.html#sec_dp_planes">
+<h4>3.6.2 平面</h4>
+</a>
+<a href="ch03.html#sec_dp_followup_ray_tracing">
+<h4>3.7 回到光线追踪</h4>
+</a>
+</div>
+<br>
+
+
+<div class="section_style">
+<a id="sec_dp_introduction" onclick="samToggleClass(this, 'Chapter3_Section3.1')" style="background:#ffffff;">
+3.1 引言</a>
+</div>
+<div id="Chapter3_Section3.1" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本章介绍一种强大的工具——<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>。
+点积是计算机图形学的基础构件之一。<a href="ch03.html#fig_dp_ray_tracer">交互式图解 3.1</a>展示了一个称为光线追踪器的计算机图形程序。光线追踪器在场景中放置虚拟相机和若干光源；相机由位置、视场角和朝向确定。
+光线追踪器从相机位置向成像<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>上的每个像素发射一条射线，计算射线首先击中的物体，并判断交点能否直接接收到光源照明；若不能，该点便处于阴影中。程序还可以继续追踪反射射线，从而生成具有反射效果的物体，例如<a href="ch03.html#fig_dp_ray_tracer">交互式图解 3.1</a>中间的球体。单击图解下方的<b>开始</b>，亲自试用光线追踪程序。
+
+<div class="figurediv">
+<a id="fig_dp_ray_tracer"></a>
+    <canvas id="raytracer_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="raytracer_canvas_buttons" class="center">        <button onclick="samRayTracerRestartButtonClicked('raytracer_canvas')">开始</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="raytracer_canvas_caption" class="ii_caption_box_regular">
+        <div id="raytracer_canvas_caption_steps">
+            <div id="raytracer_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 3.1：</span>
+            光线追踪程序可以生成如上图所示的图像。程序先进行“粗略渲染”，快速生成一幅质量较低的图像，以保持交互流畅。按住鼠标或手指并左右移动，可以从另一个视点重新渲染场景。粗略渲染之后，程序会进行“精细渲染”，以更高质量再次渲染各个像素，从而消除球体轮廓上的锯齿等问题。在此阶段，一个白色像素会标示当前进度；渲染从顶部开始，自左向右逐行向下进行。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 3.1：</span>
+        光线追踪程序可以生成如上图所示的图像。程序先进行“粗略渲染”，快速生成一幅质量较低的图像，以保持交互流畅。按住鼠标或手指并左右移动，可以从另一个视点重新渲染场景。粗略渲染之后，程序会进行“精细渲染”，以更高质量再次渲染各个像素，从而消除球体轮廓上的锯齿等问题。在此阶段，一个白色像素会标示当前进度；渲染从顶部开始，自左向右逐行向下进行。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+在上面的光线追踪程序中，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>既用于计算射线与球面的交点，也用于测量到交点的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_distance',2)" onmouseout="samHidePopup('popupterm_distance')" onclick="void(0)">距离</span>。此外，用于计算反射效果的反射定律也用点积实现。理解点积的工作原理后，我们将在<a href="ch03.html#sec_dp_followup_ray_tracing">第 3.7 节</a>再次讨论这两个主题。
+<br><br>
+一般来说，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>本质上与度量有关，也就是如何测量向量的夹角和长度。接下来先用两个简短部分讨论夹角和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>，然后进入本章的主体：定义点积、说明引入它的动机，并在<a href="ch03.html#sec_dp_rules_and_properties">第 3.2.3 节</a>给出点积的法则和性质。
+<a href="ch03.html#sec_dp_orthogonal_basis">第 3.3 节</a>介绍<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>，<a href="ch03.html#sec_dp_inequalities">第 3.4 节</a>给出一组常用不等式，<a href="ch03.html#sec_dp_examples">第 3.5 节</a>通过例子展示点积的用法。随后讨论<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>，最后再回到光线追踪。
+</div>
+
+<div class="section_style">
+<a id="auto_label_106" onclick="samToggleClass(this, 'Chapter3_Section3.2')" style="background:#ffffff;">
+3.2 定义与应用</a>
+</div>
+<div id="Chapter3_Section3.2" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+
+<div class="float_right_canvas_div">
+<a id="auto_label_108"></a>    <canvas id="angles_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+</div>
+
+向量 $\vc{u}$ 与 $\vc{v}$ 之间的最小夹角记作 $[\vc{u},\vc{v}]$。
+右图用绿色圆弧表示各对向量之间的最小夹角，其中一处用绿色方框表示直角。此时夹角为 $90^\circ$，即 $\pi/2$ 弧度，因而 $[\vc{u},\vc{v}]=\pi/2$。也可记作 $\vc{u} \perp \vc{v}$，表示两个向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>，也就是相互垂直。
+注意左下角的夹角为 $0$，而底行中间的夹角为 $\pi$ 弧度。两种情形下，向量都位于同一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>上，因而共线且平行。左下角的两个向量方向相同，底行中间的两个向量方向相反。两向量平行记作 $\vc{u}\, || \,\vc{v}$。若 $\vc{u}$ 与 $\vc{v}$ 平行，则必存在某个 $k$，使 $\vc{v} = k \vc{u}$。
+<p style="clear:both;"></p>
+
+现在可以正式定义<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>了：
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_dp_dot_product"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 3.1：</span>
+    <span class="definition_font_darker">点积</span>
+    <br>
+        两个向量 $\vc{u}$ 和 $\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>记作 $\vc{u}\cdot \vc{v}$，定义为标量
+
+<a id="auto_label_109"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u}\cdot \vc{v} = \left\{
+        \begin{array}{ll}
+            \ln{\vc{u}}\ \ln{\vc{v}} \cos[\vc{u},\vc{v}], & \text{若 } \vc{u}\neq \vc{0} \text{ 且 } \vc{v}\neq \vc{0},\\
+            0, & \text{若 } \vc{u}=\vc{0} \text{ 或 } \vc{v}=\vc{0}.
+        \end{array}
+        \right.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.1)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+回顾<a href="../ch02_vectors/ch02.html#ch_vec">第 2 章</a>，$||\vc{v}||$ 表示向量 $\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>。由于向量长度总是非负，点积为正当且仅当 $\cos[\vc{u},\vc{v}]$ 为正。由此可推出下列点积判定：
+
+<a id="eg_dp_angle_rules"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+    \vc{u} \cdot \vc{v}>0 \ \ \ &\Longleftrightarrow\ \ \ \ 0 < [\vc{u},\vc{v}] < \pi/2,\\
+    \vc{u} \cdot \vc{v}<0 \ \ \ &\Longleftrightarrow\ \ \ \ \pi/2 < [\vc{u},\vc{v}] \leq \pi, \\
+    \vc{u} \cdot \vc{v}=0 \ \ \ &\Longleftrightarrow\ \ \ \vc{u} \perp \vc{v}, \mathrm{\ 即\ }  [\vc{u},\vc{v}]=\pi/2 \mathrm{\ 或\ } \vc{u} = 0 \mathrm{\ 或\ } \vc{v} = 0. \\
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.2)</span>
+</td></tr>
+</table>
+
+最后一条尤其重要：如果向量 $\vc{u}$ 与 $\vc{v}$ 相互<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>（垂直），那么 $\vc{u}\cdot \vc{v} = 0$。本章稍后将看到，正交性往往能简化计算，非常有用。
+<br><br>
+点积的结果是标量，因此有时也称为数量积。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_dp_simple"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.1：</span>
+    <span class="definition_font_darker">简单的点积示例</span>
+    <br>         设有两个向量 $\vc{u}$ 和 $\vc{v}$，其中 $\vc{u}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $4$，$\vc{v}$ 的长度为 $3$，二者夹角为 $\frac{\pi}{4}$。求点积 $\vc{u} \cdot \vc{v}$。
+    两个向量的长度都不为零。根据<a href="ch03.html#def_dp_dot_product" ontouchstart="samTouchDownPopup(this,'auto_label_95',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_95',4)" onmouseout="samHidePopup('auto_label_95')"onclick="samTouchClick(event)">定义 3.1</a>，$\vc{u}$ 与 $\vc{v}$ 的点积为
+
+<a id="auto_label_110"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{u} \cdot \vc{v} &= \ln{\vc{u}} \ln{\vc{v}} \cos[\vc{u},\vc{v}]\\
+        &= 4 \cdot 3 \cos\Big(\frac{\pi}{4}\Big) \\
+        &= 12 \frac{1}{\sqrt{2}} \\
+        &= 6 \sqrt{2}.
+     \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.3)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+
+<a id="sec_dp_normalization">
+<h4>3.2.1 单位向量与归一化</h4>
+</a>
+<hr class="hr_small_shadow">
+<br>
+
+
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_unit_vector',2)" onmouseout="samHidePopup('popupterm_unit_vector')" onclick="void(0)">单位向量</span>是长度为 $1$ 的向量；也就是说，若 $\ln{\vc{v}}=1$，则 $\vc{v}$ 为单位向量。
+任意非<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span> $\vc{v}$ 都可以转化为单位向量，这一操作称为对向量进行<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>，其过程也称归一化。用 $\vc{v}$ 除以自身长度 $\ln{\vc{v}}$，得到归一化向量 $\vc{n}$：
+
+<a id="auto_label_111"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{n} = \frac{1}{\ln{\vc{v}}}\vc{v}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.4)</span>
+</td></tr>
+</table>
+
+下面验证 $\vc{n}$ 确实是单位向量，即 $\ln{\vc{n}}=1$。令 $l=1/\ln{\vc{v}}$，则
+$\ln{\vc{n}} = \ln{l\vc{v}} = \abs{l}\,\ln{\vc{v}}=\frac{1}{\ln{\vc{v}}}\ln{\vc{v}}=1$。
+<br><br>
+若两个向量都已归一化，即 $\ln{\vc{u}}=\ln{\vc{v}}=1$，则点积可简化为 $\vc{u} \cdot \vc{v} = \cos[\vc{u},\vc{v}]$。计算机图形学的明暗计算经常需要两个向量夹角的余弦，因此这一性质非常实用。事实上，<a href="ch03.html#fig_dp_ray_tracer">交互式图解 3.1</a> 在追踪射线和计算明暗时就大量使用了归一化向量。
+
+<a id="auto_label_107">
+<h4>3.2.2 投影</h4>
+</a>
+<hr class="hr_small_shadow">
+<br>
+
+
+由三角学可知，在直角三角形中，一个锐角的余弦与斜边及其一条直角边的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>有关。
+
+<div class="float_right_canvas_div">
+<a id="auto_label_112"></a>    <canvas id="right_angle_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="right_angle_canvas_equation_0_" class="equations_each">
+    $a$
+    </div>
+    <div id="right_angle_canvas_equation_1_" class="equations_each">
+    $c$
+    </div>
+    <div id="right_angle_canvas_equation_2_" class="equations_each">
+    $\theta$
+    </div>
+</div>
+
+更准确地说，它可表示为
+
+<a id="eq_dp_cosine"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \cos \theta= \frac{a}{c},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.5)</span>
+</td></tr>
+</table>
+
+其中 $c$ 是斜边的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>，$a$ 是与斜边夹角为 $\theta$ 的直角边的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>，如右图所示。
+因此，在这一特定情形下，已知 $a$ 和 $c$ 的长度便可求出夹角；反之，已知夹角和一条边的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>，也可求出另一条边的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>。
+<p style="clear:both;"></p>
+
+
+<div class="float_right_canvas_div">
+<a id="auto_label_113"></a>    <canvas id="projection_formula_simple_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="projection_formula_simple_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="projection_formula_simple_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="projection_formula_simple_canvas_equation_2_" class="equations_each">
+    $\vc{w}$
+    </div>
+    <div id="projection_formula_simple_canvas_equation_3_" class="equations_each">
+    $[\vc{u},\vc{v}]$
+    </div>
+</div>
+
+设要把向量 $\vc{u}$ 正交投影到向量 $\vc{v}$ 上，得到新向量 $\vc{w}$，如右图所示。
+由于 $\vc{u}$ 与 $\vc{w}$ 构成直角三角形，必有 $\cos [\vc{u},\vc{v}] = \ln{\vc{w}} / \ln{\vc{u}}$；这正是上式 <a href="ch03.html#eq_dp_cosine" ontouchstart="samTouchDownPopup(this,'auto_label_96',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_96',3)" onmouseout="samHidePopup('auto_label_96')"onclick="samTouchClick(event)">(3.5)</a> 的应用。因此 $\vc{w}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $\ln{\vc{w}} = \ln{\vc{u}}\cos [\vc{u},\vc{v}]$。若 $\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $1$，即 $\ln{\vc{v}}=1$，则投影向量可写为
+
+<a id="dp_eq_def_w"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{w} = \ln{\vc{w}}\ \vc{v} = \ln{\vc{u}} \cos [\vc{u},\vc{v}]\ \vc{v}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.6)</span>
+</td></tr>
+</table>
+
+要确认 $\ln{\vc{w}}\vc{v}$ 的确等于 $\vc{w}$，只需注意它既有正确的方向（即 $\vc{v}$ 的方向，因为 $\ln{\vc{w}}$ 只是一个标量），也有正确的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>（由于 $\vc{v}$ 的长度为 $1$，结果的长度恰为 $\ln{\vc{w}}$）。
+我们还希望处理 $\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>不为 $1$ 的情形。为此，可将 $\vc{v}$ 乘以 $\frac{1}{\ln{\vc{v}}}$ 进行归一化，使其<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>变为 $1$。
+在上式 <a href="ch03.html#dp_eq_def_w" ontouchstart="samTouchDownPopup(this,'auto_label_97',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_97',3)" onmouseout="samHidePopup('auto_label_97')"onclick="samTouchClick(event)">(3.6)</a> 中用 $\frac{1}{\ln{\vc{v}}}\vc{v}$ 替换 $\vc{v}$，可得
+
+<a id="auto_label_114"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{w} = \frac{\ln{\vc{u}} \cos [\vc{u},\vc{v}]}{\ln{\vc{v}}} \vc{v}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.7)</span>
+</td></tr>
+</table>
+
+这里用到了<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>不改变方向这一事实，因此仍可使用 $\cos[\vc{u},\vc{v}]$，而不必改写为 $\cos[\vc{u}, \frac{\vc{v}}{\ln{\vc{v}}}]$。
+接着将分子、分母同时乘以 $\ln{\vc{v}}$，便得到一般的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal_projection',2)" onmouseout="samHidePopup('popupterm_orthogonal_projection')" onclick="void(0)">正交投影</span>公式
+
+<a id="auto_label_115"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{w} = \frac{\ln{\vc{u}}\ \ln{\vc{v}} \cos [\vc{u},\vc{v}] }{ \ln{\vc{v}}^2 } \vc{v}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.8)</span>
+</td></tr>
+</table>
+
+最后这一步的用意在于，分子 $\ln{\vc{u}}\ \ln{\vc{v}} \cos[\vc{u},\vc{v}]$ 正好就是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>的定义，因此公式可进一步简写为
+
+<a id="auto_label_116"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{w} = \frac{\vc{u} \cdot \vc{v} }{ \ln{\vc{v}}^2 } \vc{v}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.9)</span>
+</td></tr>
+</table>
+
+由此证明了下面的公式：
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_dp_ortho_proj"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 3.2：</span>
+    <span class="definition_font_darker">正交投影</span>
+    <br>
+        若 $\vc{v}$ 为非<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>，则 $\vc{u}$ 在 $\vc{v}$ 上的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal_projection',2)" onmouseout="samHidePopup('popupterm_orthogonal_projection')" onclick="void(0)">正交投影</span>记作 $\proj{\vc{v}}{\vc{u}}$，定义为
+
+<a id="auto_label_117"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \proj{\vc{v}}{\vc{u}} = \frac{\vc{u} \cdot \vc{v}}{ \ln{\vc{v}}^2 } \vc{v}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.10)</span>
+</td></tr>
+</table>
+
+    注意，若 $\ln{\vc{v}}=1$，即 $\vc{v}$ 已<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>，则<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_projection',2)" onmouseout="samHidePopup('popupterm_projection')" onclick="void(0)">投影</span>公式可简化为
+    $\proj{\vc{v}}{\vc{u}} = (\vc{u} \cdot \vc{v})\vc{v}$.
+    </div>
+
+
+
+<a id="sec_dp_rules_and_properties">
+<h4>3.2.3 法则与性质</h4>
+</a>
+<hr class="hr_small_shadow">
+<br>
+
+借助点积的定义和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_projection',2)" onmouseout="samHidePopup('popupterm_projection')" onclick="void(0)">投影</span>公式，可以推导出下列法则：
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_dp_rules"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 3.1：</span>
+    <span class="definition_font_darker">点积运算法则</span>
+    <br>
+        点积满足下列常用法则：
+
+<a id="auto_label_118"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \begin{array}{llr}
+            (i)   & \vc{u} \cdot \vc{v} = \vc{v} \cdot \vc{u}                                 & \spc\text{（交换律）}  \\
+            (ii)  & k(\vc{u} \cdot \vc{v}) = (k\vc{u}) \cdot \vc{v}                           & \spc\text{（结合律）}  \\
+            (iii) & \vc{v} \cdot (\vc{u} +\vc{w}) = \vc{v} \cdot \vc{u} + \vc{v} \cdot \vc{w} & \spc\text{（分配律）}  \\
+            (iv)  & \vc{v} \cdot \vc{v} = \ln{\vc{v}}^2 \geq 0, \mathrm{且仅当\ } \vc{v}=\vc{0}\mathrm{\ 时等号成立}.  & \spc\text{（长度的平方）}  \\
+        \end{array}
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.11)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_119" onclick="samToggleClass(this, 'Proof_no_0')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_0" class="class_section_div_visible">
+<hr class="hr_proof">
+$(i)$ 由<a href="ch03.html#def_dp_dot_product" ontouchstart="samTouchDownPopup(this,'auto_label_95',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_95',4)" onmouseout="samHidePopup('auto_label_95')"onclick="samTouchClick(event)">定义 3.1</a>，$\vc{u} \cdot \vc{v} = \ln{\vc{u}}\ \ln{\vc{v}} \cos[\vc{u},\vc{v}]$，而
+$\vc{v} \cdot \vc{u} = \ln{\vc{v}}\ \ln{\vc{u}} \cos[\vc{v},\vc{u}]$。由于 $[\vc{u},\vc{v}]$ 与 $[\vc{v},\vc{u}]$ 都表示 $\vc{u}$ 和 $\vc{v}$ 之间的最小夹角，两式相等。
+<br>
+$(ii)$ 同样由<a href="ch03.html#def_dp_dot_product" ontouchstart="samTouchDownPopup(this,'auto_label_95',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_95',4)" onmouseout="samHidePopup('auto_label_95')"onclick="samTouchClick(event)">定义 3.1</a>，等号左边为
+$k(\vc{u} \cdot \vc{v}) =$ $k\ln{\vc{u}}\,\ln{\vc{v}} \cos[\vc{u},\vc{v}]$，右边为
+$(k\vc{u}) \cdot \vc{v} =$ $\ln{k\vc{u}}\,\ln{\vc{v}} \cos[k\vc{u},\vc{v}]$。
+若 $k>0$，则 $\cos[k\vc{u},\vc{v}]=$ $\cos[\vc{u},\vc{v}]$ 且 $\ln{k\vc{u}}=k\ln{\vc{u}}$，因而等式成立。若 $k<0$，等号左边可改写为
+$k\ln{\vc{u}}\ \ln{\vc{v}} \cos[\vc{u},\vc{v}] = - \abs{k}\,\ln{\vc{u}}\ \ln{\vc{v}} \cos[\vc{u},\vc{v}]$.
+等号右边可改写为
+$\ln{k\vc{u}}\,\ln{\vc{v}} \cos[k\vc{u},\vc{v}] = \abs{k}\ln{\vc{u}}\,\ln{\vc{v}} \cos(\pi-[\abs{k}\vc{u},\vc{v}])$,
+最后一步利用了 $k<0$ 时 $[k\vc{u},\vc{v}]=[-\vc{u},\vc{v}]=\pi-[\vc{u},\vc{v}]$。由三角学可知 $\cos (\pi-[\vc{u},\vc{v}]) = -\cos [\vc{u},\vc{v}]$，故等号右边变为 $-\abs{k}\,\ln{\vc{u}}\ \ln{\vc{v}} \cos[\vc{u},\vc{v}]$，从而证明 $k<0$ 时法则也成立。
+最后，当 $k=0$ 时，等号两边显然都为零。
+<br>
+$(iii)$
+
+<div class="float_right_canvas_div">
+<a id="fig_dp_sum_of_projections"></a>    <canvas id="sum_of_projection_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="sum_of_projection_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="sum_of_projection_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="sum_of_projection_canvas_equation_2_" class="equations_each">
+    $\vc{w}$
+    </div>
+    <div id="sum_of_projection_canvas_equation_3_" class="equations_each">
+    $\proj{\vc{v}}{\vc{u}}$
+    </div>
+    <div id="sum_of_projection_canvas_equation_4_" class="equations_each">
+    $\proj{\vc{v}}{\vc{w}}$
+    </div>
+    <div id="sum_of_projection_canvas_equation_5_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="sum_of_projection_canvas_equation_6_" class="equations_each">
+    $\vc{u}+\vc{w}$
+    </div>
+    <div id="sum_of_projection_canvas_equation_7_" class="equations_each">
+    $\proj{\vc{v}}{(\vc{u}+\vc{w})}$
+    </div>
+</div>
+
+先设 $\vc{v}\neq \vc{0}$（若 $\vc{v}=\vc{0}$，该法则显然成立）。
+这里采用几何证明，并利用“投影之和等于和的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_projection',2)" onmouseout="samHidePopup('popupterm_projection')" onclick="void(0)">投影</span>”这一事实，即
+
+<a id="auto_label_120"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \proj{\vc{v}}{\vc{u}} + \proj{\vc{v}}{\vc{w}} = \proj{\vc{v}}{(\vc{u}+\vc{w})}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.12)</span>
+</td></tr>
+</table>
+
+等号左边如<a href="ch03.html#fig_dp_sum_of_projections">图 3.5</a>上半部分所示（图中的 $\vc{u}$ 和 $\vc{w}$ 可以移动），等号右边则绘于同一幅图的下半部分。
+利用<a href="ch03.html#def_dp_ortho_proj" ontouchstart="samTouchDownPopup(this,'auto_label_98',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_98',4)" onmouseout="samHidePopup('auto_label_98')"onclick="samTouchClick(event)">定义 3.2</a>，上式可改写为
+
+<a id="auto_label_121"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+    \frac{\vc{u} \cdot \vc{v}}{ \ln{\vc{v}}^2 } \vc{v} + \frac{\vc{w} \cdot \vc{v}}{ \ln{\vc{v}}^2 } \vc{v} =
+    \frac{(\vc{u}+\vc{w}) \cdot \vc{v}}{ \ln{\vc{v}}^2 } \vc{v} \\
+    \Longleftrightarrow \\
+    (\underbrace{\vc{u} \cdot \vc{v}}_{\text{标量}}) \vc{v} + (\underbrace{\vc{w} \cdot \vc{v}}_{\text{标量}})\vc{v} =
+    \bigl(\underbrace{(\vc{u}+\vc{w}) \cdot \vc{v}}_{\text{标量}}\bigr)\vc{v}. \\
+\end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.13)</span>
+</td></tr>
+</table>
+
+注意最后一步中有三个标量，且都与 $\vc{v}$ 相乘。因此可约去向量 $\vc{v}$，只保留标量，得到
+$\vc{u}\cdot\vc{v} + \vc{w}\cdot\vc{v} =$ $(\vc{u}+\vc{w})\cdot\vc{v}$.
+再利用法则 $(i)$，可将其改写为 $\vc{v}\cdot\vc{u} + \vc{v}\cdot\vc{w} =$ $\vc{v}\cdot(\vc{u}+\vc{w})$，由此证明法则 $(iii)$。
+<br>
+$(iv)$ 由<a href="ch03.html#def_dp_dot_product" ontouchstart="samTouchDownPopup(this,'auto_label_95',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_95',4)" onmouseout="samHidePopup('auto_label_95')"onclick="samTouchClick(event)">定义 3.1</a>，$\vc{v}\cdot\vc{v}=\ln{\vc{v}}\,\ln{\vc{v}}\cos[\vc{v},\vc{v}]=\ln{\vc{v}}^2$，因为 $\cos[\vc{v},\vc{v}]=\cos 0 = 1$。
+<br>
+证明完毕。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+<a href="ch03.html#theo_dp_rules" ontouchstart="samTouchDownPopup(this,'auto_label_99',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_99',4)" onmouseout="samHidePopup('auto_label_99')"onclick="samTouchClick(event)">定理 3.1</a>中的法则十分直观，因为它们与标量加法和标量乘法的法则相同。
+<a href="ch03.html#sec_dp_examples">第 3.5 节</a>将通过若干例子说明这些法则的用法。
+<br><br>
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_122"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.2：</span>
+    <span class="definition_font_darker">余弦定理</span>
+    <br>
+<div class="float_right_canvas_div">
+<a id="fig_dp_cosine_theorem"></a>    <canvas id="dot_product_derivation_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="dot_product_derivation_canvas_equation_0_" class="equations_each">
+    $a$
+    </div>
+    <div id="dot_product_derivation_canvas_equation_1_" class="equations_each">
+    $b$
+    </div>
+    <div id="dot_product_derivation_canvas_equation_2_" class="equations_each">
+    $c$
+    </div>
+    <div id="dot_product_derivation_canvas_equation_3_" class="equations_each">
+    $\theta$
+    </div>
+    <div id="dot_product_derivation_canvas_equation_4_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="dot_product_derivation_canvas_equation_5_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="dot_product_derivation_canvas_equation_6_" class="equations_each">
+    $\vc{w}=\vc{u}-\vc{v}$
+    </div>
+    <div id="dot_product_derivation_canvas_equation_7_" class="equations_each">
+    $[\vc{u},\vc{v}]$
+    </div>
+</div>
+
+    余弦定理的公式有时不太容易记忆，但借助<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>，推导起来其实非常简单。右侧<a href="ch03.html#fig_dp_cosine_theorem">图 3.6</a>展示了相应的几何关系：向量 $\vc{u}$ 和 $\vc{v}$ 从同一点出发，差向量 $\vc{u} - \vc{v}$ 从 $\vc{v}$ 的终点指向 $\vc{u}$ 的终点，即 $\vc{w}  = \vc{u} - \vc{v}$。
+    只需记住，推导余弦定理要从 $\vc{w}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>平方出发，再用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>法则展开。首先由法则 $(iv)$ 得
+
+<a id="auto_label_123"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \ln{\vc{w}}^2 = \vc{w} \cdot \vc{w}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.14)</span>
+</td></tr>
+</table>
+
+由于 $\vc{w} = (\vc{u} - \vc{v})$，上式可改写为
+
+<a id="auto_label_124"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \ln{\vc{w}}^2 = (\vc{u} - \vc{v}) \cdot (\vc{u} - \vc{v}).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.15)</span>
+</td></tr>
+</table>
+
+再利用上面的法则 $(i)$ 和 $(iii)$ 展开，得到
+
+<a id="auto_label_125"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \ln{\vc{w}}^2 = \vc{u} \cdot \vc{u} - \vc{u} \cdot \vc{v} - \vc{v} \cdot \vc{u} + \vc{v} \cdot \vc{v}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.16)</span>
+</td></tr>
+</table>
+
+由法则 $(i)$，$\vc{u} \cdot \vc{v} = \vc{v} \cdot \vc{u}$；由法则 $(iv)$，$\vc{u} \cdot \vc{u} = \ln{\vc{u}}^2$。因此
+
+<a id="auto_label_126"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \ln{\vc{w}}^2 = \ln{\vc{u}}^2 + \ln{\vc{v}}^2 - 2\vc{u} \cdot \vc{v}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.17)</span>
+</td></tr>
+</table>
+
+最后应用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>的定义，得到
+
+<a id="auto_label_127"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \ln{\vc{w}}^2 = \ln{\vc{u}}^2 + \ln{\vc{v}}^2 - 2\ \ln{\vc{u}}\ \ln{\vc{v}}\cos[\vc{u},\vc{v}].
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.18)</span>
+</td></tr>
+</table>
+
+改用图上半部分更为熟悉的记号，便有
+
+<a id="auto_label_128"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    c^2 = a^2 + b^2 - 2ab \cos \theta,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.19)</span>
+</td></tr>
+</table>
+
+这就是余弦定理，与<a href="../ch01_introduction/ch01.html#eq_intro_law_of_cosines" ontouchstart="samTouchDownPopup(this,'auto_label_100',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_100',3)" onmouseout="samHidePopup('auto_label_100')"onclick="samTouchClick(event)">式 (1.5)</a> 相同。
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_dp_orthogonal_basis" onclick="samToggleClass(this, 'Chapter3_Section3.3')" style="background:#ffffff;">
+3.3 标准正交基</a>
+</div>
+<div id="Chapter3_Section3.3" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节介绍一种简便的点积计算方法。设有两个三维向量 $\vc{u} = (u_1, u_2, u_3)$ 和 $\vc{v} = (v_1, v_2, v_3)$，它们在同一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>下表示为
+
+<a id="auto_label_129"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+\vc{u} & = u_1 \vc{e}_1 + u_2 \vc{e}_2 + u_3 \vc{e}_3,\\
+\vc{v} & = v_1 \vc{e}_1 + v_2 \vc{e}_2 + v_3 \vc{e}_3.
+\end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.20)</span>
+</td></tr>
+</table>
+
+此时<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span> $\vc{u} \cdot \vc{v}$ 可写为
+
+<a id="auto_label_130"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+\vc{u} \cdot \vc{v} & = (u_1 \vc{e}_1 + u_2 \vc{e}_2 + u_3 \vc{e}_3) \cdot (v_1 \vc{e}_1 + v_2 \vc{e}_2 + v_3 \vc{e}_3),\\
+\end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.21)</span>
+</td></tr>
+</table>
+
+展开得
+
+<a id="auto_label_131"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+\vc{u} \cdot \vc{v}  & =  u_1 v_1 \vc{e}_1 \cdot \vc{e}_1 + u_1 v_2 \vc{e}_1 \cdot \vc{e}_2 + u_1 v_3 \vc{e}_1 \cdot \vc{e}_3 \\
+&  + u_2 v_1 \vc{e}_2 \cdot \vc{e}_1 + u_2 v_2 \vc{e}_2 \cdot \vc{e}_2 + u_2 v_3 \vc{e}_2 \cdot \vc{e}_3 \\
+&  + u_3 v_1 \vc{e}_3 \cdot \vc{e}_1 + u_3 v_2 \vc{e}_3 \cdot \vc{e}_2 + u_3 v_3 \vc{e}_3 \cdot \vc{e}_3.
+\end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.22)</span>
+</td></tr>
+</table>
+
+这个式子看起来冗长而复杂。但若 $i \neq j$ 时 $\vc{e}_i \cdot \vc{e}_j=0$，也就是说，每条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>轴都与其他基轴<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>，则除三项外其余各项都消失。
+再假设对所有 $i$ 都有 $\vc{e}_i \cdot \vc{e}_i = 1$，也就是每个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>均为 $1$，那么剩余各项也可化简为
+
+<a id="auto_label_132"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{u} \cdot \vc{v} = u_1 v_1 + u_2 v_2 + u_3 v_3.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.23)</span>
+</td></tr>
+</table>
+
+现在可以定义任意维数的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>了。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_dp_orthonormal_basis"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 3.3：</span>
+    <span class="definition_font_darker">标准正交基</span>
+    <br>
+        一个 $n$ 维<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>由一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量 $\{\vc{e}_1, \dots, \vc{e}_n\}$ 组成，并满足
+
+<a id="auto_label_133"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{e}_i \cdot \vc{e}_j =
+        \begin{cases}
+            1 & \text{若 } i=j, \\
+            0 & \text{若 } i\neq j. \\
+        \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.24)</span>
+</td></tr>
+</table>
+
+    这意味着各<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量均为单位<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>，即都已<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>，并且两两<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>。
+    </div>
+
+
+还可将上述简化的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>公式推广到任意维数的向量：
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_dp_dp_in_orthonormal_basis"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 3.4：</span>
+    <span class="definition_font_darker">标准正交基下的点积计算</span>
+    <br>
+        在任意<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，两个 $n$ 维向量 $\vc{u}$ 与 $\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>可按下式计算：
+
+<a id="auto_label_134"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u}\cdot\vc{v} = \sum_{i=1}^{n} u_i v_i,
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.25)</span>
+</td></tr>
+</table>
+
+    即各对应分量乘积之和。二维和三维点积分别为
+
+<a id="auto_label_135"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \mathrm{二维\ }   &:\ \  \vc{u}\cdot\vc{v} = u_xv_x + u_yv_y, \\
+        \mathrm{三维\ } &:\ \  \vc{u}\cdot\vc{v} = u_xv_x + u_yv_y +u_zv_z. \\
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.26)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+注意上文使用了两种不同的向量分量下标方式，例如
+$\vc{v}=(v_1, v_2, v_3) = (v_x, v_y, v_z)$.
+<br><br>
+对于 $\R^1$、$\R^2$ 和 $\R^3$ 中的向量，夹角具有自然的几何含义。我们据此按照<a href="ch03.html#def_dp_dot_product" ontouchstart="samTouchDownPopup(this,'auto_label_95',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_95',4)" onmouseout="samHidePopup('auto_label_95')"onclick="samTouchClick(event)">定义 3.1</a>定义<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>。若<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>，便得到上面的简式
+$\vc{u} \cdot \vc{v} = u_1 v_1 + u_2 v_2 + u_3 v_3 $
+来计算<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>。高维向量则没有先验的几何夹角概念。在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，可以反过来用<a href="ch03.html#def_dp_dp_in_orthonormal_basis" ontouchstart="samTouchDownPopup(this,'auto_label_101',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_101',4)" onmouseout="samHidePopup('auto_label_101')"onclick="samTouchClick(event)">定义 3.4</a>中的点积简式<i>推导</i>出夹角的概念。于是，两个非<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span> $\vc{u}$ 和 $\vc{v}$ 的夹角定义如下。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_dp_angle_rn"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 3.5：</span>
+    <span class="definition_font_darker">高维空间中的夹角</span>
+    <br>
+        $\R^n$ 中两个非<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span> $\vc{u} = (u_1, u_2, \ldots, u_n)$ 与 $\vc{v} = (v_1, v_2, \ldots, v_n)$ 的夹角 $[\vc{u}, \vc{v}]$ 定义为
+
+<a id="auto_label_136"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       [\vc{u}, \vc{v}] = \arccos \frac{\vc{u} \cdot \vc{v}}{\ln{\vc{u}}\ \ln{\vc{v}}}
+           \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.27)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+下面用一个简单的例子说明<a href="ch03.html#def_dp_dp_in_orthonormal_basis" ontouchstart="samTouchDownPopup(this,'auto_label_101',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_101',4)" onmouseout="samHidePopup('auto_label_101')"onclick="samTouchClick(event)">定义 3.4</a>中的简便<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>计算方法：
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_137"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.3：</span>
+    <span class="definition_font_darker">简单计算</span>
+    <br>        在下图所示的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>中，$\vc{u} = (1,2)$，$\vc{v} = (3,1.5)$。求 $\ln{\vc{u}}\ \ln{\vc{v}}\cos[\vc{u}, \vc{v}]$。
+    <br><br>
+    注意到 $\ln{\vc{u}}\ \ln{\vc{v}}\cos[\vc{u}, \vc{v}]$ 就是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span> $\vc{u} \cdot \vc{v}$。又因该<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>，可用<a href="ch03.html#def_dp_dp_in_orthonormal_basis" ontouchstart="samTouchDownPopup(this,'auto_label_101',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_101',4)" onmouseout="samHidePopup('auto_label_101')"onclick="samTouchClick(event)">定义 3.4</a>中的简式计算 $\vc{u} \cdot \vc{v}$，即
+
+<a id="auto_label_138"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \ln{\vc{u}}\ \ln{\vc{v}}\cos[\vc{u}, \vc{v}] & = \vc{u} \cdot \vc{v}\\
+        & = u_1 v_1 + u_2 v_2 \\
+        & = 1 \cdot 3 + 2 \cdot 1.5  \\
+        & =3 + 3 = 6.
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.28)</span>
+</td></tr>
+</table>
+
+
+<div class="figurediv">
+<a id="fig_dp_simple_example_dp"></a>
+    <canvas id="simple_example_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="simple_example_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="simple_example_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="simple_example_canvas_equation_2_" class="equations_each">
+    $\vc{e}_1$
+    </div>
+    <div id="simple_example_canvas_equation_3_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="simple_example_canvas_caption" class="ii_caption_box_regular">
+        <div id="simple_example_canvas_caption_steps">
+            <div id="simple_example_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 3.7：</span>
+            由于 $\vc{e}_1$ 与 $\vc{e}_2$ 正交且长度均为 $1$，可以用简式计算 $\vc{u} \cdot \vc{v}$。注意，这幅图其实并不能交互。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 3.7：</span>
+        由于 $\hid{\vc{e}_1}$ 与 $\hid{\vc{e}_2}$ 正交且长度均为 $1$，可以用简式计算 $\hid{\vc{u} \cdot \vc{v}}$。注意，这幅图其实并不能交互。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_139"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.4：</span>
+    <span class="definition_font_darker">夹角计算</span>
+    <br>        在一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>中，$\vc{u} = (1,2)$，$\vc{v} = (3,1)$。求 $\vc{u}$ 与 $\vc{v}$ 的最小夹角。
+    <br><br>
+    最小夹角 $[\vc{u}, \vc{v}]$ 出现在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span> $\ln{\vc{u}}\ \ln{\vc{v}}\cos[\vc{u}, \vc{v}]$ 中。因此，只要算出点积，再除以 $\vc{u}$ 和 $\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>，即可得到两向量最小夹角的余弦。
+    由于该<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>，可用简式计算所需的各个点积：
+
+<a id="auto_label_140"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \ln{\vc{u}}\ \ln{\vc{v}}\cos[\vc{u}, \vc{v}] &= \vc{u} \cdot \vc{v}  =  u_1 v_1 + u_2 v_2 = 1 \cdot 3 + 2 \cdot 1 = 3 + 2 = 5,\\
+        \ln{\vc{u}}^2 & =  \vc{u} \cdot \vc{u} = u_1 u_1 + u_2 u_2 = 1^2 + 2^2 = 5, \\
+        \ln{\vc{v}}^2 & =  \vc{v} \cdot \vc{v} = v_1 v_1 + v_2 v_2 = 3^2 + 1^2 = 10.\\
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.29)</span>
+</td></tr>
+</table>
+
+    由此得到 $\ln{\vc{u}} = \sqrt{5}$ 以及 $\ln{\vc{v}} = \sqrt{10} = \sqrt{5}\sqrt{2}$，于是
+
+<a id="auto_label_141"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+      \cos [\vc{u}, \vc{v}] =\frac{\vc{u} \cdot \vc{v}}{\ln{\vc{u}}\ \ln{\vc{v}}}
+                            =\frac{5}{\sqrt{5}\sqrt{5}\sqrt{2}} = \frac{1}{\sqrt{2}},
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.30)</span>
+</td></tr>
+</table>
+
+    最终夹角为
+
+<a id="auto_label_142"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+      [\vc{u}, \vc{v}] = \arccos\Big(\frac{1}{\sqrt{2}}\Big) = \frac{\pi}{4}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.31)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+为了更直观地体会<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>所表达的信息，建议先操作下面的<a href="ch03.html#fig_dp_interactive_dp">交互式图解 3.8</a>。
+
+<div class="figurediv">
+<a id="fig_dp_interactive_dp"></a>
+    <canvas id="interactive_dotproduct_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="interactive_dotproduct_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="interactive_dotproduct_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="interactive_dotproduct_canvas_equation_2_" class="equations_each">
+    $\ln{\vc{u}}$
+    </div>
+    <div id="interactive_dotproduct_canvas_equation_3_" class="equations_each">
+    $\ln{\vc{v}}$
+    </div>
+    <div id="interactive_dotproduct_canvas_equation_4_" class="equations_each">
+    $\cos [\vc{u},\vc{v}]$
+    </div>
+    <div id="interactive_dotproduct_canvas_equation_5_" class="equations_each">
+    $\vc{u} \cdot \vc{v}$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="interactive_dotproduct_canvas_caption" class="ii_caption_box_regular">
+        <div id="interactive_dotproduct_canvas_caption_steps">
+            <div id="interactive_dotproduct_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 3.8：</span>
+            图中显示了标准基下两个可拖动向量 $\vc{u}$、$\vc{v}$ 的点积及其各项。回顾 $\vc{u}\cdot\vc{v} = \ln{\vc{u}}\,\ln{\vc{v}} \cos [\vc{u},\vc{v}]$。当两向量的夹角从小于 $\pi/2$ 变为大于 $\pi/2$ 时，请留意点积与 $\cos [\vc{u},\vc{v}]$ 的符号。还要注意，当 $\vc{u}$ 和 $\vc{v}$ 都是单位向量，即 $\ln{\vc{u}}=\ln{\vc{v}}=1$ 时，$\vc{u}\cdot\vc{v} = \cos [\vc{u},\vc{v}]$。将一个向量移动到使 $\vc{u}=\vc{v}$，还会发现另一条规律。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 3.8：</span>
+        图中显示了标准基下两个可拖动向量 $\hid{\vc{u}}$、$\hid{\vc{v}}$ 的点积及其各项。回顾 $\hid{\vc{u}\cdot\vc{v} = \ln{\vc{u}}\,\ln{\vc{v}} \cos [\vc{u},\vc{v}]}$。当两向量的夹角从小于 $\hid{\pi/2}$ 变为大于 $\hid{\pi/2}$ 时，请留意点积与 $\hid{\cos [\vc{u},\vc{v}]}$ 的符号。还要注意，当 $\hid{\vc{u}}$ 和 $\hid{\vc{v}}$ 都是单位向量，即 $\hid{\ln{\vc{u}}=\ln{\vc{v}}=1}$ 时，$\hid{\vc{u}\cdot\vc{v} = \cos [\vc{u},\vc{v}]}$。将一个向量移动到使 $\hid{\vc{u}=\vc{v}}$，还会发现另一条规律。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+
+<a id="sec_dp_vector_length">
+<h4>3.3.1 标准正交基下的向量长度</h4>
+</a>
+<hr class="hr_small_shadow">
+<br>
+
+前面已经看到，在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>计算更简单。本节将看到，向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span> $\ln{\vc{v}}$ 的计算也会随之简化。向量的长度也称为模或范数。
+
+<div class="float_right_canvas_div">
+<a id="auto_label_143"></a>    <canvas id="vector_length2D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="vector_length2D_canvas_equation_0_" class="equations_each">
+    $a$
+    </div>
+    <div id="vector_length2D_canvas_equation_1_" class="equations_each">
+    $b$
+    </div>
+    <div id="vector_length2D_canvas_equation_2_" class="equations_each">
+    $c$
+    </div>
+    <div id="vector_length2D_canvas_equation_3_" class="equations_each">
+    $v_x$
+    </div>
+    <div id="vector_length2D_canvas_equation_4_" class="equations_each">
+    $v_y$
+    </div>
+    <div id="vector_length2D_canvas_equation_5_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="vector_length2D_canvas_equation_6_" class="equations_each">
+    $\ln{\vc{v}}$
+    </div>
+</div>
+
+<br><br>
+回顾<a href="ch03.html#theo_dp_rules" ontouchstart="samTouchDownPopup(this,'auto_label_99',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_99',4)" onmouseout="samHidePopup('auto_label_99')"onclick="samTouchClick(event)">定理 3.1</a>的法则 $(iv)$：$\vc{v}\cdot\vc{v} = \ln{\vc{v}}^2$。
+若向量在一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下的坐标为 $(v_x, v_y)$，利用<a href="ch03.html#def_dp_dp_in_orthonormal_basis" ontouchstart="samTouchDownPopup(this,'auto_label_101',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_101',4)" onmouseout="samHidePopup('auto_label_101')" onclick="samTouchClick(event)">定义 3.4</a>中的点积简式可得 $\ln{\vc{v}}^2 = v_x^2 + v_y^2$。右上图画出了向量 $\vc{v}$。由于 $v_x$ 和 $v_y$ 是 $\vc{v}$ 的坐标，它们也分别等于两条虚线的长度。该图与下方的三角形相对应，其中 $c = \ln{\vc{v}}$、$a = v_x$、$b = v_y$。因此，$\ln{\vc{v}}^2 = v_x^2 + v_y^2$ 也给出了勾股定理 $c^2 = a^2 + b^2$ 的一种证明。
+<br><br>
+因此，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>可按下式计算：
+
+<a id="auto_label_144"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \ln{\vc{v}} = \sqrt{v_x^2 + v_y^2}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.32)</span>
+</td></tr>
+</table>
+
+类似地，对于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下的三维向量 $\vc{v} = (v_x, v_y, v_z)$，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span> $\vc{v} \cdot \vc{v} = \ln{\vc{v}}^2$ 可算作 $v_x^2 + v_y^2 + v_z^2$，故向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为
+
+<a id="eq_dp_vec3D_length"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \ln{\vc{v}} = \sqrt{v_x^2 + v_y^2 + v_z^2}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.33)</span>
+</td></tr>
+</table>
+
+在三维情形下，同样可用勾股定理从几何上说明这一公式为何成立，详见<a href="ch03.html#fig_dp_length_formula_explained">交互式图解 3.10</a>。
+
+<div class="figurediv">
+<a id="fig_dp_length_formula_explained"></a>
+    <canvas id="length_formula_explained_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="length_formula_explained_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('length_formula_explained_canvas')">后退</button>        <button onclick="samResetButtonClicked('length_formula_explained_canvas')">重置</button>        <button onclick="samForwardButtonClicked('length_formula_explained_canvas')">前进</button>    </div>
+    <div id="length_formula_explained_canvas_equation_0_" class="equations_each">
+    $(v_x, v_y, v_z)$
+    </div>
+    <div id="length_formula_explained_canvas_equation_1_" class="equations_each">
+    $(v_x, v_y, 0)$
+    </div>
+    <div id="length_formula_explained_canvas_equation_2_" class="equations_each">
+    $\sqrt{v_x^2 + v_y^2}$
+    </div>
+    <div id="length_formula_explained_canvas_equation_3_" class="equations_each">
+    $v_x$
+    </div>
+    <div id="length_formula_explained_canvas_equation_4_" class="equations_each">
+    $v_y$
+    </div>
+    <div id="length_formula_explained_canvas_equation_5_" class="equations_each">
+    $x$
+    </div>
+    <div id="length_formula_explained_canvas_equation_6_" class="equations_each">
+    $y$
+    </div>
+    <div id="length_formula_explained_canvas_equation_7_" class="equations_each">
+    $z$
+    </div>
+    <div id="length_formula_explained_canvas_equation_8_" class="equations_each">
+    $|v_z|$
+    </div>
+    <div id="length_formula_explained_canvas_equation_9_" class="equations_each">
+    $||\vc{v}||$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="length_formula_explained_canvas_caption" class="ii_caption_box_regular">
+        <div id="length_formula_explained_canvas_caption_steps">
+            <div id="length_formula_explained_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 3.10：</span>
+            我们要计算向量 $\vc{v}$ 的长度。先把它的起点放在原点，此时终点坐标为 $(v_x, v_y, v_z)$。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="length_formula_explained_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.10：</span>
+            接着构造第二个向量 $(v_x, v_y, 0)$，将最后一个坐标置零。也把它的起点放在原点，可以看到它位于 $x$、$y$ 坐标轴张成的平面内。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="length_formula_explained_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.10：</span>
+            考察从原点指向 $(v_x, v_y, 0)$ 的向量，不难看出它构成一个直角三角形。两条直角边分别为 $v_x$ 和 $v_y$，故由勾股定理，该向量的长度为 $\sqrt{v_x^2 + v_y^2}$。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="length_formula_explained_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.10：</span>
+            从 $z$ 轴正上方俯视，这一点会更加清楚。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="length_formula_explained_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.10：</span>
+            两个红色箭头和红色虚线也构成一个直角三角形，下一步会看得更清楚。由上一步可知，顶部直角边的长度为 $\sqrt{v_x^2 + v_y^2}$。另一条直角边是向量 $(0, 0, v_z)$，其长度显然为 $|v_z|$。斜边就是向量 $\vc{v}$，因此由勾股定理，$||\vc{v}||^2 = (\sqrt{v_x^2 + v_y^2})^2 + v_z^2$，从而 $||\vc{v}||=\sqrt{v_x^2 + v_y^2 + v_z^2}$。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="length_formula_explained_canvas_caption_step6" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.10：</span>
+            这里把视点移到更靠近 $y$ 轴正端的位置，因此更容易看出三条红线构成了一个直角三角形。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 3.10：</span>
+        两个红色箭头和红色虚线也构成一个直角三角形。由前一步可知，顶部直角边的长度为 $\hid{\sqrt{v_x^2 + v_y^2}}$。另一条直角边是向量 $\hid{(0, 0, v_z)}$，其长度显然为 $\hid{|v_z|}$。斜边就是向量 $\hid{\vc{v}}$，因此由勾股定理，$\hid{||\vc{v}||^2 = (\sqrt{v_x^2 + v_y^2})^2 + v_z^2}$，从而 $\hid{||\vc{v}||}=\hid{\sqrt{v_x^2 + v_y^2 + v_z^2}}$。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+了解向量经过 $k$ 倍数乘后<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>如何变化通常很有用。由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>的定义可得
+
+<a id="auto_label_145"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    (k\vc{v})\cdot(k\vc{v}) = \ln{k\vc{v}}\,\ln{k\vc{v}}\cos[k\vc{v},k\vc{v}] = \ln{k\vc{v}}^2.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.34)</span>
+</td></tr>
+</table>
+
+也可以连续两次应用法则 $(ii)$，得到
+
+<a id="auto_label_146"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    (k\vc{v})\cdot(k\vc{v}) = k ( \vc{v}\cdot(k\vc{v})) = k(k(\vc{v}\cdot\vc{v})) = k^2 \ln{\vc{v}}^2.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.35)</span>
+</td></tr>
+</table>
+
+因此
+
+<a id="auto_label_147"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \ln{k\vc{v}}^2 = k^2 \ln{\vc{v}}^2,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.36)</span>
+</td></tr>
+</table>
+
+从而
+
+<a id="auto_label_148"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \ln{k\vc{v}} = \abs{k}\, \ln{\vc{v}}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.37)</span>
+</td></tr>
+</table>
+
+<br><br>
+注意只有<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为零，即 $\ln{\vc{0}} = 0$；若 $\vc{v}\neq\vc{0}$，则 $\ln{\vc{v}}>0$。
+<p style="clear:both;"></p>
+
+</div>
+
+<div class="section_style">
+<a id="sec_dp_inequalities" onclick="samToggleClass(this, 'Chapter3_Section3.4')" style="background:#ffffff;">
+3.4 不等式</a>
+</div>
+<div id="Chapter3_Section3.4" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+下面介绍几个十分有用的数学不等式。之所以把它们放在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>一章，是因为利用点积的定义很容易证明它们。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_149"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 3.2：</span>
+    <span class="definition_font_darker">柯西—施瓦茨不等式</span>
+    <br>
+        若 $\vc{u}$ 和 $\vc{v}$ 是 $\R^n$ 中的向量，则
+
+<a id="auto_label_150"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        (\vc{u} \cdot \vc{v})^2 \leq \ln{\vc{u}}^2\,\ln{\vc{v}}^2,
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.38)</span>
+</td></tr>
+</table>
+
+    等价地，也可写成
+
+<a id="auto_label_151"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \abs{\vc{u} \cdot \vc{v}} \leq \ln{\vc{u}}\,\ln{\vc{v}}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.39)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_152" onclick="samToggleClass(this, 'Proof_no_1')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_1" class="class_section_div_visible">
+<hr class="hr_proof">
+    对几何向量，取<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>（<a href="ch03.html#def_dp_dot_product" ontouchstart="samTouchDownPopup(this,'auto_label_95',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_95',4)" onmouseout="samHidePopup('auto_label_95')"onclick="samTouchClick(event)">定义 3.1</a>）的绝对值得
+    $\abs{\vc{u} \cdot \vc{v}} = \ln{\vc{u}}\ \ln{\vc{v}}\, \abs{\cos[\vc{u},\vc{v}]}$,
+    由于 $\abs{\cos[\vc{u},\vc{v}]} \leq 1$，定理得证。
+    对高维向量，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>的定义为
+    $\vc{u}\cdot \vc{v} = \sum_i u_i v_i$ (<a href="ch03.html#def_dp_dp_in_orthonormal_basis" ontouchstart="samTouchDownPopup(this,'auto_label_101',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_101',4)" onmouseout="samHidePopup('auto_label_101')"onclick="samTouchClick(event)">定义 3.4</a>）。在这种情形下，要证明<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_cauchy-schwarz_inequality',2)" onmouseout="samHidePopup('popupterm_cauchy-schwarz_inequality')" onclick="void(0)">柯西—施瓦茨不等式</span>，只需证明
+
+<a id="auto_label_153"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    ( \sum_{i=1}^n u_i v_i )^2 \leq ( \sum_{i=1}^n u_i^2 )( \sum_{i=1}^n v_i^2 ) .
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.40)</span>
+</td></tr>
+</table>
+
+    从下列多项式出发：
+
+<a id="auto_label_154"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    p(z)  = \sum_{i=1}^n (u_i z  + v_i )^2  ,
+        \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.41)</span>
+</td></tr>
+</table>
+
+    它是平方和，因此对任意 $z$ 显然非负。已知多项式 $p(z) = az^2 + bz + c$ 的两个根为
+
+<a id="auto_label_155"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+     z = \frac{-b \pm \sqrt{b^2-4ac}}{2a} .
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.42)</span>
+</td></tr>
+</table>
+
+    若所谓的<i>判别式</i> $b^2-4ac$ 为正，则多项式有两个不同的实根，并会同时取到正值和负值。由于 $p(z)$ 非负，必有 $b^2-4ac \leq 0$。现在
+
+<a id="auto_label_156"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    p(z)  = \sum_{i=1}^n (u_i z  + v_i )^2   =  \sum_{i=1}^n u_i^2 z^2  + 2u_i v_i z +  v_i^2  =
+    (\sum_{i=1}^n u_i^2) z^2  + 2 (\sum_{i=1}^n u_i v_i) z +  \sum_{i=1}^n (v_i^2 )
+        \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.43)</span>
+</td></tr>
+</table>
+
+  因此
+
+<a id="auto_label_157"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+              \begin{cases}
+              \begin{array}{ll}
+    a &=     \sum_{i=1}^n u_i^2 \\
+    b &=  2 \sum_{i=1}^n u_i v_i \\
+    c &=   \sum_{i=1}^n v_i^2
+    \end{array}
+    \end{cases},
+        \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.44)</span>
+</td></tr>
+</table>
+
+ 由 $b^2/4-ac \leq 0$ 可得 $b^2/4 \leq ac$，即
+
+<a id="auto_label_158"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    (\sum_{i=1}^n u_i v_i)^2 \leq  (\sum_{i=1}^n u_i^2) \sum_{i=1}^n (v_i^2 )
+        \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.45)</span>
+</td></tr>
+</table>
+
+ 也就是
+
+<a id="auto_label_159"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   (\vc{u} \cdot \vc{v})^2 \leq \ln{\vc{u}}^2\,\ln{\vc{v}}^2.
+        \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.46)</span>
+</td></tr>
+</table>
+
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+另一个相关的不等式是下面的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triangle_inequality',2)" onmouseout="samHidePopup('popupterm_triangle_inequality')" onclick="void(0)">三角不等式</span>。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_160"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 3.3：</span>
+    <span class="definition_font_darker">三角不等式</span>
+    <br>
+        若 $\vc{u}$ 和 $\vc{v}$ 是 $\R^3$ 中的向量，则
+
+<a id="auto_label_161"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \ln{\vc{u} + \vc{v}} \leq \ln{\vc{u}} + \ln{\vc{v}}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.47)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_162" onclick="samToggleClass(this, 'Proof_no_2')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_2" class="class_section_div_visible">
+<hr class="hr_proof">
+    两边平方并展开，左边为
+    $\ln{\vc{u} + \vc{v}}^2 = $
+    $(\vc{u} + \vc{v})\cdot (\vc{u} + \vc{v}) = $
+    $\vc{u} \cdot \vc{u} + \vc{v} \cdot \vc{v} + 2\vc{u}\cdot \vc{v} = $
+    $\ln{\vc{u}}^2 + \ln{\vc{v}}^2 + 2\ln{\vc{u}}\,\ln{\vc{v}} \cos [\vc{u},\vc{v}]$.
+    右边的平方为
+    $(\ln{\vc{u}} + \ln{\vc{v}})^2 = $
+    $\ln{\vc{u}}^2 + \ln{\vc{v}}^2 +2 \ln{\vc{u}}\,\ln{\vc{v}}$,
+    由于 $\cos [\vc{u},\vc{v}] \leq 1$，定理得证。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<div class="float_right_canvas_div">
+<a id="auto_label_163"></a>    <canvas id="triangle_inequality_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="triangle_inequality_canvas_equation_0_" class="equations_each">
+    $\ln{\vc{u}}$
+    </div>
+    <div id="triangle_inequality_canvas_equation_1_" class="equations_each">
+    $\ln{\vc{v}}$
+    </div>
+    <div id="triangle_inequality_canvas_equation_2_" class="equations_each">
+    $\ln{\vc{u} + \vc{v}}$
+    </div>
+    <div id="triangle_inequality_canvas_equation_3_" class="equations_each">
+    $\ln{\vc{u}}$
+    </div>
+    <div id="triangle_inequality_canvas_equation_4_" class="equations_each">
+    $\ln{\vc{v}}$
+    </div>
+    <div id="triangle_inequality_canvas_equation_5_" class="equations_each">
+    $\ln{\vc{u} + \vc{v}}$
+    </div>
+    <div id="triangle_inequality_canvas_equation_6_" class="equations_each">
+    $\ln{\vc{u}} + \ln{\vc{v}}$
+    </div>
+</div>
+
+如右图所示，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triangle_inequality',2)" onmouseout="samHidePopup('popupterm_triangle_inequality')" onclick="void(0)">三角不等式</span>在几何上很容易理解。图中清楚地表明，$\vc{u}$ 与 $\vc{v}$ 的长度之和必然大于或等于 $\vc{u}+\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>。事实上，只有当 $\vc{u}$ 与 $\vc{v}$ 同向平行时等号才成立。不妨移动向量 $\vc{u}$，亲自观察这一情形。
+<p style="clear:both;"></p>
+
+</div>
+
+<div class="section_style">
+<a id="sec_dp_examples" onclick="samToggleClass(this, 'Chapter3_Section3.5')" style="background:#ffffff;">
+3.5 若干例子</a>
+</div>
+<div id="Chapter3_Section3.5" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节给出一些实用的例子，并明确标出推导每一步所用的法则。法则编号写在等号上方，例如
+
+<a id="auto_label_164"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{a} \cdot (\vc{a}+\vc{b}) \overset{(iii)}{=}
+    \vc{a} \cdot \vc{a} + \vc{a} \cdot \vc{b},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.48)</span>
+</td></tr>
+</table>
+
+表示从等号左边到右边使用了<a href="ch03.html#theo_dp_rules" ontouchstart="samTouchDownPopup(this,'auto_label_99',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_99',4)" onmouseout="samHidePopup('auto_label_99')"onclick="samTouchClick(event)">定理 3.1</a>中的法则 $(iii)$。下面推导平行四边形恒等式。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_dp_law_of_parallelograms"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.5：</span>
+    <span class="definition_font_darker">平行四边形恒等式</span>
+    <br>
+<div class="float_right_canvas_div">
+<a id="fig_dp_law_of_parallelograms"></a>    <canvas id="parallelogram_law_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="parallelogram_law_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="parallelogram_law_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="parallelogram_law_canvas_equation_2_" class="equations_each">
+    $\vc{u} + \vc{v}$
+    </div>
+    <div id="parallelogram_law_canvas_equation_3_" class="equations_each">
+    $\vc{u} - \vc{v}$
+    </div>
+</div>
+
+    设向量 $\vc{u}$ 与 $\vc{v}$ 从同一点出发。在进行<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>（<a href="../ch02_vectors/ch02.html#sec_vec_addition">第 2.2 节</a>）时，可以构造一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_parallelogram',2)" onmouseout="samHidePopup('popupterm_parallelogram')" onclick="void(0)">平行四边形</span>。如右侧<a href="ch03.html#fig_dp_law_of_parallelograms">图 3.12</a>所示，它的两条对角线分别为 $\vc{u}-\vc{v}$ 和 $\vc{u}+\vc{v}$。
+    两条对角线长度的平方和为
+
+<a id="auto_label_165"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \ln{ \vc{u} + \vc{v} }^2 + \ln{ \vc{u} - \vc{v} }^2
+         \overset{(iv)}{=}&
+            (\vc{u} + \vc{v})\cdot (\vc{u} + \vc{v}) + (\vc{u} - \vc{v})\cdot (\vc{u} - \vc{v})\\
+         \overset{(iii)}{=}&
+            (\vc{u} + \vc{v})\cdot\vc{u} +(\vc{u} + \vc{v})\cdot\vc{v} +\\
+            & (\vc{u} - \vc{v})\cdot \vc{u} -(\vc{u} - \vc{v})\cdot \vc{v} \\
+         \overset{(i)}{=}&
+            \vc{u}\cdot(\vc{u} + \vc{v}) + \vc{v}\cdot(\vc{u} + \vc{v}) +\\
+            & \vc{u}\cdot(\vc{u} - \vc{v}) - \vc{v}\cdot(\vc{u} - \vc{v}) \\
+         \overset{(iii)}{=}&
+            \vc{u} \cdot \vc{u} + \vc{u} \cdot \vc{v} + \vc{v} \cdot \vc{u} +\vc{v} \cdot \vc{v}+ \\
+            &\vc{u} \cdot \vc{u} - \vc{u} \cdot \vc{v} - \vc{v} \cdot \vc{u} +\vc{v} \cdot \vc{v} \\
+         =&
+            2\vc{u} \cdot \vc{u} + 2\vc{v} \cdot \vc{v} \\
+         \overset{(iv)}{=}&
+            2\ln{\vc{u}}^2 + 2\ln{\vc{v}}^2.
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.49)</span>
+</td></tr>
+</table>
+
+    这是一个相当精妙的结果。
+    </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_dp_almost_law_of_parallelograms"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.6：</span>
+    <span class="definition_font_darker">极化恒等式</span>
+    <br>        下面的推导与<a href="ch03.html#ex_dp_law_of_parallelograms">例 3.5</a>密切相关。上一例逐步列出了所用法则；而<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>法则的便利之处，就在于其运算方式符合直觉，因此本例将更简洁。注意，与例 3.5 的起始等式相比，唯一的区别是把加号换成减号，即
+
+<a id="auto_label_166"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \ln{ \vc{u} + \vc{v} }^2 - \ln{ \vc{u} - \vc{v} }^2 &=
+           (\vc{u} + \vc{v}) \cdot (\vc{u} + \vc{v}) - (\vc{u} - \vc{v}) \cdot (\vc{u} - \vc{v}) \\
+           &= \vc{u}\cdot \vc{u} + 2\vc{u}\cdot \vc{v} +\vc{v}\cdot \vc{v} -
+              \bigl( \vc{u}\cdot \vc{u} - 2\vc{u}\cdot \vc{v} +\vc{v}\cdot \vc{v} \bigr) \\
+           &= 4\vc{u}\cdot \vc{v},
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.50)</span>
+</td></tr>
+</table>
+
+    因此 $\vc{u}\cdot \vc{v} = \frac{1}{4}\bigl( \ln{ \vc{u} + \vc{v} }^2 - \ln{ \vc{u} - \vc{v} }^2   \bigr)$。这同样是一个相当精妙的结果。
+    </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_dp_triangle_area"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.7：</span>
+    <span class="definition_font_darker">用点积计算三角形面积</span>
+    <br>
+<div class="float_right_canvas_div">
+<a id="auto_label_167"></a>    <canvas id="triangle_area_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="triangle_area_canvas_equation_0_" class="equations_each">
+    $A$
+    </div>
+    <div id="triangle_area_canvas_equation_1_" class="equations_each">
+    $B$
+    </div>
+    <div id="triangle_area_canvas_equation_2_" class="equations_each">
+    $C$
+    </div>
+    <div id="triangle_area_canvas_equation_3_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="triangle_area_canvas_equation_4_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="triangle_area_canvas_equation_5_" class="equations_each">
+    $h$
+    </div>
+    <div id="triangle_area_canvas_equation_6_" class="equations_each">
+    $[\vc{u},\vc{v}]$
+    </div>
+</div>
+
+    本例推导右图中由 $A$、$B$、$C$ 三点确定的三角形面积，最终用点积表示面积公式。推导中使用两条边向量 $\vc{u} = B-A$ 和 $\vc{v} = C-A$。
+    回顾三角形面积通常写为 $bh/2$，其中 $b$ 为底边<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>，$h$ 为高。在右图中 $b=\ln{\vc{u}}$，由三角学可知高为
+
+<a id="auto_label_168"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        h = \ln{\vc{v}} \sin [\vc{u},\vc{v}].
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.51)</span>
+</td></tr>
+</table>
+
+    因而三角形面积 $a$ 为
+
+<a id="auto_label_169"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        a = \frac{bh}{2} =\frac{1}{2} \underbrace{\ln{\vc{u}}}_{b} \,\underbrace{\ln{\vc{v}} \sin [\vc{u},\vc{v}]}_{h}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.52)</span>
+</td></tr>
+</table>
+
+    由于三角形面积恒为正，我们将其平方，并利用三角恒等式 $\sin^2 \phi + \cos^2 \phi =1$，把表达式展开成点积形式：
+
+<a id="auto_label_170"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        a^2 &= \frac{1}{4} \ln{\vc{u}}^2 \, \ln{\vc{v}}^2 \sin^2 [\vc{u},\vc{v}] \\
+            &= \frac{1}{4} \ln{\vc{u}}^2 \, \ln{\vc{v}}^2 (1-\cos^2 [\vc{u},\vc{v}]) \\
+            &= \frac{1}{4} \bigl(\ln{\vc{u}}^2 \, \ln{\vc{v}}^2 - \ln{\vc{u}}^2 \, \ln{\vc{v}}^2 \cos^2 [\vc{u},\vc{v}]\bigr) \\
+            &=
+              \frac{1}{4} \bigl( (\vc{u} \cdot \vc{u})(\vc{v} \cdot \vc{v}) - (\vc{u} \cdot \vc{v})^2 \bigr), \\
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.53)</span>
+</td></tr>
+</table>
+
+    最后一步使用了<a href="ch03.html#theo_dp_rules" ontouchstart="samTouchDownPopup(this,'auto_label_99',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_99',4)" onmouseout="samHidePopup('auto_label_99')"onclick="samTouchClick(event)">定理 3.1</a>中的法则 $(iv)$。
+    因此，三角形面积的向量形式为
+
+<a id="auto_label_171"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        a =
+        \frac{1}{2} \sqrt{\bigl( (\vc{u} \cdot \vc{u})(\vc{v} \cdot \vc{v}) - (\vc{u} \cdot \vc{v})^2 \bigr)}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.54)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_dp_lines_and_planes" onclick="samToggleClass(this, 'Chapter3_Section3.6')" style="background:#ffffff;">
+3.6 直线与平面</a>
+</div>
+<div id="Chapter3_Section3.6" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>是十分常见且重要的几何对象，在许多场合都有用处。例如，可以判断从虚拟观察点出发、穿过像素中心的射线（即一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>）是否与球体等几何物体相交。更广泛地说，直线和平面常用于计算几何、计算机视觉、计算机图形学和计算机辅助设计（CAD）等领域。
+
+<a id="sec_dp_lines">
+<h4>3.6.1 直线</h4>
+</a>
+<hr class="hr_small_shadow">
+<br>
+
+
+<div class="float_right_canvas_div">
+<a id="auto_label_172"></a>    <canvas id="straight_line_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+</div>
+
+本书主要讨论<i>直</i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">线</span>，因此通常直接简称为直线。如右图所示，一条直线可由起点 $S$ 和方向向量 $\vc{d}$ 描述。
+为了描述直线，最好使用一种能给出直线上所有点的表示方法。先从右图中的点 $P$ 出发，构造从 $S$ 指向 $P$ 的向量 $\overrightarrow{SP}$。若 $P$ 位于由 $S$ 和 $\vc{d}$ 描述的直线上，则 $\overrightarrow{SP}$ 必须与 $\vc{d}$ 平行。换言之，必存在标量 $t_1$，使得 $t_1\vc{d}$ 与 $\overrightarrow{SP}$ 完全相等，即
+
+<a id="auto_label_173"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \overrightarrow{SP} = t_1 \vc{d}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.55)</span>
+</td></tr>
+</table>
+
+由于 $P$ 位于 $\vc{d}$ 所指的方向，还可知 $t_1>0$。同样位于直线上的点 $Q$ 对应另一个标量 $t_2$，满足 $\overrightarrow{SQ} = t_2 \vc{d}$。由于 $Q$ 位于 $\vc{d}$ 的反方向，显然 $t_2<0$。
+另一方面，对点 $R$，不存在满足类似关系的标量 $t_3$；也就是说，对任意 $t_3$ 都有 $\overrightarrow{SR} \neq t_3 \vc{d}$。
+$P$ 与 $Q$ 的区别仅在于所用标量分别为 $t_1$ 和 $t_2$。由此可见，直线上的任意点都可由某个标量 $t$ 描述。于是，用 $P(t)$ 表示以标量 $t$ 为自变量并返回点 $P$ 的函数；不同的 $t$ 会生成不同的点 $P$。上式可改写为
+
+<a id="auto_label_174"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+    \overrightarrow{SP(t)} = t\vc{d} \\
+    \Longleftrightarrow \\
+    P(t) - S = t\vc{d} \\
+    \Longleftrightarrow \\
+    P(t) = S + t\vc{d}.
+\end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.56)</span>
+</td></tr>
+</table>
+
+注意，直线上的所有点 $P(t)$ 都可理解为从 $S$ 出发，加上经过数乘的方向向量 $t\vc{d}$ 后到达的点。例如，$P(0) = S$、$P(1) = S + \vc{d}$、$P(-2.5) = S -2.5\vc{d}$。
+下面的定义概括了这种参数化直线。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_dp_parameterized_line"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 3.6：</span>
+    <span class="definition_font_darker">参数形式的直线</span>
+    <br>
+        以 $t\in \R$ 为参数的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>可由起点 $S$ 和方向向量 $\vc{d}$ 描述。直线上的所有点 $P(t)$ 均可写成
+
+<a id="auto_label_175"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        P(t) = S + t\vc{d}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.57)</span>
+</td></tr>
+</table>
+
+    注意 $\vc{d}\neq \vc{0}$，否则只能生成一个点 $S$（即无法得到<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>）。
+    </div>
+
+
+通常称上面的直线采用显式形式，意即直线上的点 $P(t)$ 可直接由表达式生成。下面的<a href="ch03.html#fig_dp_123D_lines">交互式图解 3.15</a>展示了一维、二维和三维空间中的显式直线。
+
+<div class="figurediv">
+<a id="fig_dp_123D_lines"></a>
+    <canvas id="line_123D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="line_123D_canvas_equation_0_" class="equations_each">
+    $S$
+    </div>
+    <div id="line_123D_canvas_equation_1_" class="equations_each">
+    $P(t)$
+    </div>
+    <div id="line_123D_canvas_equation_2_" class="equations_each">
+    $\vc{d}$
+    </div>
+    <div id="line_123D_canvas_equation_3_" class="equations_each">
+    $S$
+    </div>
+    <div id="line_123D_canvas_equation_4_" class="equations_each">
+    $P(t)$
+    </div>
+    <div id="line_123D_canvas_equation_5_" class="equations_each">
+    $\vc{d}$
+    </div>
+    <div id="line_123D_canvas_equation_6_" class="equations_each">
+    $S$
+    </div>
+    <div id="line_123D_canvas_equation_7_" class="equations_each">
+    $P(t)$
+    </div>
+    <div id="line_123D_canvas_equation_8_" class="equations_each">
+    $\vc{d}$
+    </div>
+    <div id="line_123D_canvas_equation_9_" class="equations_each">
+    $t$
+    </div>
+    <div id="line_123D_canvas_equation_10_" class="equations_each">
+    $P(t) = S + t \vc{d}$
+    </div>
+    <div id="line_123D_canvas_equation_11_" class="equations_each">
+    $P(t) = S + t \vc{d}$
+    </div>
+    <div class="center">
+    <label>
+        <input id="line_123D_canvas_slider0" type ="range"  min ="-3.0" max="3.0" step="any" value="1.5" style="width: 50%;" oninput="samSliderEvent(this, 0, 'line_123D_canvas')"/>
+    </label>
+    </div>
+    <div id="line_123D_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('line_123D_canvas')">后退</button>        <button onclick="samResetButtonClicked('line_123D_canvas')">重置</button>        <button onclick="samForwardButtonClicked('line_123D_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="line_123D_canvas_caption" class="ii_caption_box_regular">
+        <div id="line_123D_canvas_caption_steps">
+            <div id="line_123D_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 3.15：</span>
+            本交互式图解展示形式为 $P(t) = S + t\vc{d}$ 的直线。拖动滑块可改变 $t$，进而改变点 $P(t)$。首先显示一维直线，这里假设它就是 $x$ 轴。可以移动直线的起点 $S$，也可以改变方向向量 $\vc{d}$ 的长度。改变 $\vc{d}$ 的长度并拖动滑块时，请观察点 $P$ 的移动速度如何变化。单击<b>前进</b>查看二维直线。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="line_123D_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.15：</span>
+            这里展示二维直线 $P(t) = S + t\vc{d}$。当 $t$ 为负时，点 $P$ 移到直线起点 $S$ 的“后方”；当 $t$ 为正时，$P$ 则沿直线方向向量 $\vc{d}$ 所指的方向移动。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="line_123D_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.15：</span>
+            最后展示一条三维直线。虚线仅用于帮助理解空间位置，例如显示某点到 $xz$ 平面的距离等。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 3.15：</span>
+        本交互式图解展示形式为 $\hid{P(t) = S + t\vc{d}}$ 的直线。拖动滑块可改变 $\hid{t}$，进而改变点 $\hid{P(t)}$。首先显示一维直线，这里假设它就是 $\hid{x}$ 轴。可以移动直线的起点 $\hid{S}$，也可以改变方向向量 $\hid{\vc{d}}$ 的长度。改变 $\hid{\vc{d}}$ 的长度并拖动滑块时，请观察点 $\hid{P}$ 的移动速度如何变化。单击<b>前进</b>查看二维直线。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+对直线方程 $P(t)-S = t\vc{d}$ 两边取<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>，得到 $\ln{P(t)-S} = \ln{t\vc{d}}$。若直线方向向量已经<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>，即 $\ln{\vc{d}}=1$，则 $\abs{t} = \ln{P(t)-S}$。这一性质在计算直线与球面等对象的交点时很有用，<a href="ch03.html#sec_dp_followup_ray_tracing">第 3.7 节</a>将会看到。
+<br><br>
+回顾二维点 $S$ 有两个标量分量 $(s_x, s_y)$，二维向量 $\vc{d}$ 同样有两个标量分量 $(d_x,d_y)$。二维<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span> $P(t)=S + t\vc{d}$ 可用点和向量的标量分量表示为
+
+<a id="auto_label_176"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    P(t) = S + t\vc{d} \ \ \ \Longleftrightarrow
+    \begin{cases}
+        p_x(t) = s_x + td_x,\\
+        p_y(t) = s_y + td_y.
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.58)</span>
+</td></tr>
+</table>
+
+下面先初步感受一下<a href="../ch05_gausselim/ch05.html#ch_ge">第 5 章</a>的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>。将上面第一行乘以 $d_y$，第二行乘以 $d_x$，得到下式。为简洁起见，省略 $p_x$ 和 $p_y$ 中的参数 $t$：
+
+<a id="auto_label_177"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        p_x d_y = s_x d_y + d_x d_y t,\\
+        p_y d_x = s_y d_x + d_x d_y t.
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.59)</span>
+</td></tr>
+</table>
+
+由代数可知，只要等式两边同时减去同一项，等式仍然成立。因此可用第一行减去第二行，得到
+
+<a id="auto_label_178"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    p_x d_y - p_y d_x = s_x d_y - s_y d_x + d_x d_y t - d_x d_y t = s_x d_y - s_y d_x \\
+    \Longleftrightarrow \\
+    d_yp_x  -  d_x p_y + s_y d_x - s_x d_y =0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.60)</span>
+</td></tr>
+</table>
+
+可以看到，含 $t$ 的项已经消去。进一步改写为
+
+<a id="auto_label_179"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    d_y p_x  -  d_x p_y + s_y d_x - s_x d_y =0 \\
+    \Longleftrightarrow \\
+    a p_x + b p_y + c = 0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.61)</span>
+</td></tr>
+</table>
+
+其中 $a=d_y$、$b=-d_x$、$c=s_y d_x - s_x d_y$。有些读者可能已经熟悉这个方程；特别地，令 $x=p_x$、$y=p_y$，可得
+
+<a id="auto_label_180"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    a x + b y + c = 0.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.62)</span>
+</td></tr>
+</table>
+
+当 $b\neq 0$ 时，上式还可改写为 $y =(-ax -c)/b=kx+m$，其中 $k=-a/b$、$m=-c/b$。大多数人都熟悉这种<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>表达式：$k$ 表示 $x$ 每增加 $1$ 时 $y$ 的变化量，$m$ 是 $x=0$ 时的 $y$ 值。
+不过，$a x + b y + c = 0$ 是二维直线更一般的表示，因为它还能描述竖直直线，而 $y=kx+m$ 无法做到。
+<br><br>
+需要强调的是，直线的隐式形式 $a p_x + b p_y + c = 0$ 与显式形式 $P(t) = S + t\vc{d}$ 精确描述同一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>，因为前者正是由后者推导而来。
+下面说明：若<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>，便可用点积改写显式形式。为此，引入 $\vc{n} = (n_x,n_y) = (a,b) = (d_y,-d_x)$，于是
+
+<a id="auto_label_181"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    d_y p_x  -  d_x p_y + s_y d_x - s_x d_y =0 \\
+    \Longleftrightarrow \\
+    \vc{n} \cdot (P - S) = 0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.63)</span>
+</td></tr>
+</table>
+
+其中 $P=(p_x, p_y)$、$S=(s_x, s_y)$。这里利用了如下事实：当向量在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下表示时，
+$(d_y, -d_x) \cdot (p_x, p_y) = d_y p_x + (-d_x) p_y$，参见
+<a href="ch03.html#def_dp_dp_in_orthonormal_basis" ontouchstart="samTouchDownPopup(this,'auto_label_101',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_101',4)" onmouseout="samHidePopup('auto_label_101')"onclick="samTouchClick(event)">定义 3.4</a>。
+可以看到，对于从 $S$ 指向直线上任意点 $P$ 的向量，要使 $P$ 位于直线上，它与 $\vc{n}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>必须为零。又有
+$\vc{n}\cdot\vc{d} =$
+$(d_y,-d_x)\cdot (d_x,d_y) = $
+$d_y d_x - d_x d_y = $
+$0$,
+即 $\vc{n}$ 与直线方向 $\vc{d}$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>。因此，$\vc{n}$ 常称为直线的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>。
+此外，$\vc{n} \cdot (P - S) = 0$ 称为隐式形式，因为不便直接用它生成直线上的点；不过，用它判断点 $P$ 是否位于直线上却十分直接。
+<br><br>
+由此得到二维直线隐式形式的定义。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_dp_2d_implicit_line"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 3.7：</span>
+    <span class="definition_font_darker">二维直线的隐式形式</span>
+    <br>
+        一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>可由起点 $S$ 和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span> $\vc{n}$ 以隐式形式表示。直线上的所有点 $P$ 均满足
+
+<a id="auto_label_182"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{n} \cdot (P - S) = 0.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.64)</span>
+</td></tr>
+</table>
+
+    注意 $\vc{n}\neq \vc{0}$，否则所有点 $P$ 都会落在这条“<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>”上。
+    </div>
+
+
+注意，即使<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>不是正交基，<a href="ch03.html#def_dp_2d_implicit_line" ontouchstart="samTouchDownPopup(this,'auto_label_102',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_102',4)" onmouseout="samHidePopup('auto_label_102')"onclick="samTouchClick(event)">定义 3.7</a>仍然成立。也就是说，直线仍可写为 $\vc{n} \cdot (P-S) = 0$，其中 $\vc{n}$ 是直线的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>。不过，此时 $\vc{n}$ 一般不再等于 $(d_y, -d_x)$，因而其坐标不再能直接算出。
+<br><br>
+如上所述，二维<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>有两种不同的数学表示。一维或三维直线不能照搬这两种形式。不过，<a href="ch03.html#sec_dp_planes">第 3.6.2 节</a>将看到，三维<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>同样具有隐式和显式两种表示。
+<br><br>
+回到形如 $\vc{n} \cdot (P - S) = 0$ 的二维直线：它表示由 $S$ 与 $\vc{d}$ 确定的直线上所有点 $P$ 都满足上式，即相应<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>为零。
+若 $P$ 不在直线上会怎样？此时点积当然不为零，但这个结果还能告诉我们其他信息吗？事实证明，它非常有用。为说明这一点，定义关于 $P$ 的标量函数 $e$：
+
+<a id="eg_dp_line_2d_eq"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    e(P) = \vc{n} \cdot (P - S).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.65)</span>
+</td></tr>
+</table>
+
+在计算机图形学中，这个函数有时称为边函数，也称为有符号距离函数（本节稍后解释）。
+由于 $e(P)$ 由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>定义，由第 3.4 节可知：当 $[\vc{n}, P-S] < \pi/2$ 时 $e(P)>0$；当 $[\vc{n}, P-S] > \pi/2$ 时 $e(P)<0$；仅当 $[\vc{n}, P-S] = \pi/2$ 时 $e(P)=0$。而 $e(P)=0$ 也意味着 $P$ 位于由 $S$ 和 $\vc{d}$ 确定的直线上。因此，当 $e(P)>0$ 时，称 $P$ 位于直线的正半平面；当 $e(P)<0$ 时，称 $P$ 位于负半平面。也就是说，一条直线把整个二维<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>分成两个半平面，如<a href="ch03.html#fig_dp_edge_equation">交互式图解 3.16</a>所示。
+
+<div class="figurediv">
+<a id="fig_dp_edge_equation"></a>
+    <canvas id="edge_equation_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="edge_equation_canvas_equation_0_" class="equations_each">
+    $S$
+    </div>
+    <div id="edge_equation_canvas_equation_1_" class="equations_each">
+    $P$
+    </div>
+    <div id="edge_equation_canvas_equation_2_" class="equations_each">
+    $\vc{n}$
+    </div>
+    <div id="edge_equation_canvas_equation_3_" class="equations_each">
+    $e(P)$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="edge_equation_canvas_caption" class="ii_caption_box_regular">
+        <div id="edge_equation_canvas_caption_steps">
+            <div id="edge_equation_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 3.16：</span>
+            这里将边函数 $e(P) = \vc{n} \cdot (P - S)$ 可视化。回顾直线由起点 $S$ 和法向量 $\vc{n}$ 表示，两者都可按住并拖动。图中的虚线就是满足 $e(P)=0$ 的直线，带加号和减号的圆分别标示直线两侧的正半平面和负半平面。请尝试把点 $P$ 恰好移到虚线上，同时观察左下角 $e(P)$ 的计算结果；再把 $P$ 分别移到正、负半平面。最后，可利用点积的定义，使 $P-S$ 与 $\vc{n}$ 重合并将 $\vc{n}$ 归一化，即令 $\ln{\vc{n}}=1$。此时 $e(P)$ 给出从虚线到 $P$ 的有符号正交距离。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 3.16：</span>
+        这里将边函数 $\hid{e(P) = \vc{n} \cdot (P - S)}$ 可视化。回顾直线由起点 $\hid{S}$ 和法向量 $\hid{\vc{n}}$ 表示，两者都可按住并拖动。图中的虚线就是满足 $\hid{e(P)=0}$ 的直线，带加号和减号的圆分别标示直线两侧的正半平面和负半平面。请尝试把点 $\hid{P}$ 恰好移到虚线上，同时观察左下角 $\hid{e(P)}$ 的计算结果；再把 $\hid{P}$ 分别移到正、负半平面。最后，可利用点积的定义，使 $\hid{P-S}$ 与 $\hid{\vc{n}}$ 重合并将 $\hid{\vc{n}}$ 归一化，即令 $\hid{\ln{\vc{n}}=1}$。此时 $\hid{e(P)}$ 给出从虚线到 $\hid{P}$ 的有符号正交距离。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+借助<a href="ch03.html#def_dp_dot_product" ontouchstart="samTouchDownPopup(this,'auto_label_95',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_95',4)" onmouseout="samHidePopup('auto_label_95')"onclick="samTouchClick(event)">定义 3.1</a>（<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>），<a href="ch03.html#eg_dp_line_2d_eq" ontouchstart="samTouchDownPopup(this,'auto_label_103',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_103',3)" onmouseout="samHidePopup('auto_label_103')"onclick="samTouchClick(event)">式 (3.65)</a>可改写为
+
+<a id="auto_label_183"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    e(P) = \vc{n} \cdot (P - S) = \ln{\vc{n}}\, \ln{P - S} \cos [\vc{n}, P-S].
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.66)</span>
+</td></tr>
+</table>
+
+注意，$\ln{P - S} \cos [\vc{n}, P-S]$ 实际上是点 $P$ 到直线的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>距离，只不过这个“距离”带有符号：$P$ 位于正半平面时为正，位于负半平面时为负。
+还要注意，若 $\vc{n}$ 已<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>，则 $e(P)$ 恰好就是有符号正交距离函数，即 $e(P) = \ln{P - S} \cos [\vc{n}, P-S]$。
+<br><br>
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_184"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.8：</span>
+    <span class="definition_font_darker"></span>
+    <br>考察经过点 $S = (2,1)$、法向量为 $\vc{n} = (3,4)$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>。点 $P=(x,y)$ 到这条直线的距离是多少？点 $P = (1,1)$ 到直线的距离又是多少？
+<br><br>
+上一段说明了可用有符号距离函数 $e(P) = \vc{n} \cdot (P - S)$ 计算距离。这个函数还可写成所谓的仿射形式
+
+<a id="auto_label_185"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+e(P) = \vc{n} \cdot (P - S) = ax + by + c .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.67)</span>
+</td></tr>
+</table>
+
+
+<a id="auto_label_186"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ d = | \frac{\vc{n}}{|\vc{n}|} \cdot (P - S) |
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.68)</span>
+</td></tr>
+</table>
+
+在本例中
+
+<a id="auto_label_187"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ d = | \frac{\vc{n}}{|\vc{n}|} \cdot (P - S) |  = |(3/5, 4/5) \cdot (x-2,y-1) |=
+| \frac{3(x-2)+4 (y-1)}{5} |= | \frac{3}{5}x+\frac{4}{5}y-2 | .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.69)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+<br><br>
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_188"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.9：</span>
+    <span class="definition_font_darker">游戏画面渲染</span>
+    <br>        运行电子游戏时，通常由图形处理器绘制全部画面，而图形处理器针对三角形绘制做了高度优化。三角形内部每个像素的颜色可由游戏开发者编写的一段短程序——着色器——计算，从而产生<a href="ch03.html#fig_dp_game_rendering">图 3.17</a>所示的丰富视觉效果。
+    图形处理器中判断像素是否位于三角形内部的硬件会使用边函数。三角形有三条边（或三条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>），因此构造三个边函数 $e_i(P)$，其中 $i\in\{1,2,3\}$。若 $e_1(P) \geq 0$、$e_2(P) \geq 0$ 且 $e_3(P) \geq 0$，则认为中心位置为 $P$ 的像素位于三角形内部。图形处理器硬件设计者和游戏开发者的日常工作会大量用到线性代数。
+
+<div class="figurediv">
+<a id="fig_dp_game_rendering"></a>
+<div class="center"><img border="0" src="game_screen_shot.jpg" width="100%"></div>
+    <div class="ii_caption_box_container">
+        <div id="auto_label_189_caption" class="ii_caption_box_regular">
+        <div id="auto_label_189_caption_steps">
+            <div id="auto_label_189_caption_step1" >
+            <span class="ii_caption_font">交互式图解 3.17：</span>
+            DICE 开发的电子游戏《镜之边缘：催化剂》截图。图中渲染的每个物体都由一组三角形构成，三角形内各像素的颜色由游戏开发者编写的短程序计算。为判断像素是否位于三角形内部，图形处理器通常使用三个边函数，每条边对应一个。
+            <br>
+            <i>（版权所有 © 2015 Electronic Arts Inc.）</i>
+                        <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 3.17：</span>
+        DICE 开发的电子游戏《镜之边缘：催化剂》截图。图中渲染的每个物体都由一组三角形构成，三角形内各像素的颜色由游戏开发者编写的短程序计算。为判断像素是否位于三角形内部，图形处理器通常使用三个边函数，每条边对应一个。
+            <br>
+            <i>（版权所有 © 2015 Electronic Arts Inc.）</i>
+
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+
+<a id="sec_dp_planes">
+<h4>3.6.2 平面</h4>
+</a>
+<hr class="hr_small_shadow">
+<br>
+
+三维（及更高维）<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>与二维<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>相似：二者都会把所在空间分成两个半空间。<a href="ch03.html#sec_dp_lines">第 3.6.1 节</a>已经看到，二维直线把 $xy$ 平面分为正、负两个半平面。与二维直线一样，平面也有隐式和显式两种表示。
+<br><br>
+要像用 $P(t) = S + t\vc{d}$ 表示直线那样，以显式形式定义一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>，需要一个起点 $S$ 和两个方向向量 $\vc{d}_1$、$\vc{d}_2$。这两个方向向量不能共线，即对任意 $k$ 都有 $\vc{d}_1 \neq k \vc{d}_2$；换言之，它们既不能同向平行，也不能反向平行。两个方向向量都位于平面内，因此若点 $P$ 位于该平面内，必有
+
+<a id="auto_label_190"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \overrightarrow{SP} = t_1 \vc{d}_1 + t_2\vc{d}_2,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.70)</span>
+</td></tr>
+</table>
+
+
+<div class="float_right_canvas_div">
+<a id="auto_label_191"></a>    <canvas id="plane3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="plane3D_canvas_equation_0_" class="equations_each">
+    $S$
+    </div>
+    <div id="plane3D_canvas_equation_1_" class="equations_each">
+    $P$
+    </div>
+    <div id="plane3D_canvas_equation_2_" class="equations_each">
+    $\vc{d}_1$
+    </div>
+    <div id="plane3D_canvas_equation_3_" class="equations_each">
+    $\vc{d}_2$
+    </div>
+</div>
+
+其中 $t_1$ 和 $t_2$ 取某些标量值。与直线类似，把这两个标量作为 $P$ 的参数，可将上式改写为
+
+<a id="auto_label_192"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+    \overrightarrow{SP(t_1,t_2)} = t_1 \vc{d}_1 + t_2\vc{d}_2 \\
+    \Longleftrightarrow  \\
+    P(t_1, t_2) - S = t_1 \vc{d}_1 + t_2\vc{d}_2 \\
+     \Longleftrightarrow \\
+    P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2. \\
+\end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.71)</span>
+</td></tr>
+</table>
+
+右图也展示了这种形式。可以看出，它与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>非常相似：方向向量 $\vc{d}_1$ 和 $\vc{d}_2$ 分别乘以 $t_1$、$t_2$，再把所得向量与起点 $S$ 相加。由此得到下面的定义。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_dp_parameterized_plane"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 3.8：</span>
+    <span class="definition_font_darker">参数形式的平面</span>
+    <br>
+        以 $t_1\in\R$ 和 $t_2\in\R$ 为参数的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>可由起点 $S$ 和两个方向向量 $\vc{d}_1$、$\vc{d}_2$ 描述。平面上的所有点 $P(t_1,t_2)$ 均可写成
+
+<a id="auto_label_193"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.72)</span>
+</td></tr>
+</table>
+
+    若 $\vc{d}_1$ 或 $\vc{d}_2$ 中任一个为 $\vc{0}$，或二者同向、反向平行，则该式退化为参数化<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>方程。
+    </div>
+
+
+平面方程也有隐式形式。先将<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>方程写成下面的分量形式，其中 $d_{1,y}$ 表示 $\vc{d}_1$ 的 $y$ 分量，其余类推。
+
+<a id="eg_dp_plane_3D_ex1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2
+    \ \ \ \Longleftrightarrow \ \ \
+    \begin{cases}
+        p_x(t_1,t_2) = s_x + t_1 d_{1,x} + t_2 d_{2,x},\\
+        p_y(t_1,t_2) = s_y + t_1 d_{1,y} + t_2 d_{2,y},\\
+        p_z(t_1,t_2) = s_z + t_1 d_{1,z} + t_2 d_{2,z}.
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.73)</span>
+</td></tr>
+</table>
+
+回顾二维直线的参数形式 $P(t)=S+t\vc{d}$ 可通过消去 $t$，化为隐式形式 $\vc{n}\cdot (P-S)=0$。同样也可消去上面<a href="ch03.html#eg_dp_plane_3D_ex1" ontouchstart="samTouchDownPopup(this,'auto_label_104',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_104',3)" onmouseout="samHidePopup('auto_label_104')"onclick="samTouchClick(event)">式 (3.73)</a>中的 $t_1$ 和 $t_2$。这可用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>完成，<a href="../ch05_gausselim/ch05.html#ch_ge">第 5 章</a>给出了相应例子。这里直接给出结果：式 (3.73) 可化为
+
+<a id="auto_label_194"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{n} \cdot (P - S) = 0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.74)</span>
+</td></tr>
+</table>
+
+消去 $t_1$ 和 $t_2$ 的具体过程参见<a href="../ch05_gausselim/ch05.html#ch_ge">第 5 章</a>。注意，$\vc{n}$ 是平面的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>，即它与平面内任意向量都垂直。$\vc{n}$ 与 $\vc{d}_1$、$\vc{d}_2$ 之间还存在一种关系，即<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_product',2)" onmouseout="samHidePopup('popupterm_vector_product')" onclick="void(0)">叉积</span>，这是<a href="../ch04_vectorproduct/ch04.html#ch_vp">第 4 章</a>的主题。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_195"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 3.9：</span>
+    <span class="definition_font_darker">平面的隐式方程</span>
+    <br>
+        一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>可由起点 $S$ 和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span> $\vc{n}$ 以隐式形式表示。平面内所有点 $P$ 均满足
+
+<a id="auto_label_196"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{n} \cdot (P - S) = 0.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.75)</span>
+</td></tr>
+</table>
+
+    注意 $\vc{n}\neq \vc{0}$，否则该表达式恒为零。
+</div>
+
+
+与直线完全相同，也可定义有符号距离函数
+
+<a id="auto_label_197"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    e(P) = \vc{n} \cdot (P - S),
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.76)</span>
+</td></tr>
+</table>
+
+当 $P$ 位于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内时，$e(P)=0$。当 $P$ 与点 $S+\vc{n}$ 位于平面同一侧时，$e(P)>0$，这一侧称为正半空间；类似地，若 $e(P)<0$，则 $P$ 与点 $S-\vc{n}$ 位于平面同一侧，这一侧称为负半空间。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_dp_ortho_proj_onto_plane"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.10：</span>
+    <span class="definition_font_darker">点到平面的正交投影</span>
+    <br>        本例说明如何把点 $P$ 正交投影到由法向量 $\vc{n}$ 和起点 $S$ 定义的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>上。<a href="ch03.html#fig_dp_ortho_plane_projection3D">交互式图解 3.19</a>先演示这一过程。
+
+<div class="figurediv">
+<a id="fig_dp_ortho_plane_projection3D"></a>
+    <canvas id="ortho_plane_projection3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="ortho_plane_projection3D_canvas_equation_0_" class="equations_each">
+    $P$
+    </div>
+    <div id="ortho_plane_projection3D_canvas_equation_1_" class="equations_each">
+    $S$
+    </div>
+    <div id="ortho_plane_projection3D_canvas_equation_2_" class="equations_each">
+    $\vc{n}$
+    </div>
+    <div id="ortho_plane_projection3D_canvas_equation_3_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="ortho_plane_projection3D_canvas_equation_4_" class="equations_each">
+    $\proj{\vc{n}}{\vc{v}}$
+    </div>
+    <div id="ortho_plane_projection3D_canvas_equation_5_" class="equations_each">
+    $-\proj{\vc{n}}{\vc{v}}$
+    </div>
+    <div id="ortho_plane_projection3D_canvas_equation_6_" class="equations_each">
+    $Q$
+    </div>
+    <div id="ortho_plane_projection3D_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('ortho_plane_projection3D_canvas')">后退</button>        <button onclick="samResetButtonClicked('ortho_plane_projection3D_canvas')">重置</button>        <button onclick="samForwardButtonClicked('ortho_plane_projection3D_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="ortho_plane_projection3D_canvas_caption" class="ii_caption_box_regular">
+        <div id="ortho_plane_projection3D_canvas_caption_steps">
+            <div id="ortho_plane_projection3D_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 3.19：</span>
+            本插图展示如何把点 $P$（灰色圆）正交投影到由法向量 $\vc{n}$ 和起点 $S$ 定义的平面上。图中的点可以移动。单击或点按<b>前进</b>开始演示。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="ortho_plane_projection3D_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.19：</span>
+            首先构造从 $S$ 指向点 $P$ 的向量，即 $\vc{v}=P-S$。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="ortho_plane_projection3D_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.19：</span>
+            接着把向量 $\vc{v}=P-S$ 投影到法向量 $\vc{n}$ 上，得到 $\proj{\vc{n}}{\vc{v}}$。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="ortho_plane_projection3D_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.19：</span>
+            然后从 $\vc{v}$ 中减去投影向量 $\proj{\vc{n}}{\vc{v}}$，从而得到平面内的一点。下一步将显示该点，请单击或点按<b>前进</b>。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="ortho_plane_projection3D_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.19：</span>
+            最终，点 $P$ 已正交投影到平面上，投影点 $Q$ 以红色圆表示。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 3.19：</span>
+        本插图展示如何把点 $\hid{P}$（灰色圆）正交投影到由法向量 $\hid{\vc{n}}$ 和起点 $\hid{S}$ 定义的平面上。图中的点可以移动。单击或点按<b>前进</b>开始演示。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+    投影点 $Q$ 的表达式很简单：
+
+<a id="auto_label_198"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        Q = P - \proj{\vc{n}}{\vc{v}},
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.77)</span>
+</td></tr>
+</table>
+
+    其中 $\vc{v}=P-S$。
+    由于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_projection',2)" onmouseout="samHidePopup('popupterm_projection')" onclick="void(0)">投影</span>公式为 $\proj{\vc{n}}{\vc{v}} = \bigl( (\vc{v} \cdot \vc{n})/(\ln{\vc{n}}^2) \bigr)\vc{n}$，即一个标量乘以 $\vc{n}$，可知在构造 $Q$ 的过程中，除用于计算标量的向量外，唯一实际参与位移的向量就是 $\vc{n}$。因此，$Q$ 是沿着与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>的方向投影得到的。
+    事实上，既然是用 $\vc{v}$ 在 $\vc{n}$ 上的投影来移动点 $P$，点 $Q$ 必然位于平面内。也可把 $Q$ 代入平面方程，检验是否有 $\vc{n} \cdot (Q-S)=0$，证明如下。
+
+<a id="auto_label_199"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{n} \cdot (Q-S)
+            =& \vc{n} \cdot (P - \proj{\vc{n}}{\vc{v}} - S) \\
+            =& \vc{n} \cdot (\underbrace{P-S}_{\vc{v}} - \proj{\vc{n}}{\vc{v}}) \\
+            =& \vc{n} \cdot (\vc{v} - \proj{\vc{n}}{\vc{v}}) \\
+            =& \vc{n} \cdot \vc{v} -  \vc{n} \cdot  \underbrace{ \Biggl(\frac{\vc{v} \cdot \vc{n}}{\ln{\vc{n}}^2}\vc{n}\Biggr) }_{ \proj{\vc{n}}{\vc{v}} }\\
+            =& \vc{n} \cdot \vc{v} -  \vc{n} \cdot  \Biggl(\frac{\vc{v} \cdot \vc{n}}{\ln{\vc{n}}^2}\vc{n}\Biggr)\\
+            =& \vc{n} \cdot \vc{v} -  \frac{\vc{v} \cdot \vc{n}}{\ln{\vc{n}}^2} (\vc{n} \cdot \vc{n})\\
+            =& \vc{n} \cdot \vc{v} -  \frac{\vc{n} \cdot \vc{v}}{\ln{\vc{n}}^2} \ln{\vc{n}}^2 = 0\\
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.78)</span>
+</td></tr>
+</table>
+
+    将点（或向量）投影到<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>上，与计算反射向量也很相似，后面的<a href="ch03.html#ex_dp_reflection_vector">例 3.13</a>将讨论这一点。
+    </div>
+
+
+下面的例子同时使用直线方程和平面方程。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_200"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.11：</span>
+    <span class="definition_font_darker">平面上的阴影投影</span>
+    <br>        设光源位于 $L$，另有一个三角形，其三个顶点为 $V_i$，$i\in \{1,2,3\}$。三角形会把阴影投射到由起点 $S$ 和法向量 $\vc{n}$ 定义的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>上；也就是说，对平面内所有点 $P$，平面方程为 $\vc{n} \cdot (P-S)=0$。
+    <a href="ch03.html#fig_dp_shadows">交互式图解 3.20</a>展示了完整过程，操作图解后，下面将推导相应公式。
+
+<div class="figurediv">
+<a id="fig_dp_shadows"></a>
+    <canvas id="shadows3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="shadows3D_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('shadows3D_canvas')">后退</button>        <button onclick="samResetButtonClicked('shadows3D_canvas')">重置</button>        <button onclick="samForwardButtonClicked('shadows3D_canvas')">前进</button>    </div>
+    <div id="shadows3D_canvas_equation_0_" class="equations_each">
+    $L$
+    </div>
+    <div id="shadows3D_canvas_equation_1_" class="equations_each">
+    $V_1$
+    </div>
+    <div id="shadows3D_canvas_equation_2_" class="equations_each">
+    $V_2$
+    </div>
+    <div id="shadows3D_canvas_equation_3_" class="equations_each">
+    $V_3$
+    </div>
+    <div id="shadows3D_canvas_equation_4_" class="equations_each">
+    $S$
+    </div>
+    <div id="shadows3D_canvas_equation_5_" class="equations_each">
+    $\vc{n}$
+    </div>
+    <div id="shadows3D_canvas_equation_6_" class="equations_each">
+    $\vc{d}_1$
+    </div>
+    <div id="shadows3D_canvas_equation_7_" class="equations_each">
+    $\vc{d}_2$
+    </div>
+    <div id="shadows3D_canvas_equation_8_" class="equations_each">
+    $\vc{d}_3$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="shadows3D_canvas_caption" class="ii_caption_box_regular">
+        <div id="shadows3D_canvas_caption_steps">
+            <div id="shadows3D_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 3.20：</span>
+            本插图展示如何计算投射到平面上的阴影。初始场景包含位于 $L$ 的光源（黄色圆）、顶点为 $V_i$ 的三角形以及地面；地面方程为 $\vc{n}\cdot(P-S)=0$。单击或点按<b>前进</b>开始演示。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="shadows3D_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.20：</span>
+            首先，从光源 $L$ 分别指向三角形各顶点 $V_i$，构造方向向量 $\vc{d}_i$。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="shadows3D_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.20：</span>
+            接着结合直线（从光源射向各顶点的射线）和平面的数学表示，利用点积计算交点；推导见插图下方。单击或点按<b>前进</b>显示阴影。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="shadows3D_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.20：</span>
+            最后显示阴影三角形。图中的光源位置可以移动，不过某些位置会产生难以预料的图像。把光源移到三角形下方尤其有意思：现有计算仍会生成一个阴影（有时称为反阴影），尽管这并不符合物理规律。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 3.20：</span>
+        最后显示阴影三角形。图中的光源位置可以移动，不过某些位置会产生难以预料的图像。把光源移到三角形下方尤其有意思：现有计算仍会生成一个阴影（有时称为反阴影），尽管这并不符合物理规律。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+    为计算阴影落在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>上的位置，需要为每个顶点构造一条射线。三条射线都从光源位置 $L$ 出发，指向各顶点的方向为 $\vc{d}_i = V_i - L$，即射线方向由 $L$ 到 $V_i$ 的线段确定。因此各射线的直线方程为
+
+<a id="auto_label_201"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        R_i(t) = L + t \vc{d}_i, \text{ 其中 } \vc{d}_i = V_i - L,\quad i\in \{1,2,3\}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.79)</span>
+</td></tr>
+</table>
+
+    真正要寻找的是这些射线“击中”平面的时刻，也就是同时满足直线方程 $R_i(t)$ 与平面方程 $\vc{n}\cdot(P-S)=0$ 的点。由于平面内的点 $P$ 满足 $\vc{n}\cdot(P-S)=0$，而我们又要求 $P$ 位于射线上，只需在平面方程中用 $R_i(t)$ 替换 $P$ 并化简：
+
+<a id="auto_label_202"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{array}{c}
+            \left.
+            \begin{array}{l}
+                R_i(t) = L + t \vc{d}_i \\
+                \vc{n}\cdot(P-S)=0
+            \end{array}
+            \right\} \Longrightarrow \vc{n}\cdot(R_i(t)-S) =0 \\
+                \Longleftrightarrow \\
+            \vc{n}\cdot(L + t \vc{d}_i-S) = 0 \\
+                \Longleftrightarrow \\
+            \vc{n}\cdot (L-S) + t (\vc{n}\cdot\vc{d}_i) = 0
+        \end{array}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.80)</span>
+</td></tr>
+</table>
+
+    这是关于 $t$ 的一次多项式，解如下。这里给 $t$ 加上下标 $i$，以明确表示每个三角形顶点都有一个解：
+
+<a id="auto_label_203"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        t_i = \frac{-\vc{n}\cdot (L-S)}{\vc{n}\cdot\vc{d}_i} =  \frac{\vc{n}\cdot (S-L)}{\vc{n}\cdot\vc{d}_i}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.81)</span>
+</td></tr>
+</table>
+
+    必须避免除以零，因此考察分母 $\vc{n}\cdot\vc{d}_i$。它仅在 $\vc{n} \perp \vc{d}_i$ 时为零，这很合理：若射线方向与平面平行，射线就不可能与平面相交；另一种可能是射线恰好位于平面内，此时有无穷多个解。不过，这意味着光源和三角形顶点都位于（地面）平面内，至少在现实中不大可能发生。
+    <br><br>
+    交点可按 $R_i(t_i) = L + t_i\vc{d}_i$ 计算，再由 $R_1$、$R_2$、$R_3$ 构成阴影三角形；<a href="ch03.html#fig_dp_shadows">交互式图解 3.20</a>正是这样生成的。
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_dp_followup_ray_tracing" onclick="samToggleClass(this, 'Chapter3_Section3.7')" style="background:#ffffff;">
+3.7 回到光线追踪</a>
+</div>
+<div id="Chapter3_Section3.7" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本章导论（<a href="ch03.html#sec_dp_introduction">第 3.1 节</a>）的<a href="ch03.html#fig_dp_ray_tracer">交互式图解 3.1</a>展示了一个称为光线追踪器的图形程序。掌握一些线性代数知识后，编写这类程序并不困难。光线追踪器的核心是一个可见性函数，用来判断一条射线能够“看到”哪个物体。
+
+<div class="float_right_canvas_div">
+<a id="fig_dp_tracer_example"></a>    <canvas id="raytracing_example_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+</div>
+
+右图给出了一个例子。光线追踪器先建立一个具有位置和观察方向的虚拟观察者，再从该位置沿该方向计算图像。观察位置就是右图中蓝色射线的起点。随后生成一组射线；最简单的做法是为成像<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>上的每个像素生成一条射线。光线追踪程序检查场景中的相关物体，判断穿过某像素的射线是否击中物体，并找出最近的物体。
+在<a href="ch03.html#fig_dp_tracer_example">图 3.21</a>中，射线击中了三个圆中的两个；由于黄色圆更近，该像素被着为黄色。上方像素对应的射线则击中绿色圆，因此该像素被着为绿色。若要生成阴影、反射和折射效果，还可以从黄色圆与射线的第一个交点继续发射更多射线。
+<br><br>
+本节给出两个与光线追踪有关的例子。第一个说明如何计算三维射线与三维球面的交点；第二个说明如何在已知曲面<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>时计算向量的反射。两个例子都以<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>为主要工具。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_204"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.12：</span>
+    <span class="definition_font_darker">射线与球面求交</span>
+    <br>        一个球面可由半径 $r$ 和球心 $C$ 定义。球面由所有到球心 $C$ 的距离等于半径 $r$ 的点 $P$ 构成，即
+
+<a id="auto_label_205"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \ln{P - C} = r.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.82)</span>
+</td></tr>
+</table>
+
+    如<a href="ch03.html#sec_dp_lines">第 3.6.1 节</a>所述，三维直线——这里也称射线——通常用参数 $t$ 表示，并具有原点或起点 $S$ 与方向 $\vc{d}$。射线的显式形式为（参见<a href="ch03.html#def_dp_parameterized_line" ontouchstart="samTouchDownPopup(this,'auto_label_105',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_105',4)" onmouseout="samHidePopup('auto_label_105')"onclick="samTouchClick(event)">定义 3.6</a>）
+
+<a id="auto_label_206"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        R(t) = S + t\vc{d}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.83)</span>
+</td></tr>
+</table>
+
+    若 $R(t)$ 与 $P$ 是同一点，则射线在该点处与球面相交。因此用射线方程 $R(t)$ 替换 $P$ 并化简，得到
+
+<a id="auto_label_207"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+        \ln{P - C} = r \\
+        \Longleftrightarrow \\
+        \ln{S + t\vc{d} - C} = r \\
+        \Longleftrightarrow \\
+        (S + t\vc{d} - C) \cdot (S + t\vc{d} - C)= r^2 \\
+        \Longleftrightarrow \\
+        t^2(\vc{d}\cdot\vc{d}) + 2t(\vc{d}\cdot(S-C)) + (S-C)\cdot(S-C)-r^2 = 0 \\
+        \Longleftrightarrow \\
+        at^2 + 2bt +c =0,
+    \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.84)</span>
+</td></tr>
+</table>
+
+    其中 $a=\vc{d}\cdot\vc{d}$、$b=\vc{d}\cdot(S-C)$、$c=(S-C)\cdot(S-C)-r^2$。这已经化为一个二次多项式，可解析求解：
+
+<a id="auto_label_208"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        t = \frac{-b \pm \sqrt{b^2 -ac}}{a}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.85)</span>
+</td></tr>
+</table>
+
+    若 $\vc{d}$ 已<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>，即 $\ln{\vc{d}}=1$，则 $t$ 表示沿射线从起点 $S$ 到球面交点的距离。不过还必须满足 $b^2 -ac \geq 0$；否则 $t$ 为复数，而射线上的虚数距离没有直接的几何含义。因此，当 $b^2-ac<0$ 时，射线不与球面相交。
+    方程至多有两个解 $t_1$、$t_2$，分别对应射线进入和离开球面的交点，即 $R(t_1)$ 和 $R(t_2)$。若 $t_1=t_2$，射线只在一点与球面相切。下面的<a href="ch03.html#fig_dp_circle_intersection">交互式图解 3.22</a>展示了这些情形。
+
+<div class="figurediv">
+<a id="fig_dp_circle_intersection"></a>
+    <canvas id="ray_circle_intersection_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="ray_circle_intersection_canvas_equation_0_" class="equations_each">
+    $S$
+    </div>
+    <div id="ray_circle_intersection_canvas_equation_1_" class="equations_each">
+    $\vc{d}$
+    </div>
+    <div id="ray_circle_intersection_canvas_equation_2_" class="equations_each">
+    $R(t_1)$
+    </div>
+    <div id="ray_circle_intersection_canvas_equation_3_" class="equations_each">
+    $R(t_2)$
+    </div>
+    <div id="ray_circle_intersection_canvas_equation_4_" class="equations_each">
+    $C$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="ray_circle_intersection_canvas_caption" class="ii_caption_box_regular">
+        <div id="ray_circle_intersection_canvas_caption_steps">
+            <div id="ray_circle_intersection_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 3.22：</span>
+            检验射线 $R(t) =  S + t\vc{d}$ 与圆是否相交。按住并拖动可改变射线方向和圆心。上面的推导最终得到一个二次多项式，至多有两个解 $t_1$ 和 $t_2$，它们给出两个交点 $R(t_1)$ 和 $R(t_2)$。若交点存在，图中分别用红色和绿色实心圆表示。请探索射线起点位于圆内时交点如何变化，并尝试让 $R(t_1)$ 与 $R(t_2)$ 尽可能接近。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 3.22：</span>
+        检验射线 $\hid{R(t) =  S + t\vc{d}}$ 与圆是否相交。按住并拖动可改变射线方向和圆心。上面的推导最终得到一个二次多项式，至多有两个解 $\hid{t_1}$ 和 $\hid{t_2}$，它们给出两个交点 $\hid{R(t_1)}$ 和 $\hid{R(t_2)}$。若交点存在，图中分别用红色和绿色实心圆表示。请探索射线起点位于圆内时交点如何变化，并尝试让 $\hid{R(t_1)}$ 与 $\hid{R(t_2)}$ 尽可能接近。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_dp_reflection_vector"></a>
+<div class="example_box">
+    <span class="definition_font">例 3.13：</span>
+    <span class="definition_font_darker">反射定律</span>
+    <br>        本章导论（<a href="ch03.html#sec_dp_introduction">第 3.1 节</a>）的图像中已经计算出球体上的反射画面。为实现这一效果，需要计算反射向量，而点积正可用于此。还需要反射定律：入射角等于反射角。<a href="ch03.html#fig_dp_reflection_vector">交互式图解 3.23</a>展示了三维向量的情形。
+
+<div class="figurediv">
+<a id="fig_dp_reflection_vector"></a>
+    <canvas id="reflection3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="reflection3D_canvas_equation_0_" class="equations_each">
+    $\vc{i}$
+    </div>
+    <div id="reflection3D_canvas_equation_1_" class="equations_each">
+    $\vc{n}$
+    </div>
+    <div id="reflection3D_canvas_equation_2_" class="equations_each">
+    $\vc{i}$
+    </div>
+    <div id="reflection3D_canvas_equation_3_" class="equations_each">
+    $\proj{\vc{n}}{\vc{i}}$
+    </div>
+    <div id="reflection3D_canvas_equation_4_" class="equations_each">
+    $-\proj{\vc{n}}{\vc{i}}$
+    </div>
+    <div id="reflection3D_canvas_equation_5_" class="equations_each">
+    $-\proj{\vc{n}}{\vc{i}}$
+    </div>
+    <div id="reflection3D_canvas_equation_6_" class="equations_each">
+    $\vc{r}$
+    </div>
+    <div id="reflection3D_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('reflection3D_canvas')">后退</button>        <button onclick="samResetButtonClicked('reflection3D_canvas')">重置</button>        <button onclick="samForwardButtonClicked('reflection3D_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="reflection3D_canvas_caption" class="ii_caption_box_regular">
+        <div id="reflection3D_canvas_caption_steps">
+            <div id="reflection3D_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 3.23：</span>
+            本插图说明：已知入射向量 $\vc{i}$ 和交点处的法向量 $\vc{n}$ 时，如何计算反射向量 $\vc{r}$。这里，入射射线 $\vc{i}$ 指向一个灰色点。单击或点按<b>前进</b>开始演示。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="reflection3D_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.23：</span>
+            入射射线与平面交点处的法向量 $\vc{n}$ 以黑色箭头表示。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="reflection3D_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.23：</span>
+            这一步只添加了一个半圆，以便更清楚地看出向量 $\vc{i}$ 和 $\vc{n}$ 所在的平面。移动视点（按住鼠标右键，或用双指滑动）即可验证。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="reflection3D_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.23：</span>
+            为计算反射向量，先平移入射向量 $\vc{i}$，使其起点落在交点处；本例中交点就是原点。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="reflection3D_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.23：</span>
+            接着用投影公式把 $\vc{i}$ 投影到 $\vc{n}$ 上，得到 $\proj{\vc{n}}{\vc{i}}$，即青色向量。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="reflection3D_canvas_caption_step6" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.23：</span>
+            将该投影向量取反，再与 $\vc{i}$ 相加。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="reflection3D_canvas_caption_step7" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.23：</span>
+            再加一次取反后的投影向量，即得到反射向量。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="reflection3D_canvas_caption_step8" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.23：</span>
+            这里反射向量 $\vc{r}$ 以红色表示。再次单击或点按<b>前进</b>，查看相加后构成反射向量 $\vc{r}$ 的各个向量。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="reflection3D_canvas_caption_step9" style='display: none'>
+            <span class="ii_caption_font">交互式图解 3.23：</span>
+            图中的橙色向量显示了构成红色反射向量 $\vc{r}$ 的各个加数。            <a href="ch03.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 3.23：</span>
+        本插图说明：已知入射向量 $\hid{\vc{i}}$ 和交点处的法向量 $\hid{\vc{n}}$ 时，如何计算反射向量 $\hid{\vc{r}}$。这里，入射射线 $\hid{\vc{i}}$ 指向一个灰色点。单击或点按<b>前进</b>开始演示。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+    已经从几何上看过反射向量如何构造（<a href="ch03.html#fig_dp_reflection_vector">交互式图解 3.23</a>），下面给出其数学表达式：
+
+<a id="auto_label_209"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{r} =& \vc{i} - \proj{\vc{n}}{\vc{i}} - \proj{\vc{n}}{\vc{i}} \\
+               =& \vc{i} - 2\proj{\vc{n}}{\vc{i}} \\
+               =& \vc{i} - 2\frac{\vc{i} \cdot \vc{n}}{\ln{\vc{n}}^2}\vc{n}.
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.86)</span>
+</td></tr>
+</table>
+
+    若 $\vc{n}$ 已<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>，即 $\ln{\vc{n}}=1$，上式可简化为
+
+<a id="auto_label_210"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{r} = \vc{i} - 2(\vc{i} \cdot \vc{n})\vc{n}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.87)</span>
+</td></tr>
+</table>
+
+    注意，$\vc{r}$ 必须位于 $\vc{i}$ 与 $\vc{n}$ 张成的同一<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内，因为 $2(\vc{i}\cdot\vc{n})$ 是标量，整个运算只是把 $\vc{n}$ 的数乘加到 $\vc{i}$ 上。
+    下面再证明入射角等于反射角，即 $[-\vc{i},\vc{n}] = [\vc{r},\vc{n}]$。注意 $\vc{i}$ 前的负号是必需的，因为 $\vc{i}$ 指向交点，而 $\vc{r}$ 背离交点。
+    为简单起见，设 $\vc{i}$ 和 $\vc{n}$ 都已<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>。于是 $\cos [-\vc{i},\vc{n}] = -\vc{i} \cdot \vc{n}$。反射向量 $\vc{r}$ 与法向量 $\vc{n}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>可表示并化简如下。
+
+<a id="auto_label_211"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \cos [\vc{r},\vc{n}]
+            =&  \vc{r} \cdot \vc{n} \\
+            =& (\vc{i} - 2(\vc{i} \cdot \vc{n})\vc{n})\cdot \vc{n} \\
+            =& \vc{i}\cdot \vc{n}  - 2(\vc{i} \cdot \vc{n}) \underbrace{(\vc{n}\cdot \vc{n})}_{=1} \\
+            =& \vc{i}\cdot \vc{n}  - 2(\vc{i} \cdot \vc{n}) \\
+            =& - (\vc{i} \cdot \vc{n})
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(3.88)</span>
+</td></tr>
+</table>
+
+    可见，入射角与反射角的余弦相同。由于点积只定向量间最小的非负夹角，而余弦函数在 $0$ 到 $\pi$ 上具有唯一性，两个角也必然相等。对任意长度的入射向量和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>也可证明这一结论，留作练习。
+    </div>
+
+
+</div>
+
+<div id="popupterm_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_basis')">
+<b>术语提示：</b><br>
+    基是向量空间中一组线性无关且张成整个空间的向量。
+    若基为 $\{\vc{e}_1,\vc{e}_2,\vc{e}_3\}$，则空间中的任意向量 $\vc{v}$ 都可由三个数 $(x,y,z)$ 表示，使得 $\vc{v} = x\vc{e}_1 +y\vc{e}_2 +z\vc{e}_3$。基常常省略不写，此时可记作 $\vc{v} = (x,y,z)$。为了区分不同向量的分量，也可记作 $\vc{v}=(v_x,v_y,v_z)$、$\vc{u}=(u_x,u_y,u_z)$。
+</div>
+<div id="popupterm_cauchy-schwarz_inequality" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_cauchy-schwarz_inequality')">
+<b>术语提示：</b><br>
+柯西—施瓦茨不等式指出，对 $\R^n$ 中的向量有 $(\vc{u} \cdot \vc{v})^2 \leq \ln{\vc{u}}^2\,\ln{\vc{v}}^2$。
+</div>
+<div id="popupterm_domain" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_domain')">
+<b>术语提示：</b><br>
+    映射 $F$ 是记作 $F: N  \rightarrow M$ 的规则，它把集合 $N$ 中的每个元素对应到集合 $M$ 中的一个元素。这里 $N$ 称为<i>定义域</i>。
+</div>
+<div id="popupterm_dot_product" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_dot_product')">
+<b>术语提示：</b><br>
+    点积又称数量积，是一个标量，记作 $\vc{u}\cdot \vc{v}$：
+    
+<a id="auto_label_2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u}\cdot \vc{v} = \left\{
+        \begin{array}{ll}
+            \ln{\vc{u}}\ \ln{\vc{v}} \cos[\vc{u},\vc{v}], & \text{若 } \vc{u}\neq \vc{0} \text{ 且 } \vc{v}\neq \vc{0}\\
+            0, & \text{若 } \vc{u}=\vc{0} \text{ 或 } \vc{v}=\vc{0},
+        \end{array}
+        \right.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+    其中 $[\vc{u},\vc{v}]$ 是 $\vc{u}$ 与 $\vc{v}$ 之间的最小夹角。
+    $\vc{u} \cdot \vc{v} = 0$ 当且仅当两向量正交（垂直）。
+    还有 $\vc{u} \cdot \vc{v}>0 \Leftrightarrow 0 < [\vc{u},\vc{v}] < \pi/2$，以及
+    $\vc{u} \cdot \vc{v}<0 \Leftrightarrow \pi/2 < [\vc{u},\vc{v}] \leq \pi$。
+    <br>
+    在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，$\vc{u}\cdot\vc{v} = \sum_{i=1}^{n} u_i v_i$，其中 $n$ 是空间的维数。例如在三维空间中，$\vc{u}\cdot\vc{v} = u_xv_x + u_yv_y +u_zv_z$。
+ </div>
+<div id="popupterm_gaussian_elimination" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_gaussian_elimination')">
+<b>术语提示：</b><br>
+高斯消元法通过逐行消去未知量，把线性方程组化为阶梯形；随后通过回代求出主元变量，并在存在自由变量时用它们表示通解。
+</div>
+<div id="popupterm_line" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_line')">
+<b>术语提示：</b><br>
+    在参数形式下，直线由起点 $S$、方向向量 $\vc{d}$ 和标量参数 $t$ 定义。直线上的任意点都可由直线方程
+    $P(t) = S + t\vc{d}$ 得到。这种表示适用于任意维数。
+    <br>
+    在隐式形式下，直线由一点 $S$ 和法向量 $\vc{n}$ 定义。对直线上的任意点 $P$，都有 $\vc{n}\cdot (P-S) = 0$。这种表示只适用于二维空间。
+</div>
+<div id="popupterm_linear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear')">
+<b>术语提示：</b><br>
+“线性”表示有关对象与运算保持加法和数乘结构。映射 $F$ 是线性的，当且仅当 $F(\vc{u}+\vc{v})=F(\vc{u})+F(\vc{v})$ 且 $F(k\vc{v})=kF(\vc{v})$。线性方程组只含未知量的一次项与常数项。
+</div>
+<div id="popupterm_normalize" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_normalize')">
+<b>术语提示：</b><br>
+由向量 $\vc{v}$ 得到归一化向量 $\vc{u}$ 的方法如下：
+
+<a id="auto_label_7"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{u} = \frac{1}{\ln{\vc{v}}}\vc{v}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+归一化向量的长度为 $1$，即 $||\vc{u}||=1$，因此也称单位向量。
+</div>
+<div id="popupterm_normal" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_normal')">
+<b>术语提示：</b><br>
+法向量 $\vc{n}$ 是二维直线和三维平面隐式形式的一部分。平面方程为
+
+<a id="auto_label_8"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{n}\cdot (P-S)=0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+其中 $\vc{n}$ 与平面正交，$P$ 是平面上任意一点，$S$ 是平面上的已知点。
+类似地，直线可写成 $\vc{n}\cdot (P-S)=0$，其中 $\vc{n}$ 与直线正交，$P$ 是直线上任意一点，$S$ 是直线上的一个特定点。平面也可写成 $ax+by+cz+d=0$，直线则可写成 $ax+by+c=0$。
+</div>
+<div id="popupterm_orthogonal" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_orthogonal')">
+<b>术语提示：</b><br>
+    例如，两条直线相交成直角时，称它们彼此正交。
+    两个向量的夹角为 $90^\circ$ 或 $\pi/2$ 弧度，即 $[\vc{u},\vc{v}]=\pi/2$ 时，称它们正交，也记作 $\vc{u} \perp \vc{v}$。这里“正交”与“垂直”含义相同。
+    两个向量正交时，它们的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>为零，即 $\vc{u}\cdot\vc{v}=0$。
+    正交矩阵 $\mx{B}$ 是列向量构成一个标准正交<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>的方阵。
+</div>
+<div id="popupterm_orthogonal_projection" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_orthogonal_projection')">
+<b>术语提示：</b><br>
+直观地说，正交投影把向量分解为沿投影方向的分量和与该方向正交的分量。
+<br>
+严格地说，若 $\vc{v}$ 为非零向量，则 $\vc{u}$ 在 $\vc{v}$ 上的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>投影记作 $\proj{\vc{v}}{\vc{u}}$，定义为
+
+<a id="auto_label_9"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \proj{\vc{v}}{\vc{u}} = \frac{\vc{u} \cdot \vc{v}}{ \ln{\vc{v}}^2 } \vc{v}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+    残差 $\vc{u}-\proj{\vc{v}}{\vc{u}}$ 与 $\vc{v}$ 正交。若 $\ln{\vc{v}}=1$，即 $\vc{v}$ 已<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>，投影公式可简化为
+    $\proj{\vc{v}}{\vc{u}} = (\vc{u} \cdot \vc{v})\vc{v}$。
+</div>
+<div id="popupterm_orthonormal_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_orthonormal_basis')">
+<b>术语提示：</b><br>
+    $n$ 维标准正交基由 $n$ 个基向量 $\vc{e}_i$ 构成，并满足：当 $i\neq j$ 时 $\vc{e}_i\cdot \vc{e}_j=0$，当 $i=j$ 时 $\vc{e}_i\cdot \vc{e}_j=1$。标准基就是标准正交基。
+    在二维空间中，$\vc{e}_1\cdot\vc{e}_2=$$(1,0)\cdot(0,1)=0$ 且 $\vc{e}_i\cdot\vc{e}_i=1$，所以这一点显然成立。
+</div>
+<div id="popupterm_parallelogram" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_parallelogram')">
+<b>术语提示：</b><br>
+平行四边形是两组对边分别等长的四边形（有四个顶点的多边形）。其两组对角分别相等，两组对边也分别平行。
+</div>
+<div id="popupterm_plane" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_plane')">
+<b>术语提示：</b><br>
+在参数形式（也称显式形式）下，平面方程为 $P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2$，
+其中 $S$ 是平面内一点，$\vc{d}_1$ 和 $\vc{d}_2$ 是平面内两个不平行的非零向量。改变参数 $t_1$ 和 $t_2$，可到达平面上的任意点 $P(t_1,t_2)$。
+<br>
+在隐式形式下，平面方程为 $\vc{n}\cdot(P-S)=0$，其中 $\vc{n}$ 是平面的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>，$S$ 是平面内一点。当且仅当点 $P$ 位于该平面内时，等式左边等于 $0$。
+</div>
+<div id="popupterm_projection" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_projection')">
+<b>术语提示：</b><br>
+投影是把向量空间映到某个子空间、并使该子空间中的向量保持不变的映射，因此连续投影两次与投影一次的结果相同。例如，把三维点正交投影到平面，就是将它映到平面上距它最近的点。
+</div>
+<div id="popupterm_triangle_inequality" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_triangle_inequality')">
+<b>术语提示：</b><br>
+    三角不等式指出，对 $\R^n$ 中的向量有 $\ln{\vc{u} + \vc{v}} \leq \ln{\vc{u}} + \ln{\vc{v}}$。
+</div>
+<div id="popupterm_unit_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_unit_vector')">
+<b>术语提示：</b><br>
+单位向量 $\vc{u}$ 是长度为 $1$ 的向量，即 $||\vc{u}||=1$。由一个向量生成单位向量的过程称为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>，因此单位向量也常称为归一化向量。
+要由任意非零向量 $\vc{v}$ 得到单位向量，只需除以其长度：$\vc{u} = \frac{1}{\ln{\vc{v}}}\vc{v}$。
+</div>
+<div id="popupterm_vector_addition" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_vector_addition')">
+<b>术语提示：</b><br>
+    两个向量 $\vc{u}$ 与 $\vc{v}$ 相加会形成一个新向量，记作 $\vc{u}+\vc{v}$。
+    可平移 $\vc{u}$，使其起点落在 $\vc{v}$ 的端点上；也可反过来操作，因为向量加法<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_commutativity',2)" onmouseout="samHidePopup('popupterm_commutativity')" onclick="void(0)">满足交换律</span>，即 $\vc{u}+\vc{v} = \vc{v}+\vc{u}$。
+</div>
+<div id="popupterm_length" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_length')">
+<b>术语提示：</b><br>
+    向量 $\vc{v}$ 的长度记作 $\ln{\vc{v}}$。在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，长度的平方为 $\ln{\vc{v}}^2 = \vc{v}\cdot\vc{v}$，即 $\ln{\vc{v}} = \sqrt{\vc{v}\cdot\vc{v}}$。
+    例如，对三维向量可化简为 $\ln{\vc{v}} = \sqrt{v_x^2 + v_y^2 + v_z^2}$。
+</div>
+<div id="popupterm_distance" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_distance')">
+<b>术语提示：</b><br>
+两点 $P$、$Q$ 之间的欧氏距离等于位移向量 $\overrightarrow{PQ}=Q-P$ 的长度，即 $d(P,Q)=\ln{Q-P}$。
+</div>
+<div id="popupterm_vector_product" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_vector_product')">
+<b>术语提示：</b><br>
+    两个三维向量 $\vc{u}$ 与 $\vc{v}$ 的向量积（叉积）是另一个三维向量，记作 $\vc{u} \times \vc{v}$。它同时与 $\vc{u}$、$\vc{v}$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>，长度为 $\ln{\vc{u}}\ln{\vc{v}}\sin [\vc{u},\vc{v}]$；向量 $\vc{u}$、$\vc{v}$ 与 $\vc{u} \times \vc{v}$ 具有正<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orientation',2)" onmouseout="samHidePopup('popupterm_orientation')" onclick="void(0)">定向</span>。
+    在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，叉积可简化为
+    $\vc{u} \times \vc{v} = (u_y v_z - u_z v_y, \, u_z v_x - u_x v_z, \, u_x v_y- u_y v_x)$.
+</div>
+<div id="popupterm_zero_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_zero_vector')">
+<b>术语提示：</b><br>
+    零向量 $\vc{0}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $0$。给定一点 $P$，可写成 $\vc{0}=\overrightarrow{PP}$。
+ </div>
+
+<br><br>
+<div>
+    <table style="width:100%">
+    <tr>
+        <td align="left">
+            <a href="../ch02_vectors/ch02.html">第 2 章：向量（上一章）</a>   <!-- prev chapter -->
+        </td>
+        <td align="right">
+            <a href="../ch04_vectorproduct/ch04.html">第 4 章：向量积（下一章）</a>   <!-- next chapter -->
+        </td>
+    </tr>
+    </table>
+</div>
+<div class="center"><img border="0" src="../images/endofchapter_gray.png"></div>
+</div>
+</body>
+</html>

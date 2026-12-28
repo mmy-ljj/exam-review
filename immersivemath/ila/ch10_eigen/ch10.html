@@ -1,0 +1,4273 @@
+<html lang="zh-CN"><head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <!--<meta name="viewport"/>-->
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=1"/>-->
+    <title>第 10 章：特征值与特征向量（沉浸式线性代数）</title>
+    <!-- load our own css files -->
+    <link rel="stylesheet" href="../css/la.css" type="text/css" />
+    <!-- set up MathJax -->
+    <script type="text/x-mathjax-config">
+    MathJax.Hub.Config(
+    {
+        menuSettings: { locale: "zh-hans" },
+        tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+        TeX:
+        {
+            Macros:
+            {
+                vc:     ["\\mathbf{#1}",1],
+                pvec:   ["\\overrightarrow{#1}",1],
+                mx:     ["\\mathbf{#1}",1],
+                invmx:  ["\\mathbf{#1}^{-1}",1],
+                inv:    ["{#1}^{-1}",1],
+                det:    ["\\operatorname{det}",0],
+                adj:    ["\\operatorname{adj}",0],
+                rank:   ["\\operatorname{rank}",0],
+                colrank:["\\operatorname{colrank}",0],
+                rowrank:["\\operatorname{rowrank}",0],
+                nullity:   ["\\operatorname{nullity}",0],
+                ln:     ["\\|#1\\|",1],
+                T:      ["\\mathrm{T}",0],
+                R:      ["\\mathbb{R}",0],
+                abs:    ["|#1|",1],
+                proj:   ["\\mathcal{P}_{#1}#2",2],
+                hid:    ["\\class{hidden}{#1}",1],
+                bs:     ["\\!\\!\\!\\!\\!\\!"],
+                bstwo:  ["\\!\\!"],
+                bstre:  ["\\!\\!\\!"],
+                bsfyra: ["\\!\\!\\!\\!"],
+                bsfem:  ["\\!\\!\\!\\!\\!"],
+                bfm:    ["\\!\\!\\!\\!\\!"],
+                spc:    ["\\,\\,\\,\\,"],
+                tr:     ["\\mathrm{tr}"],
+            }
+        }
+    });
+    MathJax.Hub.Config(
+    {
+        "HTML-CSS": {availableFonts: ["TeX"]},
+        MMLorHTML: {prefer: "HTML"},
+        extensions: ["TeX/color.js", "TeX/cancel.js"],
+    });
+    MathJax.Hub.Register.StartupHook("End",function ()
+    {
+        gHasLoaded--;
+        if(gHasLoaded <= 0) document.getElementById("loading_div").style.display = "none";
+        console.log("MathJax has loaded....ok");
+        samResizeAllCanvases(false);
+    });
+    </script>
+    <script type="text/javascript" src="../../mathjax/MathJax.js?config=TeX-AMS-MML_SVG-full"> </script>
+    <script src="../javascript/samtimer.js"></script>
+    <script src="../javascript/samdraw.js"></script>
+    <script src="../javascript/samcamera.js"></script>
+    <script src="../javascript/samillustration3d.js"></script>
+    <script src="../javascript/samillustration3d_helper2d.js"></script>
+    <script src="../javascript/samillustration3d_helper3d.js"></script>
+    <script src="../javascript/samobject.js"></script>
+    <script src="../javascript/samhelper.js"></script>
+    <script src="../javascript/samgame2d.js"></script>
+    <script src="../javascript/samtextwindow.js"></script>
+    <script src="../javascript/vec.js"></script>
+    <script src="ch10_init.js"></script>
+    <script src="chapter10megainit.js"></script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-67249736-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+<body onload="fChapter10MegaInit()" onresize="samResizeAllCanvases(true)" oncontextmenu="return false;" onmousemove="bodyHTMLMoveMove()" onwheel="bodyHTMLMoveMove()">
+<span class="copyright_style">&copy; 2015-2020 Jacob Str&ouml;m、Kalle &Aring;str&ouml;m 与 Tomas Akenine-M&ouml;ller</span>
+<div style="clear: both;"></div>
+<div id="loading_div" class="loadscreen">
+    <p align="right">正在加载并构建本章……</p>
+</div>
+<div style ="margin-left: 10%; margin-right: 10%"><div id="auto_label_553" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_553')">
+<b>定理 7.10：</b><br>对任意方阵 $\mx{A}$，下列命题彼此等价：
+    \begin{equation}
+        \begin{array}{ll}
+        (i)    &  \spc \mx{A} \spc\text{的列向量构成一组基}  \\ 
+        (ii)    &  \spc \mx{A} \spc\text{的行向量构成一组基}  \\ 
+        (iii)    &  \spc\text{矩阵方程} \spc \mx{A} \vc{x} = 0 \spc\text{只有零解} \spc \vc{x}=0 \\ 
+        (iv)    &  \spc\text{对每个} \spc \vc{y}\spc\text{，矩阵方程}\spc \mx{A} \vc{x} = \vc{y} \spc\text{都有解} \\ 
+        (v)    &  \spc\text{矩阵} \spc \mx{A} \spc\text{可逆}  \\ 
+        (vi)    &  \spc\det \mx{A} \neq 0 \\ 
+        \end{array}
+    \end{equation}
+</div>
+<div id="auto_label_822" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_822')">
+<b>定理 10.3：</b><br>矩阵 $\mx{A}$ 可对角化，当且仅当存在一组由特征向量构成的基。此外，在分解
+$ \mx{A} = \mx{V} \mx{D} \mx{V}^{-1}$ 中，$\mx{V}$ 的各列是特征向量，而对角矩阵 $\mx{D}$ 的相应对角元素就是对应的特征值。
+</div>
+<div id="auto_label_823" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_823')">
+<b>定理 10.4：</b><br>若 $n \times n$ 矩阵 $\mx{A}$ 有 $n$ 个互不相同的特征值，则 $\mx{A}$ 可对角化。此外，分别对应于不同特征值的 $n$ 个特征向量必定线性无关。
+</div>
+<div id="auto_label_824" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_824')">
+<b>定理 10.8：</b><br>对称矩阵 $\mx{A}$ 总存在正交矩阵 $\mx{U}$ 和对角矩阵 $\mx{D}$，使
+\begin{equation}
+\mx{A} = \mx{U} \mx{D} \mx{U}^{-1}  = \mx{U} \mx{D} \mx{U}^{T} . 
+\end{equation}
+换言之，可以用一组标准正交特征向量基将其对角化。
+</div>
+<div id="auto_label_825" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_825')">
+<b>定理 10.7：</b><br>对称矩阵 $\mx{A}$ 的特征值均为实数。
+</div>
+<div id="auto_label_826" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_826')">
+<b>定理 10.9：正定性与特征值</b><br>对称实 $n \times n$ 矩阵 $\mx{A}$ 满足：
+    \begin{align}
+        \begin{array}{ll}
+        &(1) & \text{正定，当且仅当所有特征值都为正} \\ 
+        &(2) & \text{半正定，当且仅当所有特征值都非负} \\ 
+        &(3) & \text{负定，当且仅当所有特征值都为负} \\ 
+        &(4) & \text{半负定，当且仅当所有特征值都非正} \\ 
+        &(5) & \text{不定，当且仅当既有正特征值又有负特征值} \\ 
+        \end{array}
+    \end{align}
+    </div>
+<div id="auto_label_827" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_827')">
+<b>式 (10.68)：</b><br>\begin{equation}
+s^2 = \frac{\vc{w}^\T \mx{D} \vc{w}}{\vc{w}^\T \vc{w}}.
+\end{equation}
+</div>
+<div id="auto_label_679" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_679')">
+<b>定理 8.8：维数定理</b><br>        对具有 $n$ 列的 $m\times n$ 矩阵 $\mx{A}$，有
+    \begin{equation}
+        \rank(\mx{A}) + \nullity(\mx{A}) = n.
+    \end{equation}
+    </div>
+<div id="auto_label_681" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_681')">
+<b>定理 8.9：</b><br>    $m\times n$ 矩阵 $\mx{A}$ 的秩，是使某个 $r\times r$ 子式不为零的最大整数 $r$。
+    </div>
+<div id="auto_label_828" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_828')">
+<b>定义 10.4：</b><br>若存在可逆矩阵 $\mx{V}$ 和对角矩阵 $\mx{D}$，使
+\begin{equation}
+\mx{A} = \mx{V} \mx{D} \mx{V}^{-1} .
+\end{equation}
+则称矩阵 $\mx{A}$ 可对角化。
+</div>
+<div id="auto_label_543" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_543')">
+<b>定理 7.1：行列式的性质</b><br>
+    \begin{equation}
+        \begin{array}{llr}
+        (iv)    &  \begin{vmatrix} \ldots & \vc{0} & \ldots \end{vmatrix}
+ =  0                  & \spc\text{（有一列为零则行列式为零）}  \\ 
+        (v)    &  \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_j & \ldots  \end{vmatrix}
+ =  - 
+         \begin{vmatrix} \ldots & \vc{a}_j & \ldots & \vc{a}_i & \ldots  \end{vmatrix}
+                    & \spc\text{（交换两列）}  \\ 
+        (vi)    &  \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_j & \ldots  \end{vmatrix}
+ = 
+ \begin{vmatrix} \ldots & \vc{a}_i+\lambda \vc{a}_j & \ldots & \vc{a}_j & \ldots  \end{vmatrix}
+ 
+                    & \spc\text{（把一列的倍数加到另一列）}  \\ 
+        (vii)    & \det( \mx{A}) =     \det( \mx{A}^\T)                  & \spc\text{（转置）}  \\ 
+        (viii)    & \det( \mx{A} \mx{B}) =     \det( \mx{A})  \det( \mx{B})                  & \spc\text{（乘积）}  \\ 
+        (ix)    & \det( \mx{A}^{-1}) =     \frac{1}{\det( \mx{A})}              & \spc\text{（逆矩阵）}  \\ 
+        \end{array}
+    \end{equation}
+</div>
+<div id="auto_label_829" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_829')">
+<b>式 (10.125)：</b><br>\begin{equation}
+        \begin{cases}
+        \begin{array}{rrrl}
+x_1(t) =  a_1 r_{11} \sin( \sqrt{-\lambda_1} t + \phi_1) + a_2 r_{12} \sin( \sqrt{-\lambda_2} t + \phi_2) + a_3 r_{13} \sin( \sqrt{-\lambda_3} t + \phi_3), \\ 
+x_2(t) =  a_1 r_{21} \sin( \sqrt{-\lambda_1} t + \phi_1) + a_2 r_{22} \sin( \sqrt{-\lambda_2} t + \phi_2) + a_3 r_{23} \sin( \sqrt{-\lambda_3} t + \phi_3), \\ 
+x_3(t) =  a_1 r_{31} \sin( \sqrt{-\lambda_1} t + \phi_1) + a_2 r_{32} \sin( \sqrt{-\lambda_2} t + \phi_2) + a_3 r_{33} \sin( \sqrt{-\lambda_3} t + \phi_3). \\ 
+        \end{array}
+    \end{cases}
+\end{equation}
+</div>
+<div id="auto_label_830" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_830')">
+<b>式 (10.124)：</b><br>\begin{equation}
+        \begin{cases}
+        \begin{array}{rrrl}
+z_1(t) =  a_1 \sin( \sqrt{-\lambda_1} t + \phi_1), \\ 
+z_2(t) =  a_2 \sin( \sqrt{-\lambda_2} t + \phi_2), \\ 
+z_3(t) =  a_3 \sin( \sqrt{-\lambda_3} t + \phi_3).
+        \end{array}
+    \end{cases}
+\end{equation}
+</div>
+<div id="auto_label_831" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_831')">
+<b>式 (10.127)：</b><br>\begin{equation}
+        \begin{cases}
+        \begin{array}{rrrl}
+\dot{z}_1(t) =  a_1 \sqrt{-\lambda_1}\cos( \sqrt{-\lambda_1} t + \phi_1), \\ 
+\dot{z}_2(t) =  a_2 \sqrt{-\lambda_1}\cos( \sqrt{-\lambda_2} t + \phi_2), \\ 
+\dot{z}_3(t) =  a_3 \sqrt{-\lambda_1}\cos( \sqrt{-\lambda_3} t + \phi_3).
+        \end{array}
+    \end{cases}
+\end{equation}
+</div>
+
+<a id="ch_eig">
+<h1>第 10 章：特征值与特征向量</h1>
+</a>
+<hr class="hr_big_shadow">
+<br>
+
+<div id="menu_button" class="menu_class">
+    <input type="button" class="roundmenubutton" value="菜单" onclick="samToggleMainMenu('menu', 'menu_button')">
+</div>
+<form action="http://graphics.cs.lth.se/" method="get">
+<div id="menu" style="display:none" class="menu_class">
+        <input type="submit" class="mymenubutton" value="目录" formaction="../tableofcontents.html">
+        <input type="submit" class="mymenubutton" value="上一章" formaction="../ch09_linear_mappings/ch09.html">
+        <input type="submit" class="mymenubutton" value="下一章" formaction="../ch00_preface/preface.html">
+        <input type="submit" class="mymenubutton" value="报告问题" formaction="mailto:immersivemath@gmail.com?Subject=%E3%80%8A%E6%B2%89%E6%B5%B8%E5%BC%8F%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E3%80%8B%E6%94%B9%E8%BF%9B%E5%BB%BA%E8%AE%AE" target="_top">
+        <input type="button" class="mymenubutton" value="关闭菜单" onclick="samToggleMainMenu('menu_button', 'menu')">
+</div>
+</form>
+<input type="button" onclick="samToggleDivObject(this, 'table_of_contents', '本章目录', '隐藏本章目录');" value="本章目录">
+<br>
+<div id="table_of_contents" class="ii_caption_box" style="display:none">
+
+<a href="ch10.html#sec_eig_introduction">
+<h4>10.1 引言</h4>
+</a>
+<a href="ch10.html#sec_eig_definition">
+<h4>10.2 特征值与特征向量</h4>
+</a>
+<a href="ch10.html#sec_eig_calculation">
+<h4>10.3 计算特征值与特征向量</h4>
+</a>
+<a href="ch10.html#sec_eig_diagonalization">
+<h4>10.4 对角化</h4>
+</a>
+<a href="ch10.html#sec_eig_diagonalization_symmetry">
+<h4>10.5 对称矩阵的对角化</h4>
+</a>
+<a href="ch10.html#sec_eig_example_elongation2">
+<h4>10.6 线性映射下向量的最大伸长倍数</h4>
+</a>
+<a href="ch10.html#sec_eig_miscellaneous">
+<h4>10.7 关于特征值与特征向量的其他结论</h4>
+</a>
+<a href="ch10.html#sec_eig_applications">
+<h4>10.8 特征值与特征向量的用途</h4>
+</a>
+<a href="ch10.html#sec_eig_outlook">
+<h4>10.9 展望</h4>
+</a>
+</div>
+<br>
+
+
+<div class="section_style">
+<a id="sec_eig_introduction" onclick="samToggleClass(this, 'Chapter10_Section10.1')" style="background:#ffffff;">
+10.1 引言</a>
+</div>
+<div id="Chapter10_Section10.1" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本章将介绍方阵的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>。这些概念用途广泛，例如帮助理解并直观呈现<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>、分析机械结构的稳定性、求解微分方程组、识别图像、解释并可视化二次方程，以及进行图像分割。先从两个例子开始。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_example_eigenfaces"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.1：</span>
+    <span class="definition_font_darker">特征脸</span>
+    <br> 
+识别图像中人脸的方法有很多。当前最先进的方法通常采用深度学习，而<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数正是其中的重要组成部分。理解和压缩人脸图像的一种经典方法，是使用所谓的“特征脸”。<a href="ch10.html#fig_eigenfaces">交互式图解 10.1</a>展示了如何仅用两个参数生成新的人脸。只要给定两个数，就可以合成图中所示的一系列人脸图像。因此，这项技术可用于<i>合成</i>新图像；由于每幅新图像只需存储两个数，也可将其视为一种<i>图像压缩</i>方法。
+它还可用于<i>图像理解</i>：对一幅新图像，可以计算其对应坐标 $(x_1,x_2)$。$\R^2$ 中的不同区域可对应微笑、张嘴等不同面部状态。
+
+<div class="figurediv">
+<a id="fig_eigenfaces"></a>
+    <canvas id="eigen_linear_combination_of_images" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="eigen_linear_combination_of_images_caption" class="ii_caption_box_regular">
+        <div id="eigen_linear_combination_of_images_caption_steps">
+            <div id="eigen_linear_combination_of_images_caption_step1" >
+            <span class="ii_caption_font">交互式图解 10.1：</span>
+            左：两个坐标 $(x_1,x_2)$ 指定输入。右：映射 $(x_1,x_2) \mapsto \vc{O} + x_1 \vc{E}_1 + x_2 \vc{E}_2$ 的结果，
+    其中 $\vc{O}$ 是平均图像，$\vc{E}_1$ 和 $\vc{E}_2$ 是前两个特征脸。移动黑色圆点，观察输出如何变化。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 10.1：</span>
+        左：两个坐标 $\hid{(x_1,x_2)}$ 指定输入。右：映射 $\hid{(x_1,x_2) \mapsto \vc{O} + x_1 \vc{E}_1 + x_2 \vc{E}_2}$ 的结果，
+    其中 $\hid{\vc{O}}$ 是平均图像，$\hid{\vc{E}_1}$ 和 $\hid{\vc{E}_2}$ 是前两个特征脸。移动黑色圆点，观察输出如何变化。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+平均图像 $\vc{O}$ 与两个特征脸 $\vc{E}_1$、$\vc{E}_2$ 如下所示。
+<div class = "center">
+    <img border="0" src="O.png" width="82">
+    <img border="0" src="E1.png" width="82">
+    <img border="0" src="E2.png" width="82">
+</div>
+用于生成 $\vc{O}$、$\vc{E}_1$ 和 $\vc{E}_2$ 的图像见<a href="ch10.html#fig_allfaces">图 10.2</a>。等我们进一步了解<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>后，<a href="ch10.html#eig_example_eigenfaces2">例 10.18</a>会更详细地解释这一过程。简言之，先用<a href="ch10.html#fig_allfaces">图 10.2</a>中的图像计算平均图像 $O$ 和协方差矩阵，再取协方差矩阵中对应于两个最大<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>的两个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，作为 $\vc{E}_1$ 和 $\vc{E}_2$。
+
+<div class="figurediv">
+<a id="fig_allfaces"></a>
+<div class="center"><img border="0" src="allfaces.png" width="492"></div>
+    <div class="ii_caption_box_container">
+        <div id="auto_label_832_caption" class="ii_caption_box_regular">
+        <div id="auto_label_832_caption_steps">
+            <div id="auto_label_832_caption_step1" >
+            <span class="ii_caption_font">交互式图解 10.2：</span>
+            这 23 幅图像用于计算<a href="ch10.html#fig_eigenfaces">交互式图解 10.1</a>所采用的基。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 10.2：</span>
+        这 23 幅图像用于计算交互式图解 10.1 所采用的基。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_example_pagerank"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.2：</span>
+    <span class="definition_font_darker">PageRank</span>
+    <br>Google 如何为网页排名？
+本例考察一个简化的网页排名模型。核心思想是：如果许多网页——尤其是排名较高的网页——都链接到某个网页，那么该网页的排名就应更高。这是一个递归问题：要计算一个网页的排名，就需要知道其他网页的排名。也可以把它理解为：一个人从某个主页出发，随机单击页面上的链接；经过一段随机浏览后，页面排名就是此人出现在相应主页上的概率。为让所有主页彼此连通，再规定以一个较小概率（例如 $15\%$）直接跳转到任意随机主页。下面看一个玩具示例。
+设互联网只有四个主页：1—“沉浸式数学”，2—“<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数”，3—“布尔代数”，4—“无聊代数”。
+<div class = "center">
+    <img border="0" src="www_zh.svg" width="400" alt="四个网页之间的链接关系">
+</div>
+图中的箭头表示各主页之间的链接。
+设访问各主页的概率由向量 $\vc{v} = \begin{pmatrix} v_1 \\ v_2 \\ v_3 \\ v_4 \end{pmatrix}$ 给出，其中 $v_i$ 表示位于第 $i$ 个主页的概率。若在当前主页的链接中随机选择一个，下一步访问各主页的概率便为 $ \vc{w} = \mx{A} \vc{v}$，
+其中转移矩阵 $\mx{A}$ 为
+
+<a id="auto_label_833"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = 
+\begin{pmatrix}
+0 & 1 & 1/2 & 1 \\
+1/2 & 0 & 1/2 & 0 \\
+1/2 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0
+\end{pmatrix} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.1)</span>
+</td></tr>
+</table>
+
+第一列有两个非零元素。若当前位于主页 $1$，便有两个链接：一个指向主页 2，另一个指向主页 3。因此，下一步到达主页 2 和主页 3 的概率各为 $0.5$。类似地，第 $j$ 列的元素由主页 $j$ 上的链接决定。
+在网页排名问题中，通常还会这样修正概率：以较小概率（例如 $0.15$）等概率随机选择任一主页，以概率 $0.85$ 按照页面链接选择下一主页。于是转移矩阵变为
+
+<a id="auto_label_834"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{B} = 
+0.15 
+\begin{pmatrix}
+1/4 & 1/4 & 1/4 & 1/4 \\
+1/4 & 1/4 & 1/4 & 1/4 \\
+1/4 & 1/4 & 1/4 & 1/4 \\
+1/4 & 1/4 & 1/4 & 1/4 
+\end{pmatrix} 
++ 0.85
+\begin{pmatrix}
+0 & 1 & 1/2 & 1 \\
+1/2 & 0 & 1/2 & 0 \\
+1/2 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0
+\end{pmatrix} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.2)</span>
+</td></tr>
+</table>
+
+网页排名与满足下式的所谓平稳概率向量 $\vc{p}$ 有关：
+
+<a id="auto_label_835"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{B} \vc{p } = \vc{p} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.3)</span>
+</td></tr>
+</table>
+
+这是关于未知量 $\vc{p}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>方程，可以用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>求解；它也与本章讨论的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>概念密切相关。
+在本例中，向量 $\vc{p}$ 为
+
+<a id="auto_label_836"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{p} = 
+\begin{pmatrix}
+p_1\\
+p_2\\
+p_3\\
+p_4
+\end{pmatrix}
+= 
+\begin{pmatrix}
+0.43\\
+0.31\\
+0.22\\
+0.04
+\end{pmatrix}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.4)</span>
+</td></tr>
+</table>
+
+显然，“沉浸式数学”理应位居榜首。
+<a href="ch10.html#eig_example_pagerank2">例 10.12</a>将利用本章关于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>的知识，继续讨论如何求解互联网这类超大规模网络的 PageRank 问题。
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_eig_definition" onclick="samToggleClass(this, 'Chapter10_Section10.2')" style="background:#ffffff;">
+10.2 特征值与特征向量</a>
+</div>
+<div id="Chapter10_Section10.2" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+先从<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>的定义开始。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_eig"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 10.1：</span>
+    <span class="definition_font_darker">特征值与特征向量</span>
+    <br>
+        设 $\mx{A}$ 为方阵。若非零<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span> $\vc{v}$
+    满足 $\mx{A}\vc{v}$ 与 $\vc{v}$ 平行，即存在标量 $\lambda$ 使
+         
+<a id="auto_label_837"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+         \mx{A}\vc{v} = \lambda \vc{v} .
+         \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.5)</span>
+</td></tr>
+</table>
+
+     则称 $\vc{v}$ 为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，标量 $\lambda$ 为对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。
+    </div>
+
+
+在<a href="../ch09_linear_mappings/ch09.html#ch_lm">第 9 章</a>中，我们看到<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>可以表示为矩阵乘法。对于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>，也以对应方式定义<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>：对线性映射 $F$，若非<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span> $\vc{v}$ 满足 $F(\vc{v})$ 与 $\vc{v}$ 平行，即 $F(\vc{v}) = \lambda \vc{v}$，则称 $\vc{v}$ 为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，$\lambda$ 为对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_example_eigenvectorgame"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.3：</span>
+    <span class="definition_font_darker">寻找特征向量游戏</span>
+    <br> 
+值得注意的是，无须知道坐标系，也能良好定义<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>。下面的例子与交互式图解展示了这一基本概念，可以把它看作一场“寻找<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>”的游戏。
+
+<div class="figurediv">
+<a id="fig_ei_simple_vector_mapping_eigen"></a>
+    <canvas id="simple_vector_mapping_eigen" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="simple_vector_mapping_eigen_buttons" class="center">        <button onclick="samResetButtonClicked('simple_vector_mapping_eigen')">重置</button>    </div>
+    <div id="simple_vector_mapping_eigen_equation_0_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="simple_vector_mapping_eigen_equation_1_" class="equations_each">
+    $F(\vc{v})$
+    </div>
+    <div id="simple_vector_mapping_eigen_equation_2_" class="equations_each">
+    $\vc{e}_1$
+    </div>
+    <div id="simple_vector_mapping_eigen_equation_3_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+    <div id="simple_vector_mapping_eigen_equation_4_" class="equations_each">
+    $\frac{\ln{F(\vc{v})}}{\ln{\vc{v}}}=$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="simple_vector_mapping_eigen_caption" class="ii_caption_box_regular">
+        <div id="simple_vector_mapping_eigen_caption_steps">
+            <div id="simple_vector_mapping_eigen_caption_step1" >
+            <span class="ii_caption_font">交互式图解 10.3：</span>
+            这是一个把 $\vc{v}$（红色向量）映射为 $F(\vc{v})$（蓝色向量）的示例。
+    未知线性映射 $F$ 接受二维向量 $\vc{v}$ 并返回二维向量 $F(\vc{v})$。在图中移动输入向量 $\vc{v}$，观察结果。试着调整 $\vc{v}$，直到 $F(\vc{v})$ 与 $\vc{v}$ 平行；此时你就找到了一个特征向量。
+                <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 10.3：</span>
+        这是一个把 $\hid{\vc{v}}$（红色向量）映射为 $\hid{F(\vc{v})}$（蓝色向量）的示例。
+    未知线性映射 $\hid{F}$ 接受二维向量 $\hid{\vc{v}}$ 并返回二维向量 $\hid{F(\vc{v})}$。在图中移动输入向量 $\hid{\vc{v}}$，观察结果。试着调整 $\hid{\vc{v}}$，直到 $\hid{F(\vc{v})}$ 与 $\hid{\vc{v}}$ 平行；此时你就找到了一个特征向量。
+    
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+<a href="ch10.html#fig_ei_simple_vector_mapping_eigen">交互式图解 10.3</a>还会计算 $\frac{\ln{ F(\vc{v}) } }{\ln{\vc{v}}}$。
+移动输入向量 ${\vc{v}}$，看看能找到多少个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，并尝试确定每个特征向量对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。
+</div>
+
+
+在<a href="ch10.html#fig_ei_simple_vector_mapping_eigen">交互式图解 10.3</a>中，你可能已经注意到，改变向量 $\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>，并不会改变它是不是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>。这是由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span>的线性性质决定的，下面的定理给出说明。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_eig_space"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.1：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+若 $\vc{v}$ 是特征值为 $\lambda$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，则对任意 $\mu \neq 0$，$\mu \vc{v}$ 也是特征值为 $\lambda$ 的特征向量。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_838" onclick="samToggleClass(this, 'Proof_no_0')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_0" class="class_section_div_visible">
+<hr class="hr_proof">
+ 若 $\vc{v}$ 是特征值为 $\lambda$ 的特征向量，则 $\vc{v} \neq 0$ 且
+ $F(\vc{v}) = \lambda \vc{v}$。对任意非零倍数 $\vc{u} = \mu \vc{v}$，都有 $\vc{u} \neq 0$，并且
+ $F(\vc{u}) = F( \mu \vc{v}) = \mu F(\vc{v}) = \mu \lambda \vc{v} = \lambda \vc{u}$。定理得证。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+因此，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>总可以重新缩放，但别忘了特征向量必须非零。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_example_elongation1"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.4：</span>
+    <span class="definition_font_darker">线性映射的最大伸长倍数</span>
+    <br> 
+<a href="ch10.html#eig_example_eigenvectorgame">例 10.3</a>以交互方式展示了<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。另一个有趣的问题是：相对于输入向量 $\vc{v}$，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span> $F$ 的输出 $F(\vc{v})$ 最多会伸长多少？下图把输入向量 $\vc{v}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>固定为 $1$，你可以用图下方的滑块旋转它。注意，输出向量 $F(\vc{v})$ 的端点落在一条椭圆上。存在一个使伸长倍数最大的方向，而与它垂直的输入方向使伸长倍数最小。本章稍后的<a href="ch10.html#sec_eig_example_elongation2">第 10.6 节</a>将解释原因，并说明如何计算这些方向。
+
+<div class="figurediv">
+<a id="fig_ei_simple_rotate_mapping_eigen"></a>
+    <canvas id="simple_rotate_mapping_eigen" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="center">
+    <label>
+        <input id="simple_rotate_mapping_eigen_slider0" type ="range"  min ="0" max="6.2832" step="any" value="0.0" style="width: 40%;" oninput="samSliderEvent(this, 0, 'simple_rotate_mapping_eigen')"/>
+    </label>
+    </div>
+    <div id="simple_rotate_mapping_eigen_buttons" class="center">        <button onclick="samBackwardButtonClicked('simple_rotate_mapping_eigen')">后退</button>        <button onclick="samResetButtonClicked('simple_rotate_mapping_eigen')">重置</button>        <button onclick="samForwardButtonClicked('simple_rotate_mapping_eigen')">前进</button>    </div>
+    <div id="simple_rotate_mapping_eigen_equation_0_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="simple_rotate_mapping_eigen_equation_1_" class="equations_each">
+    $F(\vc{v})$
+    </div>
+    <div id="simple_rotate_mapping_eigen_equation_2_" class="equations_each">
+    $\vc{e}_1$
+    </div>
+    <div id="simple_rotate_mapping_eigen_equation_3_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="simple_rotate_mapping_eigen_caption" class="ii_caption_box_regular">
+        <div id="simple_rotate_mapping_eigen_caption_steps">
+            <div id="simple_rotate_mapping_eigen_caption_step1" >
+            <span class="ii_caption_font">交互式图解 10.4：</span>
+            这是一个把 $\vc{v}$（红色向量）映射为 $F(\vc{v})$（蓝色向量）的示例。输入向量长度固定为 $1$。你能找出让输出向量 $F(\vc{v})$ 最长的输入向量 $\vc{v}$ 吗？先尝试一下，再单击“前进”，查看输出向量端点所能落在的椭圆。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 10.4：</span>
+        这是一个把 $\hid{\vc{v}}$（红色向量）映射为 $\hid{F(\vc{v})}$（蓝色向量）的示例。输入向量长度固定为 $1$。你能找出让输出向量 $\hid{F(\vc{v})}$ 最长的输入向量 $\hid{\vc{v}}$ 吗？先尝试一下，再单击“前进”，查看输出向量端点所能落在的椭圆。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_eig_calculation" onclick="samToggleClass(this, 'Chapter10_Section10.3')" style="background:#ffffff;">
+10.3 计算特征值与特征向量</a>
+</div>
+<div id="Chapter10_Section10.3" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节说明如何计算<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。（注意：这里的方法以求多项式的根为基础。实际应用中，通常有更高效的数值方法来求特征值和特征向量。届时往往反过来利用特征值与多项式根之间的联系，通过计算特征值求多项式的根。）
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_eig_characteristic_polynomial"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 10.2：</span>
+    <span class="definition_font_darker">特征多项式</span>
+    <br>
+        设 $\mx{A}$ 为 $n \times n$ 方阵。多项式
+         
+<a id="auto_label_839"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+         p_{\mx{A}}(\lambda) = \det(\lambda I - \mx{A})
+         \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.6)</span>
+</td></tr>
+</table>
+
+         称为 $\mx{A}$ 的<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span></i>。
+     </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_eig_characteristic"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.2：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>是关于 $\lambda$ 的 $n$ 次多项式。
+矩阵 $\mx{A}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span> $\lambda$ 正是特征多项式 $p_{\mx{A}}(\lambda)$ 的根。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_840" onclick="samToggleClass(this, 'Proof_no_1')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_1" class="class_section_div_visible">
+<hr class="hr_proof">
+给定矩阵 $\mx{A}$，怎样计算其<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span> $\vc{v}$ 及相应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span> $\lambda$？方程
+         
+<a id="auto_label_841"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+         \mx{A}\vc{v} = \lambda \vc{v} , \vc{v} \neq 0 
+         \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.7)</span>
+</td></tr>
+</table>
+
+可以改写为
+         
+<a id="auto_label_842"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+         \lambda \vc{v} - \mx{A}\vc{v}  = ( \lambda I - \mx{A} ) \vc{v} = 0.
+         \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.8)</span>
+</td></tr>
+</table>
+
+若 $\vc{v}$ 是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，则矩阵 $(\lambda I - \mx{A})$ 有非零<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nullity',2)" onmouseout="samHidePopup('popupterm_nullity')" onclick="void(0)">零空间向量</span>。根据
+<a href="../ch07_determinants/ch07.html#theo_dt_main_theorem" ontouchstart="samTouchDownPopup(this,'auto_label_553',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_553',4)" onmouseout="samHidePopup('auto_label_553')"onclick="samTouchClick(event)">定理 7.10</a>，这意味着 $p_{\mx{A}}(\lambda) = \det( \lambda I - \mx{A} ) = 0$。
+因此，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>必为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>的根。反之，对特征多项式的任意根 $\lambda$，方程 $( \lambda I - \mx{A} ) \vc{v} = 0$ 都有非零解 $\vc{v}$。由于 $\mx{A}\vc{v} = \lambda \vc{v}$，这个 $\vc{v}$ 就是特征向量。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_example_compute_eigenvalues_vectors"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.5：</span>
+    <span class="definition_font_darker">利用特征多项式计算特征值与特征向量</span>
+    <br>计算下列矩阵的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>：
+
+<a id="auto_label_843"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = \begin{pmatrix}
+5/2 & -3/4 \\
+2 & 0
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.9)</span>
+</td></tr>
+</table>
+
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>的根：
+
+<a id="auto_label_844"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det( \lambda I - \mx{A} )  = 
+\begin{vmatrix}
+\lambda -5/2 & 3/4 \\
+-2 & \lambda
+\end{vmatrix} = (\lambda-\frac{5}{2}) (\lambda) - \frac{3}{4}(-2) = 
+\lambda^2 - \frac{5}{2}\lambda + \frac{3}{2} = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.10)</span>
+</td></tr>
+</table>
+
+方程 $\lambda^2 - \frac{5}{2}\lambda + \frac{3}{2} = 0$ 的两个根为
+
+<a id="auto_label_845"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\lambda_{1,2} = \frac{5}{4} \pm \sqrt{ \frac{25}{4}-\frac{3}{2}} = \frac{5}{4} \pm \frac{1}{4} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.11)</span>
+</td></tr>
+</table>
+
+因此两个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>为 $\lambda_1 = 1$ 和 $\lambda_2 = 3/2$。
+对每个特征值，都可以通过求解
+$( \lambda I - \mx{A} )  \vc{v} = 0$. 
+得到相应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>。
+<br><br>
+对特征值 $\lambda_1 = 1$，有
+
+<a id="auto_label_846"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+(1 I - \mx{A}) \vc{v} = \begin{pmatrix}
+-3/2 & 3/4 \\
+-2 & 1
+\end{pmatrix} \vc{v} = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.12)</span>
+</td></tr>
+</table>
+
+该方程组的参数解为
+
+<a id="auto_label_847"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v} = t \begin{pmatrix}
+1\\
+2
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.13)</span>
+</td></tr>
+</table>
+
+因此，所有满足下式的向量
+
+<a id="auto_label_848"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v} = t \begin{pmatrix}
+1\\
+2
+\end{pmatrix} , \quad t \neq 0
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.14)</span>
+</td></tr>
+</table>
+
+都是特征值 $1$ 对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>。必须要求 $t \neq 0$，因为按照定义，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>不是特征向量。
+<br><br>
+对特征值 $\lambda_2 = 3/2$，有
+
+<a id="auto_label_849"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+(\frac{3}{2} I - \mx{A}) \vc{v} = \begin{pmatrix}
+-1 & 3/4 \\
+-2 & 3/2
+\end{pmatrix} \vc{v} = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.15)</span>
+</td></tr>
+</table>
+
+该方程组的参数解为
+
+<a id="auto_label_850"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v} = t \begin{pmatrix}
+3\\
+4
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.16)</span>
+</td></tr>
+</table>
+
+因此，所有满足下式的向量
+
+<a id="auto_label_851"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v} = t \begin{pmatrix}
+3\\
+4
+\end{pmatrix} , \quad t \neq 0
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.17)</span>
+</td></tr>
+</table>
+
+都是特征值 $3/2$ 对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>。
+<a href="ch10.html#fig_ei_simple_vector_mapping_eigen_II">交互式图解 10.5</a>展示了这个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>。移动红色输入箭头，可直观“验证”这些向量确实是特征向量：此时蓝色输出向量会与红色输入向量平行。
+
+<div class="figurediv">
+<a id="fig_ei_simple_vector_mapping_eigen_II"></a>
+    <canvas id="simple_vector_mapping_eigen_II" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="simple_vector_mapping_eigen_II_buttons" class="center">        <button onclick="samResetButtonClicked('simple_vector_mapping_eigen_II')">重置</button>    </div>
+    <div id="simple_vector_mapping_eigen_II_equation_0_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="simple_vector_mapping_eigen_II_equation_1_" class="equations_each">
+    $F(\vc{v})$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="simple_vector_mapping_eigen_II_caption" class="ii_caption_box_regular">
+        <div id="simple_vector_mapping_eigen_II_caption_steps">
+            <div id="simple_vector_mapping_eigen_II_caption_step1" >
+            <span class="ii_caption_font">交互式图解 10.5：</span>
+            图中展示线性映射 $F(\vc{v}) = \mx{A}\vc{v}$：输入向量 $\vc{v}$ 为红色，输出向量 $F(\vc{v})$ 为蓝色。把输入向量置于 $(1,2)$，可以看到蓝色输出向量与输入向量平行，从而验证它确实是特征向量；蓝色向量与红色向量等长，又可验证其特征值为 $1$。对 $(3,4)$ 方向也可作同样检查。本例中的两个特征向量方向十分接近：一个在 $(2,4)$ 方向，另一个在 $(3,4)$ 方向。不过 $(3,4)$ 方向的特征值更大（$3/2$ 而非 $1$），因此从 $(2,4)$ 移到 $(3,4)$ 时，蓝色向量会显著增长。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 10.5：</span>
+        图中展示线性映射 $\hid{F(\vc{v}) = \mx{A}\vc{v}}$：输入向量 $\hid{\vc{v}}$ 为红色，输出向量 $\hid{F(\vc{v})}$ 为蓝色。把输入向量置于 $\hid{(1,2)}$，可以看到蓝色输出向量与输入向量平行，从而验证它确实是特征向量；蓝色向量与红色向量等长，又可验证其特征值为 $\hid{1}$。对 $\hid{(3,4)}$ 方向也可作同样检查。本例中的两个特征向量方向十分接近：一个在 $\hid{(2,4)}$ 方向，另一个在 $\hid{(3,4)}$ 方向。不过 $\hid{(3,4)}$ 方向的特征值更大（$\hid{3/2}$ 而非 $\hid{1}$），因此从 $\hid{(2,4)}$ 移到 $\hid{(3,4)}$ 时，蓝色向量会显著增长。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_eig_diagonalization" onclick="samToggleClass(this, 'Chapter10_Section10.4')" style="background:#ffffff;">
+10.4 对角化</a>
+</div>
+<div id="Chapter10_Section10.4" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>与对角化的概念密切相关。
+其核心思想是：若选择特征向量作为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>的表示会格外简单。我们需要分别定义线性映射与矩阵的对角化；这两个定义本质上相同。
+<br><br>
+先回忆一下，即使没有选定<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span> $F(\vc{v})$ 仍然可以定义。例如，“把输入向量长度加倍”这一线性映射，与选择哪一组基无关。若为线性映射选定一组基，就可以把它写成 $F(\vc{v}) = \mx{A}\vc{v}$ 的形式，其中 $\mx{A}$ 称为变换矩阵。变换矩阵取决于所选的基。在此基础上，便可以定义线性映射的可对角化性。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_852"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 10.3：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+若存在一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，使<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span> $F$ 的变换矩阵为对角矩阵，则称 $F$ 可对角化。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_def_diagonalizable"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 10.4：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+若存在可逆矩阵 $\mx{V}$ 和对角矩阵 $\mx{D}$，使
+
+<a id="auto_label_853"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = \mx{V} \mx{D} \mx{V}^{-1} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.18)</span>
+</td></tr>
+</table>
+
+则称矩阵 $\mx{A}$ 可对角化。
+</div>
+
+
+这里把矩阵 $\mx{A}$ 分解为三个矩阵 $\mx{V}$、$\mx{D}$ 和
+$\mx{V}^{-1}$ 的乘积。这类分解在许多应用中非常有用，本章稍后会给出几个例子。
+<br><br>
+为理解对角化与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>、<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>的关系，把矩阵方程重新整理为
+
+<a id="auto_label_854"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} \mx{V}= \mx{V} \mx{D}  .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.19)</span>
+</td></tr>
+</table>
+
+设 $\mx{V}$ 的各<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>为 $(\vc{v}_1, \ldots, \vc{v}_n)$，$\mx{D}$ 的对角元素为 $(\lambda_1, \ldots, \lambda_n)$。
+用这些记号，方程可写成
+
+<a id="auto_label_855"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} 
+\begin{pmatrix}
+\vc{v}_1 & \ldots &  \vc{v}_n
+\end{pmatrix}
+= \begin{pmatrix}
+\vc{v}_1 & \ldots &  \vc{v}_n
+\end{pmatrix}
+\mx{D}  
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.20)</span>
+</td></tr>
+</table>
+
+或者
+
+<a id="auto_label_856"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\begin{pmatrix}
+\mx{A} \vc{v}_1 & \ldots &  \mx{A} \vc{v}_n
+\end{pmatrix}
+= \begin{pmatrix}
+\lambda_1 \vc{v}_1 & \ldots &  \lambda_n \vc{v}_n
+\end{pmatrix}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.21)</span>
+</td></tr>
+</table>
+
+换言之，矩阵方程的第 $k$ 列为
+
+<a id="auto_label_857"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\mx{A} \vc{v}_k = \lambda_k \vc{v}_k,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.22)</span>
+</td></tr>
+</table>
+
+因此，$\mx{V}$ 的各列是 $\mx{A}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>就是 $\mx{D}$ 相应位置的对角元素。
+下面的定理概括了这一结论。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_eig_diagonalisable"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.3：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+矩阵 $\mx{A}$ 可对角化，当且仅当存在一组由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>构成的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。此外，在分解
+$ \mx{A} = \mx{V} \mx{D} \mx{V}^{-1}$ 中，$\mx{V}$ 的各列是特征向量，而对角矩阵 $\mx{D}$ 的相应对角元素就是对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_example_single_diag"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.6：</span>
+    <span class="definition_font_darker">单根与可对角化矩阵</span>
+    <br>判断矩阵
+
+<a id="auto_label_858"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = \begin{pmatrix}
+5/2 & -3/4 \\
+2 & 0
+\end{pmatrix} 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.23)</span>
+</td></tr>
+</table>
+
+是否可对角化；若可以，求矩阵 $\mx{V}$ 和 $\mx{D}$，使
+
+<a id="auto_label_859"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = \mx{V} \mx{D} \mx{V}^{-1} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.24)</span>
+</td></tr>
+</table>
+
+上一例中，我们求得两个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>：
+
+<a id="auto_label_860"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v} _1=  \begin{pmatrix}
+1\\
+2
+\end{pmatrix}  \spc \text{和} \spc \vc{v} _2=  \begin{pmatrix}
+3\\
+4
+\end{pmatrix} 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.25)</span>
+</td></tr>
+</table>
+
+对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>分别为 $\lambda_1 = 1$ 和 $\lambda_2 = 3/2$。根据<a href="ch10.html#theo_eig_diagonalisable" ontouchstart="samTouchDownPopup(this,'auto_label_822',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_822',4)" onmouseout="samHidePopup('auto_label_822')"onclick="samTouchClick(event)">定理 10.3</a>，
+$\mx{A}$ 可用下列矩阵分解：
+
+<a id="auto_label_861"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{V} = \begin{pmatrix}
+1 & 3 \\
+2 & 4
+\end{pmatrix} 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.26)</span>
+</td></tr>
+</table>
+
+以及
+
+<a id="auto_label_862"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{D} = \begin{pmatrix}
+1 & 0 \\
+0 & \frac{3}{2}
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.27)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+对 $2 \times 2$ 矩阵，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>是二次多项式，因此有两个根（计入复根并按重数计数）。在<a href="ch10.html#eig_example_compute_eigenvalues_vectors">例 10.5</a>中，两个根（$1$ 和 $3/2$）彼此不同，并且存在由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>构成的一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。下面的定理说明，一般的 $n \times n$ 矩阵也有类似结论。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_eig_diagonalisable2"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.4：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+若 $n \times n$ 矩阵 $\mx{A}$ 有 $n$ 个互不相同的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>，则 $\mx{A}$ 可对角化。此外，分别对应于 $n$ 个不同特征值的 $n$ 个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>必定<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_863" onclick="samToggleClass(this, 'Proof_no_2')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_2" class="class_section_div_visible">
+<hr class="hr_proof">
+记这 $n$ 个不同的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>为 $\lambda_1, \ldots, \lambda_n$。每个特征值 $\lambda_k$ 至少对应一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span> $\vc{v}_k$。
+若这 $n$ 个特征向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>，它们就构成一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。根据<a href="ch10.html#theo_eig_diagonalisable" ontouchstart="samTouchDownPopup(this,'auto_label_822',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_822',4)" onmouseout="samHidePopup('auto_label_822')"onclick="samTouchClick(event)">定理 10.3</a>，
+矩阵 $\mx{A}$ 便可对角化。因此，只需证明这 $n$ 个特征向量线性无关。
+下面对特征向量个数 $k$ 作归纳。当 $k=2$ 时结论成立，因为两个平行向量具有相同特征值。假设分别对应于不同特征值的 $k-1$ 个特征向量总是线性无关。现在要证明，对应于不同特征值的 $k$ 个特征向量所满足的方程
+
+<a id="auto_label_864"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+z_1 \vc{v}_1 + z_2 \vc{v}_2 + \ldots + z_k \vc{v}_k = 0
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.28)</span>
+</td></tr>
+</table>
+
+只有零解，即 $z_1 = z_2 = \ldots = z_k = 0$。
+等式两边左乘 $\mx{A}$，得到
+
+<a id="auto_label_865"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} (z_1 \vc{v}_1 + z_2 \vc{v}_2 + \ldots + z_k \vc{v}_k) = 
+z_1 \mx{A} \vc{v}_1 + z_2 \mx{A}\vc{v}_2 + \ldots + z_k \mx{A}\vc{v}_k = 
+z_1 \lambda_1 \vc{v}_1 + z_2 \lambda_2 \vc{v}_2 + \ldots + z_k \lambda_k \vc{v}_k = 
+0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.29)</span>
+</td></tr>
+</table>
+
+从该式减去原方程的 $\lambda_k$ 倍，得到
+
+<a id="auto_label_866"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+z_1 (\lambda_1-\lambda_k) \vc{v}_1 + z_2 (\lambda_2 -\lambda_k) \vc{v}_2 + \ldots + z_{k-1} (\lambda_{k-1} - \lambda_k) \vc{v}_{k-1} 
+ = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.30)</span>
+</td></tr>
+</table>
+
+由归纳假设，分别对应于不同特征值的前 $k-1$ 个特征向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>，因此
+
+<a id="auto_label_867"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{array}{ll}
+z_1 (\lambda_1-\lambda_k) & = 0 \\
+z_2 (\lambda_2-\lambda_k) & = 0 \\
+ & \vdots \\
+z_{k-1} (\lambda_{k-1} - \lambda_k) & = 0.
+\end{array}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.31)</span>
+</td></tr>
+</table>
+
+由于所有<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>互不相同，可知 $z_1 = z_2 = \ldots = z_{k-1} = 0$。
+代回原方程，得到 $z_k \vc{v}_k = 0$，故 $z_k=0$。证毕。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+因此，若所有根互不相同，矩阵必可对角化。若有重数大于 $1$ 的根，矩阵可能可对角化（<a href="ch10.html#eig_example_double_diag">例 10.7</a>），也可能不可对角化（<a href="ch10.html#eig_example_double_nodiag">例 10.8</a>）。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_example_double_diag"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.7：</span>
+    <span class="definition_font_darker">重根与可对角化矩阵</span>
+    <br>判断矩阵
+
+<a id="auto_label_868"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = \begin{pmatrix}
+2 & 0\\
+0 & 2
+\end{pmatrix} 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.32)</span>
+</td></tr>
+</table>
+
+是否可对角化；若可以，求矩阵 $\mx{V}$ 和 $\mx{D}$，使
+
+<a id="auto_label_869"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = \mx{V} \mx{D} \mx{V}^{-1} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.33)</span>
+</td></tr>
+</table>
+
+这个例子稍显刻意，因为矩阵 $\mx{A}$ 本身已经是对角矩阵。不过它恰好说明：即使<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>有二重根，矩阵仍可能可对角化。虽然结论一目了然，我们仍完整走一遍计算过程。
+与<a href="ch10.html#eig_example_compute_eigenvalues_vectors">例 10.5</a>一样，先求<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。特征值是特征多项式的根：
+
+<a id="auto_label_870"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det( \lambda I - \mx{A} )  = 
+\mx{A} = \begin{vmatrix}
+\lambda - 2 & 0\\
+0 & \lambda -2
+\end{vmatrix} = (\lambda-2) (\lambda-2) - (0)(0) = 
+(\lambda-2) (\lambda-2) = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.34)</span>
+</td></tr>
+</table>
+
+该多项式在 $\lambda=2$ 处有一个二重根。
+<br><br>
+对特征值 $\lambda=2$，有
+
+<a id="auto_label_871"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+(2 I - \mx{A}) \vc{v} = \begin{pmatrix}
+0 & 0 \\
+0 & 0
+\end{pmatrix} \vc{v} = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.35)</span>
+</td></tr>
+</table>
+
+该方程组的参数解为
+
+<a id="auto_label_872"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v} = t_1\begin{pmatrix}
+1\\
+0
+\end{pmatrix} + t_2 \begin{pmatrix}
+0\\
+1
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.36)</span>
+</td></tr>
+</table>
+
+此时可以找到一组由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>构成的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，例如
+
+<a id="auto_label_873"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v}_1 = \begin{pmatrix}
+1\\
+0
+\end{pmatrix} 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.37)</span>
+</td></tr>
+</table>
+
+以及
+
+<a id="auto_label_874"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v}_2 = \begin{pmatrix}
+0\\
+1
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.38)</span>
+</td></tr>
+</table>
+
+因此该矩阵可对角化。
+<br><br>
+其实这并不意外，因为 $\mx{A}$ 本身就是对角矩阵。因此无须计算，直接取 $\mx{D} = \mx{A}$、$\mx{V} = \mx{I}$、$\mx{V}^{-1} = \mx{I}^{-1} = \mx{I}$，即可写成
+
+<a id="auto_label_875"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = \mx{I}\mx{A}\mx{I}^{-1} = \mx{V} \mx{D} \mx{V}^{-1}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.39)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_example_double_nodiag"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.8：</span>
+    <span class="definition_font_darker">重根与不可对角化矩阵</span>
+    <br>判断矩阵
+
+<a id="auto_label_876"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = \begin{pmatrix}
+1 & 1\\
+0 & 1
+\end{pmatrix} 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.40)</span>
+</td></tr>
+</table>
+
+是否可对角化；若可以，求矩阵 $\mx{V}$ 和 $\mx{D}$，使
+
+<a id="auto_label_877"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = \mx{V} \mx{D} \mx{V}^{-1} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.41)</span>
+</td></tr>
+</table>
+
+与<a href="ch10.html#eig_example_compute_eigenvalues_vectors">例 10.5</a>一样，先求<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。特征值是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>的根：
+
+<a id="auto_label_878"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det( \lambda I - \mx{A} )  = 
+\mx{A} = \begin{vmatrix}
+\lambda - 1 & -1\\
+0 & \lambda -1
+\end{vmatrix} = (\lambda-1) (\lambda-1) - (0)(-1) = 
+(\lambda-1) (\lambda-1) = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.42)</span>
+</td></tr>
+</table>
+
+该多项式在 $\lambda=1$ 处有一个二重根。
+<br><br>
+对特征值 $\lambda=1$，有
+
+<a id="auto_label_879"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+(1 I - \mx{A}) \vc{v} = \begin{pmatrix}
+0 & -1 \\
+0 & 0
+\end{pmatrix} \vc{v} = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.43)</span>
+</td></tr>
+</table>
+
+该方程组的参数解为
+
+<a id="auto_label_880"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v} = t \begin{pmatrix}
+1\\
+0
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.44)</span>
+</td></tr>
+</table>
+
+因此，所有满足下式的向量
+
+<a id="auto_label_881"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v} = t \begin{pmatrix}
+1\\
+0
+\end{pmatrix} , \quad t \neq 0
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.45)</span>
+</td></tr>
+</table>
+
+都是特征值 $1$ 对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>。
+除此之外没有其他特征向量。任取两个这样的特征向量都<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性相关</span>，因此该矩阵无法对角化。
+</div>
+
+
+在<a href="ch10.html#eig_example_single_diag">例 10.6</a>中，所有根都是单根，因此各<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>互不相同。根据<a href="ch10.html#theo_eig_diagonalisable2" ontouchstart="samTouchDownPopup(this,'auto_label_823',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_823',4)" onmouseout="samHidePopup('auto_label_823')"onclick="samTouchClick(event)">定理 10.4</a>，这类矩阵总可对角化。若矩阵的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>有二重根或更高重数的根，它可能像<a href="ch10.html#eig_example_double_diag">例 10.7</a>那样可对角化，也可能像<a href="ch10.html#eig_example_double_nodiag">例 10.8</a>那样不可对角化。关键在于：对每个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span> $\lambda$，能从 $(\lambda I - \mx{A})$ 的零空间中选出多少个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>的特征向量。
+为刻画这一点，需要引入代数重数和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_geometric_multiplicity',2)" onmouseout="samHidePopup('popupterm_geometric_multiplicity')" onclick="void(0)">几何重数</span>。
+ 
+ 
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_algebraic_geometric_multiplicity"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 10.5：</span>
+    <span class="definition_font_darker">代数重数、特征空间与几何重数</span>
+    <br>
+        设 $\lambda$ 是矩阵 $\mx{A}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。$\lambda$ 作为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>之根的重数，称为 $\lambda$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_algebraic_multiplicity',2)" onmouseout="samHidePopup('popupterm_algebraic_multiplicity')" onclick="void(0)">代数重数</span>。$(\lambda I - \mx{A})$ 的零空间称为矩阵 $\mx{A}$ 对应于特征值 $\lambda$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenspace',2)" onmouseout="samHidePopup('popupterm_eigenspace')" onclick="void(0)">特征空间</span>。$\lambda$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_geometric_multiplicity',2)" onmouseout="samHidePopup('popupterm_geometric_multiplicity')" onclick="void(0)">几何重数</span>是 $(\lambda I - \mx{A})$ 的零空间维数，也就是特征空间的维数。
+    </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_algebraic_geometric_multiplicity"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.5：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+特征值 $\lambda$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_geometric_multiplicity',2)" onmouseout="samHidePopup('popupterm_geometric_multiplicity')" onclick="void(0)">几何重数</span>总小于或等于其<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_algebraic_multiplicity',2)" onmouseout="samHidePopup('popupterm_algebraic_multiplicity')" onclick="void(0)">代数重数</span>。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_882" onclick="samToggleClass(this, 'Proof_no_3')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_3" class="class_section_div_visible">
+<hr class="hr_proof">
+设特征值 $\lambda_0$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_geometric_multiplicity',2)" onmouseout="samHidePopup('popupterm_geometric_multiplicity')" onclick="void(0)">几何重数</span>为 $k$。这意味着
+$(\lambda_0 I - \mx{A})$ 的零空间维数为 $k$；换言之，可以找到 $k$ 个对应于特征值 $\lambda_0$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span> $\vc{e}_1, \ldots, \vc{e}_k$。
+选取新<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span> $\vc{e}_1, \ldots, \vc{e}_k, \ldots,\vc{e}_n$，使前 $k$ 个基向量正是 $\lambda_0$ 的特征向量。在这组新基下，变换矩阵 $\mx{A}$ 形如
+
+<a id="auto_label_883"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = 
+\begin{pmatrix}
+\lambda_0 & 0 & \ldots & 0 & a_{1,k+1} & \ldots & a_{1,n}\\
+0 & \lambda_0 & \ldots & 0 & a_{2,k+1} & \ldots & a_{2,n}\\
+\vdots & \vdots & \ddots & \vdots & \vdots & \vdots \\
+0 & 0 & \ldots & \lambda_0 & a_{k,k+1} & \ldots & a_{k,n}\\
+\vdots & \vdots & \ddots & \vdots & \vdots & \vdots \\
+0 & 0 & \ldots & 0 & a_{n,k+1} & \ldots & a_{n,n}\\
+\end{pmatrix} 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.46)</span>
+</td></tr>
+</table>
+
+该矩阵的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>含有因子 $(\lambda - \lambda_0)^k$，即形如 $(\lambda - \lambda_0)^k p(\lambda)$，因此<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_algebraic_multiplicity',2)" onmouseout="samHidePopup('popupterm_algebraic_multiplicity')" onclick="void(0)">代数重数</span>至少为 $k$。故几何重数总小于或等于代数重数。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_eig_diagonalisable3"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.6：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+矩阵 $\mx{A}$ 可对角化，当且仅当每个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>的几何重数与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_algebraic_multiplicity',2)" onmouseout="samHidePopup('popupterm_algebraic_multiplicity')" onclick="void(0)">代数重数</span>相等。
+等价地，对 $n \times n$ 矩阵 $\mx{A}$，若各<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenspace',2)" onmouseout="samHidePopup('popupterm_eigenspace')" onclick="void(0)">特征空间</span>的维数之和为 $n$，则 $\mx{A}$ 可对角化。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_884" onclick="samToggleClass(this, 'Proof_no_4')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_4" class="class_section_div_visible">
+<hr class="hr_proof">
+设 $\mx{A}$ 有 $k$ 个互不相同的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span> $\lambda_1, \ldots, \lambda_k$，且每个特征值的代数重数与几何重数相同。记特征值 $\lambda_i$ 的这一重数为 $m_i$。由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_algebraic_multiplicity',2)" onmouseout="samHidePopup('popupterm_algebraic_multiplicity')" onclick="void(0)">代数重数</span>可知 $\sum_{i=1}^k m_i = n$。又因<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_geometric_multiplicity',2)" onmouseout="samHidePopup('popupterm_geometric_multiplicity')" onclick="void(0)">几何重数</span>为 $m_i$，故对应于 $\lambda_i$ 有 $m_i$ 个线性无关的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span> $\vc{v}_{i,1}, \ldots, \vc{v}_{i,m_i}$。汇集所有特征值对应的特征向量，得到 $n$ 个向量
+$\{ \vc{v}_{1,1}, \ldots, \vc{v}_{1,m_1}, \ldots, \vc{v}_{k,1}, \ldots, \vc{v}_{k,m_k} \}$。下面证明它们<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>，从而构成一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。
+设存在标量 $c_{i,j}$，其中 $1 \leq i \leq k$、$1 \leq j \leq m_i$，使
+
+<a id="auto_label_885"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\sum_{i=1}^k \sum_{j=1}^{m_i} c_{i,j}  \vc{v}_{i,j} = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.47)</span>
+</td></tr>
+</table>
+
+定义向量
+
+<a id="auto_label_886"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ \vc{w}_{i}  = \sum_{j=1}^{m_i} c_{i,j}  \vc{v}_{i,j}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.48)</span>
+</td></tr>
+</table>
+
+对每个 $i$，向量 $\vc{w}_i$ 要么为零，要么是对应于特征值 $\lambda_i$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>。
+若其中至少一个非零，就得到如下等式：
+
+<a id="auto_label_887"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\sum_{i=1}^k \vc{w}_i= 0 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.49)</span>
+</td></tr>
+</table>
+
+其中非零项分别对应于不同特征值。然而，根据<a href="ch10.html#theo_eig_diagonalisable2" ontouchstart="samTouchDownPopup(this,'auto_label_823',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_823',4)" onmouseout="samHidePopup('auto_label_823')"onclick="samTouchClick(event)">定理 10.4</a>，这些向量必线性无关；它们之和为零只能是因为每个向量都为零。因此
+
+<a id="auto_label_888"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ \vc{w}_{i}  = \sum_{j=1}^{m_i} c_{i,j}  \vc{v}_{i,j}  = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.50)</span>
+</td></tr>
+</table>
+
+由于对每个 $i$，集合 $\{\vc{v}_{i,1}, \ldots, \vc{v}_{i,m_i}\}$ 都<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>，故
+
+<a id="auto_label_889"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+c_{i,j}  = 0, \quad 1 \leq i \leq k, 1 \leq j \leq m_i \, .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.51)</span>
+</td></tr>
+</table>
+
+这说明 $\{ \vc{v}_{1,1}, \ldots, \vc{v}_{1,m_1}, \ldots, \vc{v}_{k,1}, \ldots, \vc{v}_{k,m_k} \}$ 线性无关，因此构成一组基，矩阵 $\mx{A}$ 可对角化。
+反过来，若 $\mx{A}$ 可对角化，则存在可逆矩阵 $\mx{V}$ 和对角矩阵 $\mx{D}$，使 $\mx{A} = \mx{V} \mx{D} \mx{V}^{-1}$。矩阵 $\mx{A}$ 与 $\mx{D}$ 具有相同的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>，且每个 $\lambda_i$ 的几何重数也相同。对角矩阵的几何重数与代数重数显然相等，因此 $\mx{A}$ 亦如此。证毕。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+<a href="ch10.html#eig_example_double_diag">例 10.7</a>和<a href="ch10.html#eig_example_double_nodiag">例 10.8</a>都只有一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>，且<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_algebraic_multiplicity',2)" onmouseout="samHidePopup('popupterm_algebraic_multiplicity')" onclick="void(0)">代数重数</span>均为 $2$。例 10.7 中的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_geometric_multiplicity',2)" onmouseout="samHidePopup('popupterm_geometric_multiplicity')" onclick="void(0)">几何重数</span>为 $2$，因此矩阵可对角化；例 10.8 中的几何重数只有 $1$，因此矩阵不可对角化。
+ 
+对于随机矩阵，例如各元素分别从独立正态分布中抽取时，得到不可对角化矩阵的概率极小。事实上，若使用真正连续的正态分布，而不是计算机中的离散近似，这一概率为零。因此，从某种意义上说，不可对角化矩阵只是例外。不过，实际应用中的某些矩阵具有内在结构，仍会导致它们不可对角化。
+</div>
+
+<div class="section_style">
+<a id="sec_eig_diagonalization_symmetry" onclick="samToggleClass(this, 'Chapter10_Section10.5')" style="background:#ffffff;">
+10.5 对称矩阵的对角化</a>
+</div>
+<div id="Chapter10_Section10.5" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+此前主要处理实矩阵和实向量，但研究含复数元素的矩阵与向量也很有用。即使矩阵是实矩阵，有时也需要考虑复<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>和复<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>。
+无论 $\mx{A}$ 是实矩阵还是复矩阵，复特征值与复特征向量的定义都相同。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_complex_eig"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 10.6：</span>
+    <span class="definition_font_darker">复特征值与复特征向量</span>
+    <br>
+        设 $\mx{A}$ 为元素是实数或复数的方阵。若含复数分量的非零<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span> $\vc{v}$
+    满足 $\mx{A}\vc{v}$ 与 $\vc{v}$ 平行，即存在复标量 $\lambda$ 使
+         
+<a id="auto_label_890"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+         \mx{A}\vc{v} = \lambda \vc{v} .
+         \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.52)</span>
+</td></tr>
+</table>
+
+     则称 $\vc{v}$ 为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，复标量 $\lambda$ 为对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。
+    </div>
+
+
+下面的定理概括了对称矩阵的一个重要性质。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_eig_symmetricAhasRealEigenvalues"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.7：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+对称矩阵 $\mx{A}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>均为实数。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_891" onclick="samToggleClass(this, 'Proof_no_5')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_5" class="class_section_div_visible">
+<hr class="hr_proof">
+设 $\vc{v}$ 是一个可能含复数分量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，对应的特征值 $\lambda$ 也可能是复数。先证明
+$z = \bar{\vc{v}}^\T \mx{A} \vc{v}$ 是实数。
+对复数 $z=a+bi$，其复共轭为 $\overline{z}=a-bi$。于是
+
+<a id="auto_label_892"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\bar{z}= \overline{\bar{\vc{v}}^\T \mx{A} \vc{v}} = \vc{v}^\T \bar{\mx{A}} \bar{\vc{v}} = (\vc{v}^\T \bar{\mx{A}} \bar{\vc{v}})^\T = \bar{\vc{v}} \bar{\mx{A}}^\T \vc{v} = \bar{\vc{v}}^\T \mx{A} \vc{v} = z .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.53)</span>
+</td></tr>
+</table>
+
+因为 $\bar{z}=z$，标量 $z$ 为实数。
+再利用 $\vc{v}$ 是特征向量这一事实，得到
+
+<a id="auto_label_893"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+z = \bar{\vc{v}}^\T \mx{A} \vc{v}= \bar{\vc{v}}^\T \lambda \vc{v} = \lambda (\bar{\vc{v}}^\T \vc{v}) .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.54)</span>
+</td></tr>
+</table>
+
+由于 $\bar{\vc{v}}^\T \vc{v}$ 总是实数，故 $\lambda$ 也为实数。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+注意，证明中只用到了 $\bar{\mx{A}}^\T = \mx{A}$。因此，即使 $\mx{A}$ 是复矩阵，只要满足这一条件，也能证明它的所有<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>均为实数。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_eig_symmetricAhasOrthonormal"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.8：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+对称矩阵 $\mx{A}$ 总存在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>矩阵 $\mx{U}$ 和对角矩阵 $\mx{D}$，使
+
+<a id="auto_label_894"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = \mx{U} \mx{D} \mx{U}^{-1}  = \mx{U} \mx{D} \mx{U}^{T} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.55)</span>
+</td></tr>
+</table>
+
+换言之，可以用一组由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>构成的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>将其对角化。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_895" onclick="samToggleClass(this, 'Proof_no_6')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_6" class="class_section_div_visible">
+<hr class="hr_proof">
+对矩阵 $\mx{A}$ 的阶数 $k$ 作归纳。
+当 $k=1$，即 $\mx{A}$ 为 $1 \times 1$ 矩阵时，取 $\mx{U}=(1)$、$\mx{D}=\mx{A}$ 即可，定理成立。
+假设定理对 $(k-1) \times (k-1)$ 矩阵成立。
+设 $\mx{A}$ 为 $k \times k$ 实对称矩阵。至少存在一个特征值 $\lambda$ 及对应特征向量 $\vc{v}$。令 $\vc{q}_1 = \frac{\vc{v}}{||\vc{v}||}$，
+再选取以 $\vc{q}_1$ 为第一列的任意 $k \times k$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>矩阵
+$\mx{Q} = \begin{pmatrix}\vc{q}_1 & \ldots & \vc{q}_k\end{pmatrix}$。
+计算 $\mx{A}\mx{Q}$，得到
+
+<a id="auto_label_896"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A}\mx{Q} = 
+\begin{pmatrix}
+\lambda \vc{q}_1 & \mx{A}\vc{q}_2 & \ldots &  \mx{A} \vc{q}_k
+\end{pmatrix}
+= 
+\mx{Q} 
+\begin{pmatrix}
+\lambda & \vc{w}^\T \\
+0 & \tilde{\mx{A}}
+\end{pmatrix} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.56)</span>
+</td></tr>
+</table>
+
+其中 $\vc{w}$ 是某个 $(k-1) \times 1$ <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>，$\tilde{\mx{A}}$ 是某个 $(k-1) \times (k-1)$ 矩阵。
+因此
+
+<a id="auto_label_897"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{Q}^\T \mx{A} \mx{Q} =
+\begin{pmatrix}
+\lambda & \vc{w}^\T \\
+0 & \tilde{\mx{A}}
+\end{pmatrix} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.57)</span>
+</td></tr>
+</table>
+
+由于 $\mx{A}$ 对称，有
+
+<a id="auto_label_898"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+(\mx{Q}^\T \mx{A} \mx{Q})^\T =
+\mx{Q}^\T \mx{A}^\T \mx{Q} =
+\mx{Q}^\T \mx{A} \mx{Q} =
+\begin{pmatrix}
+\lambda & 0 \\
+\vc{w} & \tilde{\mx{A}}^\T
+\end{pmatrix} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.58)</span>
+</td></tr>
+</table>
+
+这说明 $\vc{w}=\vc{0}$，且 $\tilde{\mx{A}}^\T = \tilde{\mx{A}}$。
+矩阵 $\tilde{\mx{A}}$ 的大小为 $(k-1) \times (k-1)$，由归纳假设，可用一组标准正交特征向量基将其对角化。
+因此存在 $\tilde{\mx{Q}}$ 和 $\tilde{\mx{D}}$，使
+
+<a id="auto_label_899"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\tilde{\mx{A}} = 
+\tilde{\mx{Q}} \tilde{\mx{D}} \tilde{\mx{Q}}^\T.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.59)</span>
+</td></tr>
+</table>
+
+于是得到由特征向量构成的标准正交基，其中
+
+<a id="auto_label_900"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{U} = 
+\mx{Q}
+\begin{pmatrix}
+1 & 0 \\
+0 & \tilde{\mx{Q}}
+\end{pmatrix}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.60)</span>
+</td></tr>
+</table>
+
+且
+
+<a id="auto_label_901"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{D} = 
+\begin{pmatrix}
+\lambda & 0 \\
+0 & \tilde{\mx{D}}
+\end{pmatrix},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.61)</span>
+</td></tr>
+</table>
+
+证毕。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_definiteness"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 10.7：</span>
+    <span class="definition_font_darker">正定性</span>
+    <br>
+    对称实 $n \times n$ 矩阵 $\mx{A}$ 称为
+    
+<a id="auto_label_902"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \begin{array}{lll}
+        &(1) & \text{正定，若 } & \vc{v}^T \mx{A} \vc{v} > 0, \, \, \forall \vc{v} \in R^n \setminus 0 \\
+        &(2) & \text{半正定，若 } & \vc{v}^T \mx{A} \vc{v} \geq 0, \, \,  \forall \vc{v} \in R^n \setminus 0\\
+        &(3) & \text{负定，若 } & \vc{v}^T \mx{A} \vc{v} < 0, \, \,  \forall \vc{v} \in R^n \setminus 0\\
+        &(4) & \text{半负定，若 } & \vc{v}^T \mx{A} \vc{v} \leq 0, \, \,  \forall \vc{v} \in R^n \setminus 0\\
+        &(5) & \text{不定，若 } & \vc{v}^T \mx{A} \vc{v} \text{既可取正值，也可取负值} \\
+        \end{array}
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.62)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_definiteness_eigenvalues"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.9：</span>
+    <span class="definition_font_darker">正定性与特征值</span>
+    <br>
+对称实 $n \times n$ 矩阵 $\mx{A}$ 满足：
+    
+<a id="auto_label_903"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \begin{array}{ll}
+        &(1) & \text{正定，当且仅当所有特征值都为正} \\
+        &(2) & \text{半正定，当且仅当所有特征值都非负} \\
+        &(3) & \text{负定，当且仅当所有特征值都为负} \\
+        &(4) & \text{半负定，当且仅当所有特征值都非正} \\
+        &(5) & \text{不定，当且仅当既有正特征值又有负特征值} \\
+        \end{array}
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.63)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_904" onclick="samToggleClass(this, 'Proof_no_7')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_7" class="class_section_div_visible">
+<hr class="hr_proof">
+由于矩阵 $\mx{A}$ 对称，可以用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交</span>矩阵 $\mx{U}$ 将其对角化，即
+$\mx{A} = \mx{U}^\T \mx{D} \mx{U}$. 
+作坐标变换 $\vc{w} = \mx{U} \vc{v}$，得到
+
+<a id="auto_label_905"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v}^T \mx{A} \vc{v}  = \vc{v}^T \mx{U}^\T \mx{D} \mx{U} \vc{v}  = \vc{w}^T \mx{D} \vc{w}  
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.64)</span>
+</td></tr>
+</table>
+
+若所有<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>均为正，则对任意非<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>，显然有 $\vc{v}^T \mx{A} \vc{v} > 0$。反之，若某个特征值（例如 $\lambda_i$）为零或负数，取对应特征向量 $\vc{v} = \vc{u}_i$，便有
+$\vc{u}_i^T \mx{A} \vc{u}_i = \vc{u}_i^T \lambda_i \vc{u}_i = \lambda_i \leq 0$。这证明了第一条，其余各条可用同样方法证明。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_eig_example_elongation2" onclick="samToggleClass(this, 'Chapter10_Section10.6')" style="background:#ffffff;">
+10.6 线性映射下向量的最大伸长倍数</a>
+</div>
+<div id="Chapter10_Section10.6" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+<a href="ch10.html#eig_example_elongation1">例 10.4</a>研究了固定输入向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>时，输出向量 $F(\vc{v})$ 最长能有多长。下面利用<a href="ch10.html#theo_eig_symmetricAhasOrthonormal" ontouchstart="samTouchDownPopup(this,'auto_label_824',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_824',4)" onmouseout="samHidePopup('auto_label_824')"onclick="samTouchClick(event)">定理 10.8</a>和<a href="ch10.html#theo_eig_symmetricAhasRealEigenvalues" ontouchstart="samTouchDownPopup(this,'auto_label_825',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_825',4)" onmouseout="samHidePopup('auto_label_825')"onclick="samTouchClick(event)">定理 10.7</a>来深入理解这一问题。
+给定实矩阵 $\mx{A}$ 及其对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>映射 $F(\vc{v}) = \mx{A} \vc{v}$，对于实向量 $\vc{v}$，哪个输入方向能使伸长倍数
+$s = \frac{|| \mx{A} \vc{v}||}{||\vc{v}||}$ 最大或最小？
+研究伸长倍数的平方更方便，即
+
+<a id="auto_label_906"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+s^2 =\left(\frac{|| \mx{A} \vc{v}||}{||\vc{v}||}\right)^2= \frac{\vc{v}^\T \mx{A}^\T \mx{A} \vc{v}}{\vc{v}^\T \vc{v}},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.65)</span>
+</td></tr>
+</table>
+
+这里假设 $\vc{v}$ 非零。注意，关键矩阵是 $\mx{A}^\T \mx{A}$。
+该矩阵按构造就是对称矩阵。由<a href="ch10.html#theo_eig_symmetricAhasOrthonormal" ontouchstart="samTouchDownPopup(this,'auto_label_824',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_824',4)" onmouseout="samHidePopup('auto_label_824')"onclick="samTouchClick(event)">定理 10.8</a>可知，可以用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交</span>矩阵 $\mx{U}$ 将其对角化：
+
+<a id="auto_label_907"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A}^\T \mx{A} = \mx{U} \mx{D} \mx{U}^\T .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.66)</span>
+</td></tr>
+</table>
+
+其<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>均为实数。又因为
+$ \vc{v}^T \mx{A}^\T \mx{A} \vc{v} = \left( || \mx{A} \vc{v}|| \right)^2 \geq 0$，
+所以 $\mx{A}^\T \mx{A}$ 半正定。由<a href="ch10.html#theo_definiteness_eigenvalues" ontouchstart="samTouchDownPopup(this,'auto_label_826',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_826',4)" onmouseout="samHidePopup('auto_label_826')"onclick="samTouchClick(event)">定理 10.9</a>可知，其特征值均非负。
+不妨按 $d_1 \geq d_2 \geq \ldots \geq d_n \geq 0$ 排列这些特征值。于是
+
+<a id="auto_label_908"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+s^2 = \frac{\vc{v}^\T \mx{A}^\T \mx{A} \vc{v}}{\vc{v}^\T \vc{v}}  = \frac{\vc{v}^\T \mx{U} \mx{D} \mx{U}^\T  \vc{v}}{\vc{v}^\T \mx{U} \mx{U}^\T  \vc{v}} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.67)</span>
+</td></tr>
+</table>
+
+作坐标变换 $\vc{w} = \mx{U}^\T \vc{v}$，得到
+
+<a id="eq_eig_s_squared_mxform"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+s^2 = \frac{\vc{w}^\T \mx{D} \vc{w}}{\vc{w}^\T \vc{w}}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.68)</span>
+</td></tr>
+</table>
+
+为了直观理解如何使这个量最大，先注意分子就是
+
+<a id="auto_label_909"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+w_1^2 d_1 + w_2^2 d_2 + \ldots + w_n^2 d_n,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.69)</span>
+</td></tr>
+</table>
+
+其中 $d_1,d_2,\dots,d_n$ 是 $\mx{D}$ 的对角元素，而分母为
+
+<a id="auto_label_910"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+w_1^2 + w_2^2 + \ldots + w_n^2.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.70)</span>
+</td></tr>
+</table>
+
+因此直观上看，要在尽可能压低分母的同时增大分子，就应把权重尽量集中在第一项，因为 $d_1$ 最大。例如可取 $w_1=1$，而对 $j\neq1$ 取 $w_j=0$。
+<br><br>
+下面给出严格证明。先把<a href="ch10.html#eq_eig_s_squared_mxform" ontouchstart="samTouchDownPopup(this,'auto_label_827',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_827',3)" onmouseout="samHidePopup('auto_label_827')"onclick="samTouchClick(event)">式 (10.68)</a>改写为
+
+<a id="auto_label_911"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+s^2 =   \frac{\sum_{i=1}^n d_i w_i^2 }{\sum_{i=1}^n w_i^2}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.71)</span>
+</td></tr>
+</table>
+
+为确定最大值，计算偏导数以求出所有驻点：
+
+<a id="auto_label_912"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\frac{\partial (s^2)}{\partial w_i} =   \frac{ (2 d_i w_i) (\sum_{i=1}^n w_i^2) - (\sum_{i=1}^n d_i w_i^2 )(2 w_i)}{(\sum_{i=1}^n w_i^2)^2} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.72)</span>
+</td></tr>
+</table>
+
+在驻点处，对所有 $i$ 都有 $\frac{\partial (s^2)}{\partial w_i} = 0$，因此
+
+<a id="auto_label_913"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{pmatrix}
+d_1 w_1 & w_1 \\
+d_2 w_2 & w_2 \\
+\vdots & \vdots \\
+d_n w_n & w_n 
+\end{pmatrix}
+\begin{pmatrix}
+\sum_{i=1}^n w_i^2  \\
+\sum_{i=1}^n d_i w_i^2 
+\end{pmatrix} = \vc{0}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.73)</span>
+</td></tr>
+</table>
+
+上式是“矩阵乘向量等于零”。当 $\vc{w}\neq\vc{0}$ 时，右侧向量必非零，因为其第一个分量是 $\vc{w}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>平方 $||\vc{w}||^2$。因此只能是左侧矩阵具有至少一维<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nullity',2)" onmouseout="samHidePopup('popupterm_nullity')" onclick="void(0)">零空间</span>，即零度至少为 $1$。由<a href="../ch08_rank/ch08.html#theo_rank_dimension_theorem" ontouchstart="samTouchDownPopup(this,'auto_label_679',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_679',4)" onmouseout="samHidePopup('auto_label_679')"onclick="samTouchClick(event)">定理 8.8</a>中的“秩加零度等于列数”，该矩阵的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_rank',2)" onmouseout="samHidePopup('popupterm_rank')" onclick="void(0)">秩</span>至多为 $1$。而<a href="../ch08_rank/ch08.html#theo_rank_rank_by_determinant" ontouchstart="samTouchDownPopup(this,'auto_label_681',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_681',4)" onmouseout="samHidePopup('auto_label_681')"onclick="samTouchClick(event)">定理 8.9</a>指出，秩等于非零<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_minor',2)" onmouseout="samHidePopup('popupterm_minor')" onclick="void(0)">子式</span>的最大阶数。因此，此处最大的非零子式至多为 $1\times1$，这又意味着每个 $2\times2$ 子式都为零，即
+
+<a id="auto_label_914"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det \begin{pmatrix}
+d_i w_i & w_i \\
+d_j w_j & w_j 
+\end{pmatrix} =(d_i-d_j) w_i w_j = 0 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.74)</span>
+</td></tr>
+</table>
+
+对所有 $i,j$ 都成立。一个解法是让 $\vc{w}$ 只有一个非零分量。
+取 $\vc{w}_{\max} = \begin{pmatrix}1&0&\ldots&0\end{pmatrix}$ 时取得全局最大值，对应最大伸长倍数平方 $d_1$；取
+$\vc{w}_{\min} = \begin{pmatrix}0&0&\ldots&1\end{pmatrix}$ 时取得全局最小值，对应最小伸长倍数平方 $d_n$。
+由于 $\vc{w} = \mx{U}^\T \vc{v}$，故 $\vc{v} = \mx{U}\vc{w}$。因此，最大伸长倍数由 $\vc{v}_1$ 方向取得，也就是 $\mx{A}^\T\mx{A}$ 对应最大<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>的特征向量；最小伸长倍数由 $\vc{v}_n$ 方向取得，也就是对应最小特征值的特征向量。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_915"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.9：</span>
+    <span class="definition_font_darker">对称矩阵的最大伸长倍数</span>
+    <br>考察<a href="ch10.html#fig_ei_simple_vector_mapping_eigen_2">交互式图解 10.6</a>中的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>，
+其中红色输入向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $1$。
+调整输入向量 $\vc{v}$，先让输出向量 $F(\vc{v})$ 尽可能长，再让它尽可能短。本例的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span>为 $\vc{v} \mapsto \mx{A}\vc{v}$，其中 $\mx{A}$ 是对称矩阵，所以解释会稍微简单一些。
+
+<div class="figurediv">
+<a id="fig_ei_simple_vector_mapping_eigen_2"></a>
+    <canvas id="simple_vector_mapping_eigen_2" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="simple_vector_mapping_eigen_2_buttons" class="center">        <button onclick="samResetButtonClicked('simple_vector_mapping_eigen_2')">重置</button>    </div>
+    <div id="simple_vector_mapping_eigen_2_equation_0_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="simple_vector_mapping_eigen_2_equation_1_" class="equations_each">
+    $F(\vc{v})$
+    </div>
+    <div id="simple_vector_mapping_eigen_2_equation_2_" class="equations_each">
+    $\vc{e}_1$
+    </div>
+    <div id="simple_vector_mapping_eigen_2_equation_3_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="simple_vector_mapping_eigen_2_caption" class="ii_caption_box_regular">
+        <div id="simple_vector_mapping_eigen_2_caption_steps">
+            <div id="simple_vector_mapping_eigen_2_caption_step1" >
+            <span class="ii_caption_font">交互式图解 10.6：</span>
+            从 $\vc{x}$（红色向量）到 $F(\vc{x})$（蓝色向量）的映射示例。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 10.6：</span>
+        从 $\hid{\vc{x}}$（红色向量）到 $\hid{F(\vc{x})}$（蓝色向量）的映射示例。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+在<a href="../ch09_linear_mappings/ch09.html#ch_lm">第 9 章</a>中，我们看到有限维<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span> $F$ 总可以表示成矩阵乘法 $\vc{y} = \mx{A}\vc{x}$。
+若矩阵可对角化，则由<a href="ch10.html#eig_def_diagonalizable" ontouchstart="samTouchDownPopup(this,'auto_label_828',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_828',4)" onmouseout="samHidePopup('auto_label_828')"onclick="samTouchClick(event)">定义 10.4</a>可知
+
+<a id="auto_label_916"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = \mx{V} \mx{D} \mx{V}^{-1} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.75)</span>
+</td></tr>
+</table>
+
+若按 $\vc{x} = \mx{V}\tilde{\vc{x}}$ 变换坐标（相应地 $\vc{y} = \mx{V}\tilde{\vc{y}}$），便在新坐标系中得到更简单的关系 $\tilde{\vc{y}} = \tilde{\mx{A}}\tilde{\vc{x}}$，即
+
+<a id="auto_label_917"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\tilde{\vc{y}} = \mx{V}^{-1} \vc{y} = \mx{V}^{-1} \mx{V} \mx{D} \mx{V}^{-1}  \vc{x} = 
+\mx{V}^{-1} \mx{V} \mx{D} \mx{V}^{-1}   \mx{V} \tilde{\vc{x}}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.76)</span>
+</td></tr>
+</table>
+
+也就是说
+
+<a id="auto_label_918"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\tilde{\vc{y}} =  \mx{D}  \tilde{\vc{x}} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.77)</span>
+</td></tr>
+</table>
+
+这说明线性映射现在由一个对角矩阵表示，其对角元素就是各<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。
+<br><br>
+本例中的矩阵 $\mx{A}$ 为
+
+<a id="auto_label_919"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} =  \frac{1}{10}\left(\begin{array}{cc}
+            8 &  6\\
+            6 & 17\\
+            \end{array}\right).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.78)</span>
+</td></tr>
+</table>
+
+一般情形下（见上文），最大伸长由 $\mx{A}^T\mx{A}$ 的特征值决定。但由于本例的矩阵对称，$\mx{A}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>也是 $\mx{A}^T\mx{A}=\mx{A}^2$ 的特征向量。
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_eig_miscellaneous" onclick="samToggleClass(this, 'Chapter10_Section10.7')" style="background:#ffffff;">
+10.7 关于特征值与特征向量的其他结论</a>
+</div>
+<div id="Chapter10_Section10.7" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节给出关于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>的一些有用结论与性质。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_eig_misc"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.10：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+若 $\vc{v}$ 是矩阵 $\mx{A}$ 对应特征值 $\lambda$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，同时也是矩阵 $\mx{B}$ 对应特征值 $\mu$ 的特征向量，则
+    
+<a id="auto_label_920"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{array}{ll}
+        (i)    &  \vc{v}\ \text{是矩阵}\ c\mx{A}\ \text{对应特征值}\ c\lambda\ \text{的特征向量。}  \\
+        (ii)   &  \vc{v}\ \text{是矩阵}\ \mx{A}+d\mx{I}\ \text{对应特征值}\ \lambda+d\ \text{的特征向量。}  \\
+        (iii)  &  \vc{v}\ \text{是矩阵}\ \mx{A}^n\ \text{对应特征值}\ \lambda^n\ \text{的特征向量。}  \\
+        (iv)   &  \text{若}\ \mx{A}\ \text{可逆，则}\ \vc{v}\ \text{是矩阵}\ \mx{A}^{-1} \\
+               &  \text{对应特征值}\ 1/\lambda\ \text{的特征向量。} \\
+        (v)    &  \vc{v}\ \text{是矩阵}\ \mx{A}+\mx{B}\ \text{对应特征值}\ \lambda+\mu\ \text{的特征向量。}  \\
+        \end{array}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.79)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_921" onclick="samToggleClass(this, 'Proof_no_8')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_8" class="class_section_div_visible">
+<hr class="hr_proof">
+这些命题大多很容易证明。
+<br><br>
+$(i)$：计算矩阵 $c\mx{A}$ 与向量 $\vc{v}$ 的乘积：
+
+<a id="auto_label_922"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+(c \mx{A})  \vc{v}= c \mx{A} \vc{v} =  c \lambda \vc{v} = (c \lambda)  \vc{v} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.80)</span>
+</td></tr>
+</table>
+
+故 $\vc{v}$ 是 $c\mx{A}$ 对应特征值 $c\lambda$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>。
+<br><br>
+$(ii)$：计算矩阵 $\mx{A}+d\mx{I}$ 与向量 $\vc{v}$ 的乘积：
+
+<a id="auto_label_923"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+(\mx{A} + d\mx{I}) \vc{v} = \mx{A}\vc{v} + d \mx{I} \vc{v} = \lambda \vc{v} + d \vc{v} = (\lambda + d)  \vc{v} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.81)</span>
+</td></tr>
+</table>
+
+故 $\vc{v}$ 是 $\mx{A}+d\mx{I}$ 对应特征值 $\lambda+d$ 的特征向量。
+<br><br>
+$(iii)$：计算矩阵 $\mx{A}^n$ 与向量 $\vc{v}$ 的乘积：
+
+<a id="auto_label_924"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A}^n \vc{v} = \mx{A}^{n-1} \mx{A} \vc{v} =  \lambda \mx{A}^{n-1} \vc{v} = \lambda^2 \mx{A}^{n-2} \vc{v} = \ldots = \lambda^n \vc{v} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.82)</span>
+</td></tr>
+</table>
+
+故 $\vc{v}$ 是 $\mx{A}^n$ 对应特征值 $\lambda^n$ 的特征向量。
+<br><br>
+$(iv)$：考察方程
+
+<a id="auto_label_925"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ \mx{A} \vc{v} = \lambda \vc{v} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.83)</span>
+</td></tr>
+</table>
+
+若 $\mx{A}$ 可逆，在等式两边左乘其逆矩阵，得到
+
+<a id="auto_label_926"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v} = \lambda  \mx{A}^{-1} \vc{v} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.84)</span>
+</td></tr>
+</table>
+
+可逆矩阵的所有特征值均非零，因此等式两边可除以 $\lambda$，得到
+
+<a id="auto_label_927"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\frac{1}{\lambda} \vc{v} = \mx{A}^{-1} \vc{v} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.85)</span>
+</td></tr>
+</table>
+
+故 $\vc{v}$ 是 $\mx{A}^{-1}$ 对应特征值 $\frac{1}{\lambda}$ 的特征向量。
+<br><br>
+$(v)$：计算矩阵 $\mx{A}+\mx{B}$ 与向量 $\vc{v}$ 的乘积：
+
+<a id="auto_label_928"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+( \mx{A} + \mx{B})  \vc{v} =  \mx{A}  \vc{v} + \mx{B}  \vc{v} = \lambda \vc{v} + \mu \vc{v} = (\lambda + \mu) \vc{v} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.86)</span>
+</td></tr>
+</table>
+
+故 $\vc{v}$ 是 $\mx{A}+\mx{B}$ 对应特征值 $\lambda+\mu$ 的特征向量。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_eig_misc_characteristic1"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.11：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+矩阵 $\mx{A}$ 与 $\mx{A}^\T$ 具有相同的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>，即 $p_{\mx{A}}(\lambda) = p_{\mx{A}^\T}(\lambda)$。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_929" onclick="samToggleClass(this, 'Proof_no_9')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_9" class="class_section_div_visible">
+<hr class="hr_proof">
+这由行列式的运算性质直接得到（见<a href="../ch07_determinants/ch07.html#theo_determinant_properties" ontouchstart="samTouchDownPopup(this,'auto_label_543',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_543',4)" onmouseout="samHidePopup('auto_label_543')"onclick="samTouchClick(event)">定理 7.1</a>）：
+
+<a id="auto_label_930"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+p_{\mx{A}^\T}(\lambda) = \det( \lambda \mx{I} - \mx{A}^\T ) = \det( (\lambda \mx{I} - \mx{A})^\T ) = \det(\lambda \mx{I} - \mx{A}) = p_\mx{A}(\lambda) .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.87)</span>
+</td></tr>
+</table>
+
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+因此，$\mx{A}$ 与 $\mx{A}^\T$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>相同，但<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>可能不同。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_eig_misc_characteristic2"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.12：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+若 $\mx{V}$ 可逆，则矩阵 $\mx{A}$ 与 $\mx{V}\mx{A}\mx{V}^{-1}$ 具有相同的特征多项式，即
+$p_{\mx{A}}(\lambda) = p_{\mx{V} \mx{A} \mx{V}^{-1}}(\lambda)$。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_931" onclick="samToggleClass(this, 'Proof_no_10')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_10" class="class_section_div_visible">
+<hr class="hr_proof">
+这同样由行列式的运算性质得到（见<a href="../ch07_determinants/ch07.html#theo_determinant_properties" ontouchstart="samTouchDownPopup(this,'auto_label_543',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_543',4)" onmouseout="samHidePopup('auto_label_543')"onclick="samTouchClick(event)">定理 7.1</a>）。由于 $\mx{I} = \mx{V}\mx{V}^{-1} = \mx{V}\mx{I}\mx{V}^{-1}$，所以
+
+<a id="auto_label_932"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+p_{\mx{V} \mx{A} \mx{V}^{-1}}(\lambda) = \det( \lambda \mx{I} - \mx{V} \mx{A} \mx{V}^{-1} ) = 
+\det( \lambda \mx{V}\mx{I}\mx{V}^{-1} - \mx{V} \mx{A} \mx{V}^{-1} ).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.88)</span>
+</td></tr>
+</table>
+
+从左侧提出 $\mx{V}$，从右侧提出 $\mx{V}^{-1}$，得到
+
+<a id="auto_label_933"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+p_{\mx{V} \mx{A} \mx{V}^{-1}}(\lambda) = 
+\det( \mx{V} (\lambda \mx{I} - \mx{A}) \mx{V}^{-1} ) = 
+\det( \mx{V}) \det(\lambda \mx{I} - \mx{A}) \det(\mx{V}^{-1} ) =  \det(\lambda \mx{I} - \mx{A}) = p_{\mx{A}}(\lambda), 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.89)</span>
+</td></tr>
+</table>
+
+这里使用了 $\det(\mx{A}\mx{B}) = \det(\mx{A})\det(\mx{B})$ 和
+$\det(\mx{V}^{-1}) = \frac{1}{\det(\mx{V})}$。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_eig_misc_det_is_prod_tr_is_sum"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 10.13：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+若 $n \times n$ 矩阵 $\mx{A}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>为 $\lambda_1, \ldots, \lambda_n$，则
+
+<a id="auto_label_934"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det(\mx{A}) = \lambda_1 \cdot \lambda_2 \cdot  \ldots \cdot \lambda_n . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.90)</span>
+</td></tr>
+</table>
+
+并且
+
+<a id="auto_label_935"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\tr(\mx{A}) = \lambda_1 + \lambda_2 +  \ldots + \lambda_n . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.91)</span>
+</td></tr>
+</table>
+
+换言之，行列式等于各<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>的乘积；迹定义为矩阵对角元素之和，它等于各<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>之和。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_936" onclick="samToggleClass(this, 'Proof_no_11')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_11" class="class_section_div_visible">
+<hr class="hr_proof">
+从两个角度考察<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>，即可证明这两个等式。一方面，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>为
+
+<a id="auto_label_937"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+p_{\mx{A}}(\lambda) = (\lambda-\lambda_1) (\lambda-\lambda_2) \cdot (\lambda - \lambda_n) = 
+\lambda^n - (\lambda_1 + \lambda_2 + \cdot + \lambda_n) \lambda^{n-1} + \ldots  + (\lambda_1 \lambda_2 \ldots \lambda_n) (-1)^n .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.92)</span>
+</td></tr>
+</table>
+
+另一方面，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>为
+
+<a id="auto_label_938"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+p_{\mx{A}}(\lambda) = \det( \lambda \mx{I} - \mx{A} ) = \lambda^n - (a_{11} + a_{22} + \ldots + a_{nn}) \lambda^{n-1} + \ldots  + (\det(\mx{A})) (-1)^n 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.93)</span>
+</td></tr>
+</table>
+
+也就是
+
+<a id="auto_label_939"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+p_{\mx{A}}(\lambda) = \det( \lambda \mx{I} - \mx{A} ) = \lambda^n -  \tr(\mx{A}) \lambda^{n-1} + \ldots  + (\det(\mx{A})) (-1)^n .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.94)</span>
+</td></tr>
+</table>
+
+比较系数，便得到上述两个等式。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_eig_applications" onclick="samToggleClass(this, 'Chapter10_Section10.8')" style="background:#ffffff;">
+10.8 特征值与特征向量的用途</a>
+</div>
+<div id="Chapter10_Section10.8" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节将通过一系列例子，展示<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>在实际问题中的用处。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_example_An"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.10：</span>
+    <span class="definition_font_darker">计算 $\mx{A}^n$</span>
+    <br>利用对角化，可以简化对 $\mx{A}^n$ 的计算和理解。
+若 $\mx{A}$ 可对角化，则 $\mx{A} = \mx{V} \mx{D} \mx{V}^{-1}$。于是 $\mx{A}^n$ 可改写为
+
+<a id="auto_label_940"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A}^n = \mx{V} \mx{D} \mx{V}^{-1} \mx{V} \mx{D} \mx{V}^{-1} \mx{V} \mx{D} \mx{V}^{-1} \ldots \mx{V} \mx{D} \mx{V}^{-1} = 
+\mx{V} \mx{D} \mx{D} \mx{D} \ldots \mx{D} \mx{V}^{-1} = 
+\mx{V} \mx{D}^n \mx{V}^{-1}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.95)</span>
+</td></tr>
+</table>
+
+换言之，通过<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>分解，可以显式写出 $\mx{A}^n$。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_example_An2"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.11：</span>
+    <span class="definition_font_darker">计算 $\mx{A}^n$</span>
+    <br>求
+
+<a id="auto_label_941"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{pmatrix}
+0.68 & -0.24 \\
+-0.24 & 0.82
+\end{pmatrix}^n?
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.96)</span>
+</td></tr>
+</table>
+
+当 $n \rightarrow \infty$ 时会怎样？
+该矩阵是对称矩阵，因此其<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>均为实数，并且可以用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>矩阵对角化。这个性质在此并非关键，不过矩阵的一种分解为
+
+<a id="auto_label_942"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{pmatrix}
+0.68 & -0.24 \\
+-0.24 & 0.82
+\end{pmatrix} = \mx{U} \mx{D} \mx{U}^\T =
+\begin{pmatrix}
+0.8 & -0.6 \\
+0.6 & 0.8
+\end{pmatrix}
+\begin{pmatrix}
+0.5 & 0 \\
+0 & 1
+\end{pmatrix}
+\begin{pmatrix}
+0.8 & -0.6 \\
+0.6 & 0.8
+\end{pmatrix}^\T
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.97)</span>
+</td></tr>
+</table>
+
+由上一个例子可得
+
+<a id="auto_label_943"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{pmatrix}
+0.68 & -0.24 \\
+-0.24 & 0.82
+\end{pmatrix}^n = 
+\begin{pmatrix}
+0.8 & -0.6 \\
+0.6 & 0.8
+\end{pmatrix}
+\begin{pmatrix}
+(0.5)^n& 0 \\
+0 & 1
+\end{pmatrix}
+\begin{pmatrix}
+0.8 & -0.6 \\
+0.6 & 0.8
+\end{pmatrix}^\T.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.98)</span>
+</td></tr>
+</table>
+
+当 $n$ 趋于无穷时，$(0.5)^n$ 趋于零，因此
+
+<a id="auto_label_944"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{pmatrix}
+0.68 & -0.24 \\
+-0.24 & 0.82
+\end{pmatrix}^n \rightarrow
+\begin{pmatrix}
+0.8 & -0.6 \\
+0.6 & 0.8
+\end{pmatrix}
+\begin{pmatrix}
+0 & 0 \\
+0 & 1
+\end{pmatrix}
+\begin{pmatrix}
+0.8 & -0.6 \\
+0.6 & 0.8
+\end{pmatrix}^\T = 
+\begin{pmatrix}
+0.36 & -0.48 \\
+-0.48 & 0.64
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.99)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_example_pagerank2"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.12：</span>
+    <span class="definition_font_darker">PageRank：求满足 $\mx{B}\vc{p}=\vc{p}$ 的 $\vc{p}$</span>
+    <br>本章开头已经讨论过，网页的重要性或排名可以用向量 $\vc{p}$ 表示，而 $\vc{p}$ 满足<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>方程 $\mx{B}\vc{p} = \vc{p}$。在实际问题中，对方程组 $\mx{B}\vc{p} = \vc{p}$ 使用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>求 $\vc{p}$ 并不可行。
+事实证明，用迭代法计算 $\vc{p}$ 高效得多。从任意向量 $\vc{w}_0$ 出发，令
+
+<a id="auto_label_945"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{w}_{k+1} = \mx{B} \vc{w}_k . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.100)</span>
+</td></tr>
+</table>
+
+可以证明，对于这类矩阵 $\mx{B}$，$\vc{w}_k$ 会迅速收敛到满足 $\mx{B}\vc{p} = \vc{p}$ 的 $\vc{p}$。
+为理解这一点，先证明矩阵有一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span> $\vc{v}_1$，对应<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span> $\lambda_1 = 1$；而其余<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span> $\vc{v}_2, \ldots, \vc{v}_n$ 所对应<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>的绝对值均小于 $1$。
+因此对任意向量 $\vc{w}_0$，都有 $\vc{w}_k = \mx{B}^k \vc{w}_0$，其中
+
+<a id="auto_label_946"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{w}_k = \mx{B}^k \vc{w}_0 = (\mx{V} \mx{D} \mx{V}^{-1})^k  \vc{w}_0 = \mx{V} \mx{D}^k \mx{V}^{-1} \vc{w}_0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.101)</span>
+</td></tr>
+</table>
+
+其中
+
+<a id="auto_label_947"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{D}^k= 
+\begin{pmatrix}
+\lambda_1^k & 0 & \ldots & 0 \\
+0 & \lambda_2^k & \ldots & 0 \\
+\vdots & \vdots & \ddots & \vdots \\
+0 & 0 & \ldots & \lambda_n^k \\
+\end{pmatrix}
+\rightarrow 
+\begin{pmatrix}
+1& 0 & \ldots & 0 \\
+0 & 0 & \ldots & 0 \\
+\vdots & \vdots & \ddots & \vdots \\
+0 & 0 & \ldots & 0 \\
+\end{pmatrix},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.102)</span>
+</td></tr>
+</table>
+
+这里令 $k\rightarrow \infty$。
+引入向量 $\vc{e}_1 = \begin{pmatrix} 1 & 0 & \ldots & 0 \end{pmatrix}$，可见
+
+<a id="auto_label_948"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{w}_k = \mx{B}^k \vc{w}_0 \rightarrow \mx{V} \vc{e}_1 \vc{e}_1^\T \mx{V}^{-1} \vc{w}_0 = \vc{v}_1 \mu,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.103)</span>
+</td></tr>
+</table>
+
+其中 $\mx{V} \vc{e}_1 = \vc{v}_1$ 是第一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，未知标量 $\mu = \vc{e}_1^\T \mx{V}^{-1} \vc{w}_0$。换言之，随机选定向量 $\vc{w}_0$ 并迭代 $\vc{w}_{k+1} = \mx{B} \vc{w}_k$，所得向量将收敛到 $\vc{v}_1$ 的某个倍数，而它又是 $\vc{p}$ 的某个倍数。
+由 $\mx{B}$ 的构造可知：若向量 $\vc{w}$ 的各分量均为正且总和为 $1$，那么 $\mx{B} \vc{w}$ 也满足这两个条件。因此，从这样的概率向量出发便有 $\vc{w}_k \rightarrow \vc{p}$。
+在<a href="ch10.html#eig_example_pagerank">例 10.2</a>中，互联网只有四个主页，矩阵 $\mx{B}$ 为
+
+<a id="auto_label_949"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{B} = 
+0.15 
+\begin{pmatrix}
+1/4 & 1/4 & 1/4 & 1/4 \\
+1/4 & 1/4 & 1/4 & 1/4 \\
+1/4 & 1/4 & 1/4 & 1/4 \\
+1/4 & 1/4 & 1/4 & 1/4 
+\end{pmatrix} 
++ 0.85
+\begin{pmatrix}
+0 & 1 & 1/2 & 1 \\
+1/2 & 0 & 1/2 & 0 \\
+1/2 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0
+\end{pmatrix} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.104)</span>
+</td></tr>
+</table>
+
+该矩阵有四个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>：$1$、$0.42$、$-0.42$ 和 $0$。由于其余特征值 $\lambda_j$ 的绝对值小于 $0.5$，每迭代 $10$ 次，误差 $||\vc{w}_k - \vc{p}||$ 就会缩小约 $1000$ 倍。
+尽管互联网上的网页数量极其庞大，迭代 $\vc{w}_{k+1} = \mx{B} \vc{w}_k$ 仍然可以实施；又因为只需少量迭代，所以用这种方法计算 $\vc{p}$ 在实际中是可行的。
+</div>
+
+
+<br><br>
+借助<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，可以更深入地理解<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_950"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.13：</span>
+    <span class="definition_font_darker">理解线性映射</span>
+    <br>在<a href="../ch09_linear_mappings/ch09.html#lm_example_cube">例 9.7</a>中，我们研究了将立方体投影到平面上以求其阴影的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>。当时求得其变换矩阵为
+
+<a id="auto_label_951"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} =  \left(\begin{array}{ccc}
+            1 &  -0.5  & 0\\
+            0 &  0     & 0\\
+            0 &  -0.25 & 1\\
+            \end{array}\right).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.105)</span>
+</td></tr>
+</table>
+
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>有助于解释这一<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>。
+其<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_characteristic_polynomial',2)" onmouseout="samHidePopup('popupterm_characteristic_polynomial')" onclick="void(0)">特征多项式</span>为 $(\lambda-1)^2 \lambda$。对于二重根<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span> $\lambda_1 = \lambda_2 = 1$，可以选取两个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_dependence',2)" onmouseout="samHidePopup('popupterm_linear_dependence')" onclick="void(0)">线性无关</span>的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>，例如 $\vc{v}_1 = (1, 0, 0)$ 和 $\vc{v}_2 = (0, 0, 1)$。对于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span> $\lambda_3 = 0$，相应<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>为
+$\vc{v}_3 = t (0.5, 1.0, 0.25), t \neq 0$。
+前两个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>张成<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> $y=0$，因此这个平面内的所有向量在线性映射下都保持不变。原因是任意此类向量 $\vc{x} = (x_1, 0, x_2)$ 都可写成两个特征向量 $\vc{v}_1$ 和 $\vc{v}_2$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>：
+
+<a id="auto_label_952"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{x} = x_1 \vc{v}_1 + x_2 \vc{v}_2,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.106)</span>
+</td></tr>
+</table>
+
+对这样的向量施加<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>，得到
+
+<a id="auto_label_953"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A}\vc{x} = \mx{A}(x_1 \vc{v}_1 + x_2 \vc{v}_2)\\
+= x_1 \mx{A}\vc{v}_1 + x_2 \mx{A} \vc{v}_2\\
+= x_1 \lambda_1 \vc{v}_1 + x_2 \lambda_2 \vc{v}_2\\
+= x_1 \vc{v}_1 + x_2 \vc{v}_2 = \vc{x}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.107)</span>
+</td></tr>
+</table>
+
+反之，所有与 $\vc{v}_3 = (0.5, 1.0, 0.25)$ 平行的向量都被映射为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>：这类向量可写为 $\vc{x} = t \vc{v}_3$，于是 $\mx{A}\vc{x} = t\mx{A}\vc{v}_3 = t\lambda_3\vc{v}_3 = t 0 \vc{v}_3 = \vc{0}$。
+<br><br>
+<a href="ch10.html#fig_eig_cubeshadow">交互式图解 10.7</a>展示了如何把这一结论用于投射阴影。设物体上某一点由向量 $\vc{p}$ 表示。由于三个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>线性无关，向量 $\vc{p}$ 可表示为它们的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>：
+
+<a id="auto_label_954"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{p} = \alpha_1 \vc{v}_1 + \alpha_2 \vc{v}_2 + \alpha_3 \vc{v}_3.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.108)</span>
+</td></tr>
+</table>
+
+可以把前两个分量理解为确定“地面”（该<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>）上的一点，第三个分量则指向光源方向。现在考察施加<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span> $\mx{A}\vc{p}$ 后的结果：
+
+<a id="auto_label_955"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A}\vc{p} = \alpha_1 \mx{A}\vc{v}_1 + \alpha_2 \mx{A}\vc{v}_2 + \alpha_3 \mx{A}\vc{v}_3 = \alpha_1 \lambda_1 \vc{v}_1 + \alpha_2 \lambda_2 \vc{v}_2 + \alpha_3 \lambda_3 \vc{v}_3.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.109)</span>
+</td></tr>
+</table>
+
+前两项仍确定<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内的一点，而由于 $\lambda_3=0$，最后一项消失。这可以理解为遮挡点沿第三个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>的方向投影到平面上。
+
+<div class="figurediv">
+<a id="fig_eig_cubeshadow"></a>
+    <canvas id="cube_shadow_3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="cube_shadow_3D_canvas_buttons" class="center">        <button onclick="samBackwardButtonClickedRotateLast('cube_shadow_3D_canvas')">后退</button>        <button onclick="samResetButtonClicked('cube_shadow_3D_canvas')">重置</button>        <button onclick="samForwardButtonClickedRotateLast('cube_shadow_3D_canvas')">前进</button>    </div>
+    <div id="cube_shadow_3D_canvas_equation_0_" class="equations_each">
+    $O$
+    </div>
+    <div id="cube_shadow_3D_canvas_equation_1_" class="equations_each">
+    $\vc{v}_1$
+    </div>
+    <div id="cube_shadow_3D_canvas_equation_2_" class="equations_each">
+    $\vc{v}_2$
+    </div>
+    <div id="cube_shadow_3D_canvas_equation_3_" class="equations_each">
+    $\vc{v}_3$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="cube_shadow_3D_canvas_caption" class="ii_caption_box_regular">
+        <div id="cube_shadow_3D_canvas_caption_steps">
+            <div id="cube_shadow_3D_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 10.7：</span>
+            本图考察线性映射的变换矩阵 $\mx{A}$ 的特征向量 $\vc{v}_1$、$\vc{v}_2$ 和 $\vc{v}_3$。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="cube_shadow_3D_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 10.7：</span>
+            我们考察遮挡物上的一点，它由红色向量 $\vc{p}$ 表示。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="cube_shadow_3D_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 10.7：</span>
+            向量 $\vc{p}$ 可写成三个特征向量的线性组合：$\vc{p} = \alpha_1 \vc{v}_1 + \alpha_2 \vc{v_2} + \alpha_3 \vc{v_3}$。前两项之和 $\alpha_1 \vc{v}_1 + \alpha_2 \vc{v_2}$ 位于前两个特征向量张成的平面内，图中以蓝色表示；最后一项 $\alpha_3 \vc{v}_3$ 以绿色表示。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="cube_shadow_3D_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 10.7：</span>
+            现在施加线性映射：$\mx{A}\vc{p} = \alpha_1 \mx{A}\vc{v}_1 + \alpha_2 \mx{A}\vc{v_2} + \alpha_3 \mx{A}\vc{v_3} = \alpha_1 1 \vc{v}_1 + \alpha_2 1 \vc{v_2} + \alpha_3 0 \vc{v_3}$。前两项乘以 $1$，与映射前相同；最后一项乘以 $0$，因而消失。于是遮挡点被投影到蓝色向量表示的阴影点。与第三个特征向量平行的绿色向量指向光源。因此，前两个特征向量张成阴影所在的平面，最后一个特征向量指向光源。若要旋转图形，请单击“前进”。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="cube_shadow_3D_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 10.7：</span>
+            现在施加线性映射：$\mx{A}\vc{p} = \alpha_1 \mx{A}\vc{v}_1 + \alpha_2 \mx{A}\vc{v_2} + \alpha_3 \mx{A}\vc{v_3} = \alpha_1 1 \vc{v}_1 + \alpha_2 1 \vc{v_2} + \alpha_3 0 \vc{v_3}$。前两项乘以 $1$，与映射前相同；最后一项乘以 $0$，因而消失。于是遮挡点被投影到蓝色向量表示的阴影点。与第三个特征向量平行的绿色向量指向光源。因此，前两个特征向量张成阴影所在的平面，最后一个特征向量指向光源。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 10.7：</span>
+        现在施加线性映射：$\hid{\mx{A}\vc{p} = \alpha_1 \mx{A}\vc{v}_1 + \alpha_2 \mx{A}\vc{v_2} + \alpha_3 \mx{A}\vc{v_3} = \alpha_1 1 \vc{v}_1 + \alpha_2 1 \vc{v_2} + \alpha_3 0 \vc{v_3}}$。前两项乘以 $1$，与映射前相同；最后一项乘以 $0$，因而消失。于是遮挡点被投影到蓝色向量表示的阴影点。绿色向量与第三个特征向量平行，指向光源。因此，前两个特征向量张成阴影所在的平面，最后一个特征向量指向光源。若要旋转图形，请单击“前进”。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_956"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.14：</span>
+    <span class="definition_font_darker">波与振动 1</span>
+    <br><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数的一大成功应用，是帮助我们理解<i>偏微分方程</i>。接下来的三个例子将研究小振动。首先用一根中点悬有质量为 $m$ 的物块的弦，模拟弦上的小振动。设弦的两端固定，相距 $l$。如<a href="ch10.html#eig_string_1">交互式图解 10.8</a>所示，用变量 $x$ 表示物块相对中点的水平位移。
+弦受到力 $2 T \sin(\alpha)$，其中角 $\alpha$ 如图所示。假设振动很小，可用 $x/(l/2)$ 近似 $\sin(\alpha)$，于是该力近似为
+
+<a id="auto_label_957"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+F = - \frac{4T}{l} x.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.110)</span>
+</td></tr>
+</table>
+
+由牛顿第二定律 $F = ma$，得到微分方程
+
+<a id="auto_label_958"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+x'' = - \frac{4T}{ml} x . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.111)</span>
+</td></tr>
+</table>
+
+令常数 $q^2 = \frac{4T}{ml}$，则
+
+<a id="auto_label_959"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+x'' = - q^2 x ,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.112)</span>
+</td></tr>
+</table>
+
+其解为
+
+<a id="auto_label_960"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+x(t) = a \sin(qt+\phi) ,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.113)</span>
+</td></tr>
+</table>
+
+其中 $a$ 是任意振幅，$\phi$ 是任意初相位；二者可由初始条件确定，例如拨弦的力度决定 $a$，松弦的时刻决定 $\phi$。
+
+<div class="figurediv">
+<a id="eig_string_1"></a>
+    <canvas id="guitar_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="center">
+    <label>
+        <input id="guitar_canvas_slider1" type ="range"  min ="1" max="400.0" step="any" value="4" style="width: 40%;" oninput="samSliderEvent(this, 0, 'guitar_canvas')"/>
+    </label>
+    </div>
+    <div id="guitar_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('guitar_canvas')">后退</button>        <button onclick="samResetButtonClicked('guitar_canvas')">重置</button>        <button onclick="samForwardButtonClicked('guitar_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="guitar_canvas_caption" class="ii_caption_box_regular">
+        <div id="guitar_canvas_caption_steps">
+            <div id="guitar_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 10.8：</span>
+            吉他弦的简化模型：全部质量集中在中点，以红点表示。滑块控制弦的张力；在小振动过程中，可认为张力近似不变。向外移动红点可改变振幅（响度），而振动频率（音高）由弦的张紧程度决定。单击“前进”播放动画。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="guitar_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 10.8：</span>
+            注意，上述近似只在振幅较小时成立，因此图中的振幅有所夸大。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 10.8：</span>
+        吉他弦的简化模型：全部质量集中在中点，以红点表示。滑块控制弦的张力；在小振动过程中，可认为张力近似不变。向外移动红点可改变振幅（响度），而振动频率（音高）由弦的张紧程度决定。单击“前进”播放动画。
+        </div>
+    </div>
+    </div>
+
+    <div id="guitar_canvas_equation_0_" class="equations_each">
+    $\text{张力}\,\, T=$
+    </div>
+    <div id="guitar_canvas_equation_1_" class="equations_each">
+    $\alpha$
+    </div>
+</div>
+
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_961"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.15：</span>
+    <span class="definition_font_darker">波与振动 2</span>
+    <br>本例在上一例的基础上稍作细化：把弦建模为沿弦等距放置三个小质量块，见<a href="ch10.html#eig_string_2">交互式图解 10.9</a>。
+仍设弦的两端固定，相距 $l$。如图所示，用三个变量 $(x_1, x_2, x_3)$ 表示三个质量块的水平位移。仍假设振动很小，则第一个质量块位置 $x_1$ 满足微分方程
+
+<a id="auto_label_962"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+x_1'' = - \frac{8T}{ml} x_1 + \frac{4T}{ml} x_2  . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.114)</span>
+</td></tr>
+</table>
+
+另外两个位移满足
+
+<a id="auto_label_963"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+x_2'' =  \frac{4T}{ml} x_1 - \frac{8T}{ml} x_2 + \frac{4T}{ml} x_3
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.115)</span>
+</td></tr>
+</table>
+
+以及
+
+<a id="auto_label_964"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+x_3'' = \frac{4T}{ml} x_2 - \frac{8T}{ml} x_3  . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.116)</span>
+</td></tr>
+</table>
+
+令 $q = \frac{4T}{ml}$，三个方程可用矩阵记号写为
+
+<a id="auto_label_965"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\left(\begin{array}{c}
+            x_1'' \\
+            x_2'' \\
+            x_3'' \\
+\end{array}\right) = q^2
+\left(\begin{array}{ccc}
+            -2 &  1  & 0\\
+            1 &  -2     & 1\\
+            0 &  1 & -2\\
+\end{array}\right) 
+\left(\begin{array}{c}
+            x_1 \\
+            x_2 \\
+            x_3 \\
+\end{array}\right) 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.117)</span>
+</td></tr>
+</table>
+
+简写为
+
+<a id="auto_label_966"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{x}'' = \mx{A} \vc{x} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.118)</span>
+</td></tr>
+</table>
+
+这个微分方程组难以求解，主要是因为三个函数 $x_1(t)$、$x_2(t)$ 和 $x_3(t)$ 相互耦合。若能将它们解耦，问题就会简单得多，而<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>分解恰能做到这一点。
+由于 $\mx{A}$ 对称，它可以用旋转（<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>）矩阵 $\mx{R}$ 对角化。因此
+
+<a id="auto_label_967"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{x}'' = \mx{R} \mx{D}\mx{R}^\T \vc{x}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.119)</span>
+</td></tr>
+</table>
+
+也就是
+
+<a id="auto_label_968"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ \mx{R}^\T \vc{x}'' = \mx{D}\mx{R}^\T \vc{x} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.120)</span>
+</td></tr>
+</table>
+
+作坐标变换
+
+<a id="auto_label_969"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ \vc{z} = \mx{R}^\T \vc{x},
+ \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.121)</span>
+</td></tr>
+</table>
+
+即可得到解耦后的方程组
+
+<a id="auto_label_970"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{z}'' = \mx{D} \vc{z} 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.122)</span>
+</td></tr>
+</table>
+
+即
+
+<a id="auto_label_971"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{split}
+        z_1'' = \lambda_1 z_1, \\
+        z_2'' = \lambda_2 z_2,\\
+        z_3'' = \lambda_3 z_3. \\
+    \end{split}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.123)</span>
+</td></tr>
+</table>
+
+这些微分方程已经解耦，可以逐个独立求解。其解为
+
+<a id="eq_simpler_equations"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{cases}
+        \begin{array}{rrrl}
+z_1(t) =  a_1 \sin( \sqrt{-\lambda_1} t + \phi_1), \\
+z_2(t) =  a_2 \sin( \sqrt{-\lambda_2} t + \phi_2), \\
+z_3(t) =  a_3 \sin( \sqrt{-\lambda_3} t + \phi_3).
+        \end{array}
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.124)</span>
+</td></tr>
+</table>
+
+最后，利用 $\vc{x} = \mx{R} \vc{z}$ 可在原坐标系中表示解：
+
+<a id="eq_hairy_equation"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{cases}
+        \begin{array}{rrrl}
+x_1(t) =  a_1 r_{11} \sin( \sqrt{-\lambda_1} t + \phi_1) + a_2 r_{12} \sin( \sqrt{-\lambda_2} t + \phi_2) + a_3 r_{13} \sin( \sqrt{-\lambda_3} t + \phi_3), \\
+x_2(t) =  a_1 r_{21} \sin( \sqrt{-\lambda_1} t + \phi_1) + a_2 r_{22} \sin( \sqrt{-\lambda_2} t + \phi_2) + a_3 r_{23} \sin( \sqrt{-\lambda_3} t + \phi_3), \\
+x_3(t) =  a_1 r_{31} \sin( \sqrt{-\lambda_1} t + \phi_1) + a_2 r_{32} \sin( \sqrt{-\lambda_2} t + \phi_2) + a_3 r_{33} \sin( \sqrt{-\lambda_3} t + \phi_3). \\
+        \end{array}
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.125)</span>
+</td></tr>
+</table>
+
+该运动由三个<i>固有频率</i>刻画，它们取决于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span> $\lambda_i$。每个特征值对应弦的一种固有振型，而相应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>给出了该振型的空间形态，见<a href="ch10.html#eig_string_2">交互式图解 10.9</a>。
+<br><br>
+要得到包含振幅（$a_1$、$a_2$、$a_3$）和相位（$\phi_1$、$\phi_2$、$\phi_3$）的完整解，还需要初始条件。交互式图解允许设置 $t=0$ 时各质量块的位置，也就是给 $x_1(0)$、$x_2(0)$ 和 $x_3(0)$ 赋值。这些值可以直接代入<a href="ch10.html#eq_hairy_equation" ontouchstart="samTouchDownPopup(this,'auto_label_829',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_829',3)" onmouseout="samHidePopup('auto_label_829')"onclick="samTouchClick(event)">式 (10.125)</a>，但该式十分繁复，难以求解。于是再次变换初始条件的坐标系：
+
+<a id="auto_label_972"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ \vc{z}(0) = \mx{R}^\T \vc{x}(0)
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.126)</span>
+</td></tr>
+</table>
+
+再将新得到的初始条件 $\vc{z}(0)$ 代入<a href="ch10.html#eq_simpler_equations" ontouchstart="samTouchDownPopup(this,'auto_label_830',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_830',3)" onmouseout="samHidePopup('auto_label_830')"onclick="samTouchClick(event)">式 (10.124)</a>。然而，我们只有三个方程，却有六个未知量（全部振幅与相位），因此还需要三个约束。在交互式图解中，可以通过移动黄色箭头改变初速度 $\dot{x}_1(0)$、$\dot{x}_2(0)$ 和 $\dot{x}_3(0)$，从而给出这些约束。对<a href="ch10.html#eq_simpler_equations" ontouchstart="samTouchDownPopup(this,'auto_label_830',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_830',3)" onmouseout="samHidePopup('auto_label_830')"onclick="samTouchClick(event)">式 (10.124)</a>求导，得到
+
+<a id="eq_diff_equations"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{cases}
+        \begin{array}{rrrl}
+\dot{z}_1(t) =  a_1 \sqrt{-\lambda_1}\cos( \sqrt{-\lambda_1} t + \phi_1), \\
+\dot{z}_2(t) =  a_2 \sqrt{-\lambda_1}\cos( \sqrt{-\lambda_2} t + \phi_2), \\
+\dot{z}_3(t) =  a_3 \sqrt{-\lambda_1}\cos( \sqrt{-\lambda_3} t + \phi_3).
+        \end{array}
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.127)</span>
+</td></tr>
+</table>
+
+将<a href="ch10.html#eq_simpler_equations" ontouchstart="samTouchDownPopup(this,'auto_label_830',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_830',3)" onmouseout="samHidePopup('auto_label_830')"onclick="samTouchClick(event)">式 (10.124)</a>中的每个方程除以<a href="ch10.html#eq_diff_equations" ontouchstart="samTouchDownPopup(this,'auto_label_831',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_831',3)" onmouseout="samHidePopup('auto_label_831')"onclick="samTouchClick(event)">式 (10.127)</a>中的对应方程，并令 $t=0$，得到
+
+<a id="eq_tan_equations"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{cases}
+        \begin{array}{rrrl}
+\frac{z_1(0)}{\dot{z}_1(0)} = \frac{1}{\sqrt{-\lambda_1}}\tan( \phi_1), \\
+\frac{z_2(0)}{\dot{z}_2(0)} = \frac{1}{\sqrt{-\lambda_1}}\tan( \phi_2), \\
+\frac{z_3(0)}{\dot{z}_3(0)} = \frac{1}{\sqrt{-\lambda_1}}\tan( \phi_3),
+        \end{array}
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.128)</span>
+</td></tr>
+</table>
+
+其中 $\dot{z}(0)$ 仍可由 $\dot{\vc{z}}(0) = \mx{R}^\T \dot{\vc{x}}(0)$ 求得。现在有三个方程、三个未知量（$\phi_1$、$\phi_2$、$\phi_3$），可以解出各相位。再把它们代入<a href="ch10.html#eq_simpler_equations" ontouchstart="samTouchDownPopup(this,'auto_label_830',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_830',3)" onmouseout="samHidePopup('auto_label_830')"onclick="samTouchClick(event)">式 (10.124)</a>或<a href="ch10.html#eq_diff_equations" ontouchstart="samTouchDownPopup(this,'auto_label_831',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_831',3)" onmouseout="samHidePopup('auto_label_831')"onclick="samTouchClick(event)">式 (10.127)</a>，即可求得 $a_1$、$a_2$ 和 $a_3$。在交互式图解中，拖动质量块或箭头时，这一过程会自动完成。图解的下一步将用<a href="ch10.html#eq_hairy_equation" ontouchstart="samTouchDownPopup(this,'auto_label_829',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_829',3)" onmouseout="samHidePopup('auto_label_829')"onclick="samTouchClick(event)">式 (10.125)</a>为质量块生成动画。
+
+<div class="figurediv">
+<a id="eig_string_2"></a>
+    <canvas id="three_weights_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="three_weights_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('three_weights_canvas')">后退</button>        <button onclick="samResetButtonClicked('three_weights_canvas')">重置</button>        <button onclick="samForwardButtonClicked('three_weights_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="three_weights_canvas_caption" class="ii_caption_box_regular">
+        <div id="three_weights_canvas_caption_steps">
+            <div id="three_weights_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 10.9：</span>
+            图中展示了 $t=0$ 时带有三个质量块的弦的简化模型。移动红色圆点可设置位置 $x_1(0)$、$x_2(0)$ 和 $x_3(0)$ 的不同初始条件；改变黄色箭头可设置初速度 $\dot{x}_1(0)$、$\dot{x}_2(0)$ 和 $\dot{x}_3(0)$。由这些初始条件可以计算相位 $\phi_1$、$\phi_2$、$\phi_3$（左上）以及振幅 $a_1$、$a_2$、$a_3$（右上）。单击“前进”播放动画。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="three_weights_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 10.9：</span>
+            振幅 $a_1$、$a_2$ 和 $a_3$ 决定每种固有频率在总运动中所占的分量。请返回上一步（单击“后退”或“重置”），尝试设置位置和速度，使除一个振幅外其余均为零；再启动动画，观察这一固有频率对应的振动。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 10.9：</span>
+        图中展示了 $\hid{t=0}$ 时带有三个质量块的弦的简化模型。移动红色圆点可设置位置 $\hid{x_1(0)}$、$\hid{x_2(0)}$ 和 $\hid{x_3(0)}$ 的不同初始条件；改变黄色箭头可设置初速度 $\hid{\dot{x}_1(0), \dot{x}_2(0), \dot{x}_3(0)}$。由这些初始条件可以计算相位 $\hid{\phi_1}$、$\hid{\phi_2}$、$\hid{\phi_3}$（左上）以及振幅 $\hid{a_1}$、$\hid{a_2}$、$\hid{a_3}$（右上）。单击“前进”播放动画。
+        </div>
+    </div>
+    </div>
+
+    <div id="three_weights_canvas_equation_0_" class="equations_each">
+    $x_1(0)=$
+    </div>
+    <div id="three_weights_canvas_equation_1_" class="equations_each">
+    $x_2(0)=$
+    </div>
+    <div id="three_weights_canvas_equation_2_" class="equations_each">
+    $x_3(0)=$
+    </div>
+    <div id="three_weights_canvas_equation_3_" class="equations_each">
+    $\dot{x}_1(0)=$
+    </div>
+    <div id="three_weights_canvas_equation_4_" class="equations_each">
+    $\dot{x}_2(0)=$
+    </div>
+    <div id="three_weights_canvas_equation_5_" class="equations_each">
+    $\dot{x}_3(0)=$
+    </div>
+    <div id="three_weights_canvas_equation_6_" class="equations_each">
+    $a_1=$
+    </div>
+    <div id="three_weights_canvas_equation_7_" class="equations_each">
+    $a_2=$
+    </div>
+    <div id="three_weights_canvas_equation_8_" class="equations_each">
+    $a_3=$
+    </div>
+    <div id="three_weights_canvas_equation_9_" class="equations_each">
+    $\phi_1=$
+    </div>
+    <div id="three_weights_canvas_equation_10_" class="equations_each">
+    $\phi_2=$
+    </div>
+    <div id="three_weights_canvas_equation_11_" class="equations_each">
+    $\phi_3=$
+    </div>
+</div>
+
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_973"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.16：</span>
+    <span class="definition_font_darker">波与振动 3</span>
+    <br>上一例建立了无外力作用时弦振动的模型。用向量记号表示为
+
+<a id="auto_label_974"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{x}'' = \mx{A} \vc{x} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.129)</span>
+</td></tr>
+</table>
+
+若有外力作用，它会对加速度产生额外贡献。因此，一个合理的模型是
+
+<a id="auto_label_975"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{x}''(t) = \mx{A} \vc{x}(t) + \vc{u}(t).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.130)</span>
+</td></tr>
+</table>
+
+一个有趣的问题是：当弦 $\vc{x}(t)$ 受到正弦外力 $\vc{u}(t) = \cos(\omega t) \vc{u_0}$ 作用时，它会如何运动？假设存在特解 $\vc{x}(t) = \cos(\omega t) \vc{x}_0$，则
+
+<a id="auto_label_976"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+-\omega^2 \cos(\omega t) \vc{x}_0 = \mx{A} \cos(\omega t) \vc{x}_0 + \cos(\omega t) \vc{u}_0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.131)</span>
+</td></tr>
+</table>
+
+即
+
+<a id="auto_label_977"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+(-\omega^2 \mx{I} - \mx{A}) \vc{x}_0 =  \vc{u}_0.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.132)</span>
+</td></tr>
+</table>
+
+这意味着，只要 $(-\omega^2 \mx{I} - \mx{A})$ 可逆，就可以根据输入 $\vc{u}_0$ 和频率 $\omega$，按下式求出振动 $\vc{x}_0$ 的形状与大小：
+
+<a id="auto_label_978"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ \vc{x}_0 =  (-\omega^2 \mx{I} - \mx{A})^{-1} \vc{u}_0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.133)</span>
+</td></tr>
+</table>
+
+当 $\det{(-\omega^2 \mx{I} - \mx{A})} = 0$ 时，该矩阵不可逆；也就是说，此时 $-\omega^2$ 是 $\mx{A}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。
+这里不展开细节：这些特征值称为所谓<i>传递函数</i>的<i>极点</i>。粗略地说，传递函数描述输入 $\vc{u}_0$ 与输出 $\vc{x}_0$ 之间的关系。
+当 $-\omega^2$ 接近 $\mx{A}$ 的某个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>时，由 $\vc{x}_0$ 大小刻画的输出幅值会很大。当 $-\omega^2$ 恰好等于某个特征值时，$(-\omega^2 \mx{I} - \mx{A})$ 不可逆；这里不再讨论此时会发生什么。
+了解系统的极点位置，对于理解系统稳定性至关重要。若某些极点对应的频率经常出现在噪声或扰动中，就可能产生不良后果。
+1831 年 4 月 12 日，曼彻斯特郊外的布劳顿吊桥因士兵齐步行进所引起的输入 $u(t)$ 激发共振而坍塌。另一个著名案例是塔科马海峡大桥坍塌，参见<a href="https://www.youtube.com/watch?v=nFzu6CNtqec">此视频</a>。后者可能并非共振，而是一种更复杂的现象，称为气动弹性颤振。
+</div>
+
+
+一架飞机从华沙飞往克拉科夫。飞过一处美丽地标时，飞行员通过广播请想看地标的乘客望向飞机右侧。许多乘客照做了，飞机随即坠毁。为什么？
+因为右半<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>上的“极点”太多了。（这是把乘客与数学上的极点混为一谈的双关。）
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_979"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.17：</span>
+    <span class="definition_font_darker">理解协方差矩阵</span>
+    <br>设有若干点 $\vc{x}_1, \ldots, \vc{x}_n$，每个点 $\vc{x}_i$ 都用一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>表示。其均值为向量
+
+<a id="auto_label_980"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{m} = \frac{1}{n} \sum_{i=1}^{n} \vc{x}_i,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.134)</span>
+</td></tr>
+</table>
+
+它在下图中以红点表示。协方差矩阵为
+
+<a id="auto_label_981"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{C} = \frac{1}{n} \sum_{i=1}^{n} (\vc{x}_i - \vc{m}) (\vc{x}_i - \vc{m})^\T .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.135)</span>
+</td></tr>
+</table>
+
+由定义可知，协方差矩阵对称且半正定，因此可用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交</span>矩阵 $\mx{U}$ 对角化：
+
+<a id="auto_label_982"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{C} = \mx{U} \mx{D} \mx{U}^\T  .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.136)</span>
+</td></tr>
+</table>
+
+因此可以选取一组由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>组成的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>。
+矩阵 $\mx{U} = \begin{pmatrix} \vc{u}_1 & \ldots & \vc{u}_n \end{pmatrix}$ 的列就是这些特征向量。设其排列顺序使对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span> $\lambda_1, \ldots, \lambda_n$ 递减，即 $\lambda_1 \geq \ldots \geq \lambda_n \geq 0$。于是 $\vc{u}_1$ 对应变化最大的方向，而 $\sqrt{\lambda_1}$ 是该方向上的标准差。图中，$\sqrt{\lambda_1}\vc{u}_1$ 是较长的箭头，$\sqrt{\lambda_2}\vc{u}_2$ 是较短的箭头。见<a href="ch10.html#fig_eig_cov_1">交互式图解 10.10</a>。
+
+<div class="figurediv">
+<a id="fig_eig_cov_1"></a>
+    <canvas id="covariance_eigenvectors_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="covariance_eigenvectors_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('covariance_eigenvectors_canvas')">后退</button>        <button onclick="samResetButtonClicked('covariance_eigenvectors_canvas')">重置</button>        <button onclick="samForwardButtonClicked('covariance_eigenvectors_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="covariance_eigenvectors_canvas_caption" class="ii_caption_box_regular">
+        <div id="covariance_eigenvectors_canvas_caption_steps">
+            <div id="covariance_eigenvectors_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 10.10：</span>
+            图中以蓝色显示一组点，以红色显示它们的均值点。你可以移动蓝点，观察均值点如何随之移动。单击“前进”继续动画。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="covariance_eigenvectors_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 10.10：</span>
+            这里还绘出了特征向量。请再次尝试移动若干点，观察特征向量如何随之变化。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 10.10：</span>
+        图中以蓝色显示一组点，以红色显示它们的均值点。你可以移动蓝点，观察均值点如何随之移动。单击“前进”继续动画。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="eig_example_eigenfaces2"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.18：</span>
+    <span class="definition_font_darker">特征脸</span>
+    <br> 
+基本思想是<i>学习</i>人脸图像的外观，再将学到的信息用于<i>图像或视频压缩</i>、<i>人脸检测</i>或<i>人脸识别</i>。简要地说，先计算一组图像的均值和协方差矩阵，再求协方差矩阵的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。对应最大特征值的特征向量最能有效编码图像的变化。
+这是一个<i>机器学习</i>的例子。更一般地说，机器学习用来学习数据的良好表示，或学习如何识别图像。它会把<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数、数理统计、分析与优化等方法应用于通常规模很大的数据集。
+<br><br>
+本例收集了一组人脸图像，如<a href="ch10.html#fig_allfaces2">交互式图解 10.11</a>所示。
+
+<div class="figurediv">
+<a id="fig_allfaces2"></a>
+<div class="center"><img border="0" src="allfaces.png" width="492"></div>
+    <div class="ii_caption_box_container">
+        <div id="auto_label_983_caption" class="ii_caption_box_regular">
+        <div id="auto_label_983_caption_steps">
+            <div id="auto_label_983_caption_step1" >
+            <span class="ii_caption_font">交互式图解 10.11：</span>
+            这 23 幅图像用于计算<a href="ch10.html#fig_eigenfaces">交互式图解 10.1</a>所使用的基。            <a href="ch10.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 10.11：</span>
+        这 23 幅图像用于计算交互式图解 10.1 所使用的基。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+可以把图像看作<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>向量空间中的元素。每幅图像 $\vc{W}$ 都由 $m$ 行、$n$ 列的像素强度构成，即
+
+<a id="auto_label_984"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{W} =
+\begin{pmatrix}
+w_{1,1} & w_{1,2} & \ldots & w_{1,n} \\
+w_{2,1} & w_{2,2} & \ldots & w_{2,n} \\
+\vdots & \vdots & \vdots & \vdots \\
+w_{m,1} & w_{m,2} & \ldots & w_{m,n} 
+\end{pmatrix}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.137)</span>
+</td></tr>
+</table>
+
+不过，我们现在把 $\vc{W}$ 看作<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>向量空间中的元素，而不是一个拿来与向量相乘的矩阵！
+定义一个从图像到<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>，按列依次堆叠图像元素：
+
+<a id="auto_label_985"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{pmatrix}
+x_{1} \\
+x_{2}  \\
+\vdots \\
+x_{m}  \\
+x_{m+1} \\
+x_{m+2}  \\
+\vdots \\
+x_{m+m}   \\
+\vdots \\
+x_{m(n-1)+1} \\
+x_{m(n-1)+2}  \\
+\vdots \\
+x_{N}   
+\end{pmatrix}
+= \vc{x} = f(\vc{W})
+= \begin{pmatrix}
+w_{1,1} \\
+w_{2,1} \\
+\vdots  \\
+w_{m,1} \\
+w_{1,2} \\
+w_{2,2} \\
+\vdots  \\
+w_{m,2} \\
+\vdots \\
+w_{1,n} \\
+w_{2,n} \\
+\vdots \\
+w_{m,n}
+\end{pmatrix} , 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.138)</span>
+</td></tr>
+</table>
+
+其中 $N = mn$。再定义从<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span> $\vc{x}$ 到图像 $\vc{W}$ 的逆<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>：
+
+<a id="auto_label_986"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{pmatrix}
+w_{1,1} & w_{1,2} & \ldots & w_{1,n} \\
+w_{2,1} & w_{2,2} & \ldots & w_{2,n} \\
+\vdots & \vdots & \vdots & \vdots \\
+w_{m,1} & w_{m,2} & \ldots & w_{m,n} 
+\end{pmatrix}
+= \vc{w} = f^{-1}(\vc{x})
+= 
+\begin{pmatrix}
+x_{1} & x_{m+1} & \ldots & x_{m (n-1) + 1} \\
+x_{2} & x_{m+2} & \ldots & x_{m (n-1) + 2} \\
+\vdots & \vdots & \vdots & \vdots \\
+x_{m} & x_{m+m} & \ldots & x_{m n} 
+\end{pmatrix} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.139)</span>
+</td></tr>
+</table>
+
+换言之，$f$ 把一幅图像变成一个很长的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>，而 $f^{-1}$ 把列向量还原成图像。
+设有<a href="ch10.html#fig_allfaces2">交互式图解 10.11</a>所示的图像 $\vc{W}_1, \ldots, \vc{W}_{23}$。它们的尺寸均为 $81 \times 41$ 像素。通过 $\vc{x}_i = f(\vc{W}_i)$ 将每幅图像<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span>到相应<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>，便得到 $23$ 个向量 $\vc{x}_1, \ldots, \vc{x}_{23}$，每个向量的大小为 $3321 \times 1$。其均值向量为
+
+<a id="auto_label_987"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{m} = \frac{1}{n} \sum_{i=1}^{n} \vc{x}_i , 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.140)</span>
+</td></tr>
+</table>
+
+把它由向量转换回图像，就能显示为 $\vc{O} = f^{-1}(\vc{m})$。协方差矩阵为
+
+<a id="auto_label_988"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{C} = \frac{1}{n} \sum_{i=1}^{n} (\vc{x}_i - \vc{m}) (\vc{x}_i - \vc{m})^\T .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.141)</span>
+</td></tr>
+</table>
+
+与上一例一样，用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交</span>矩阵 $\mx{U}$ 分解协方差矩阵：
+
+<a id="auto_label_989"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{C} = \mx{U} \mx{D} \mx{U}^\T,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.142)</span>
+</td></tr>
+</table>
+
+再次对<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>排序，也就是调整 $\mx{U} = \begin{pmatrix} \vc{u}_1 & \ldots & \vc{u}_N \end{pmatrix}$ 各列的顺序，使对应<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span> $\lambda_1, \ldots, \lambda_N$ 递减，即 $\lambda_1 \geq \ldots \geq \lambda_N \geq 0$。于是 $\vc{u}_1$ 对应变化最大的方向，而 $\sqrt{\lambda_1}$ 是该方向上的标准差。
+本例选取对应两个最大特征值的两个向量作为特征脸；把它们从向量转换回图像，即 $\vc{E}_1 = f^{-1}(\sqrt{\lambda_1} \vc{u}_1)$ 和 $\vc{E}_2 = f^{-1}(\sqrt{\lambda_2} \vc{u}_2)$。下方从左到右依次显示 $\vc{O}$、$\vc{E}_1$ 和 $\vc{E}_2$ 三幅图像。
+<div class = "center">
+    <img border="0" src="O.png" width="82">
+    <img border="0" src="E1.png" width="82">
+    <img border="0" src="E2.png" width="82">
+</div>
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_eig_outlook" onclick="samToggleClass(this, 'Chapter10_Section10.9')" style="background:#ffffff;">
+10.9 展望</a>
+</div>
+<div id="Chapter10_Section10.9" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+最后再看一个例子，它说明这一主题还有广阔得多的内容值得学习。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_990"></a>
+<div class="example_box">
+    <span class="definition_font">例 10.19：</span>
+    <span class="definition_font_darker"></span>
+    <br><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>理论远不局限于方阵。
+本例稍稍偏离主线，目的是展示本章某些概念的一般性。
+<br><br>
+对于一般的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>或算子，也可以研究其<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>。函数求导就是一个有趣的例子。求导是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>运算，那么导数算子是否也有“特征向量”（或称特征函数）呢？
+<br><br>
+把“求导”看作一个运算 $D$：它以函数 $g$ 为输入，返回函数 $h$：
+        
+<a id="auto_label_991"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+         h  = D(g) = \frac{d}{dx} g .
+         \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.143)</span>
+</td></tr>
+</table>
+
+考察指数函数 $g$：
+         
+<a id="auto_label_992"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+         g(x) = e^{\lambda x} . 
+         \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.144)</span>
+</td></tr>
+</table>
+
+对 $g$ 求导得到
+         
+<a id="auto_label_993"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+         D(g) = \frac{d}{dx} g  = \lambda e^{\lambda x}   = \lambda g
+         \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(10.145)</span>
+</td></tr>
+</table>
+
+因此 $D(g) = \lambda g$。换言之，$g$ 是导数算子的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征向量</span>（特征函数），相应<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>为 $\lambda$。
+<br><br>
+不过，这已经稍稍超出了本课程的核心内容。
+</div>
+
+
+</div>
+
+<div id="popupterm_algebraic_multiplicity" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_algebraic_multiplicity')">
+<b>术语提示：</b><br>
+    设 $\lambda$ 是矩阵 $\mx{A}$ 的特征值。$\lambda$ 作为特征多项式根的重数，称为 $\lambda$ 的<i>代数重数</i>。
+</div>
+<div id="popupterm_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_basis')">
+<b>术语提示：</b><br>
+    基是向量空间中一组线性无关且张成整个空间的向量。
+    若基为 $\{\vc{e}_1,\vc{e}_2,\vc{e}_3\}$，则空间中的任意向量 $\vc{v}$ 都可由三个数 $(x,y,z)$ 表示，使得 $\vc{v} = x\vc{e}_1 +y\vc{e}_2 +z\vc{e}_3$。基常常省略不写，此时可记作 $\vc{v} = (x,y,z)$。为了区分不同向量的分量，也可记作 $\vc{v}=(v_x,v_y,v_z)$、$\vc{u}=(u_x,u_y,u_z)$。
+</div>
+<div id="popupterm_characteristic_polynomial" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_characteristic_polynomial')">
+<b>术语提示：</b><br>
+    设 $\mx{A}$ 为 $n \times n$ 方阵。多项式
+    
+<a id="auto_label_0"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+         p_{\mx{A}}(\lambda) = \det(\lambda I - \mx{A})
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+    称为 $\mx{A}$ 的<i>特征多项式</i>。它是关于 $\lambda$ 的 $n$ 次多项式；矩阵 $\mx{A}$ 的特征值 $\lambda$ 正是 $p_{\mx{A}}(\lambda)$ 的根。
+</div>
+<div id="popupterm_column_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_column_vector')">
+<b>术语提示：</b><br>
+$n$ 维列向量 $\vc{v}$ 相对于一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>表示，由 $n$ 个标量排成一列。
+向量元素有时记作 $v_1$、$v_2$、……、$v_n$。对于二维和三维向量，有时也用 $v_x$、$v_y$、$v_z$。
+记法为
+
+<a id="auto_label_1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \underbrace{
+    \vc{u} =
+    \begin{pmatrix}
+        u_x
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        u_1
+    \end{pmatrix}}_{\text{一维向量}},
+    \spc\spc
+    \underbrace{
+    \vc{v} =
+    \begin{pmatrix}
+        v_x \\
+        v_y
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        v_1 \\
+        v_2
+    \end{pmatrix}}_{\text{二维向量}},
+            \spc\spc
+    \underbrace{
+    \vc{w} =
+    \begin{pmatrix}
+        w_x \\
+        w_y \\
+        w_z
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        w_1 \\
+        w_2 \\
+        w_3
+    \end{pmatrix}}_{\text{三维向量}},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+其中 $\vc{u} = u_x \vc{e}_1$，$\vc{v} = v_x \vc{e}_1 + v_y \vc{e}_2$，
+$\vc{w} = w_x \vc{e}_1 + w_y \vc{e}_2 + w_z \vc{e}_3$。注意，$\vc{e}_i$ 是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量。
+<br>
+正文中也使用简写 $\vc{w} = \bigl(w_1,w_2,w_3\bigr)$，含义与上式相同（注意各向量元素之间有逗号）。行向量的各元素之间则不加逗号。
+</div>
+<div id="popupterm_eigenspace" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_eigenspace')">
+<b>术语提示：</b><br>
+    设 $\lambda$ 是矩阵 $\mx{A}$ 的特征值。$(\lambda I - \mx{A})$ 的零空间称为矩阵 $\mx{A}$ 对应于特征值 $\lambda$ 的<i>特征空间</i>。
+</div>
+<div id="popupterm_eigenvalue" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_eigenvalue')">
+<b>术语提示：</b><br>
+    若 $\mx{A}$ 是方阵，并且非零<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span> $\vc{v}$ 满足 $\mx{A}\vc{v}$ 与 $\vc{v}$ 平行，也就是存在标量 $\lambda$ 使
+    
+<a id="auto_label_3"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+         \mx{A}\vc{v} = \lambda \vc{v} .
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+    则称 $\vc{v}$ 为特征向量，标量 $\lambda$ 为相应的特征值。
+</div>
+<div id="popupterm_gaussian_elimination" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_gaussian_elimination')">
+<b>术语提示：</b><br>
+高斯消元法通过逐行消去未知量，把线性方程组化为阶梯形；随后通过回代求出主元变量，并在存在自由变量时用它们表示通解。
+</div>
+<div id="popupterm_geometric_multiplicity" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_geometric_multiplicity')">
+<b>术语提示：</b><br>
+    设 $\lambda$ 是矩阵 $\mx{A}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenvalue',2)" onmouseout="samHidePopup('popupterm_eigenvalue')" onclick="void(0)">特征值</span>。$\lambda$ 的<i>几何重数</i>是 $(\lambda I - \mx{A})$ 零空间的维数，也就是相应<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_eigenspace',2)" onmouseout="samHidePopup('popupterm_eigenspace')" onclick="void(0)">特征空间</span>的维数。
+</div>
+<div id="popupterm_linear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear')">
+<b>术语提示：</b><br>
+“线性”表示有关对象与运算保持加法和数乘结构。映射 $F$ 是线性的，当且仅当 $F(\vc{u}+\vc{v})=F(\vc{u})+F(\vc{v})$ 且 $F(k\vc{v})=kF(\vc{v})$。线性方程组只含未知量的一次项与常数项。
+</div>
+<div id="popupterm_linear_combination" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear_combination')">
+<b>术语提示：</b><br>
+    若向量 $\vc{u}$ 可表示为 $\vc{u}=k_1\vc{v}_1+k_2\vc{v}_2+\dots+k_n\vc{v}_n$，则称 $\vc{u}$ 是向量 $\vc{v}_1,\dots,\vc{v}_n$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>组合。
+</div>
+<div id="popupterm_linear_dependence" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear_dependence')">
+<b>术语提示：</b><br>
+    若方程
+    
+<a id="auto_label_4"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        k_1\vc{v}_1 + k_2 \vc{v}_2 + \dots + k_n \vc{v}_n = \vc{0},
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+    <i>仅有</i>一个解 $k_1=k_2=\dots=k_n=0$，则称向量组 $\vc{v}_1,\dots,\vc{v}_n$ 线性无关。若至少还存在一个其他解，则称该向量组线性相关。
+</div>
+<div id="popupterm_linear_mapping" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear_mapping')">
+<b>术语提示：</b><br>
+    若映射 $F$ 满足下列条件，则称其为线性映射：
+    
+<a id="auto_label_5"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \begin{cases}
+        F( \vc{x}' + \vc{x}'') = F(\vc{x}') + F(\vc{x}''), \\
+        F( \lambda \vc{x} ) = \lambda F(\vc{x}). \\
+       \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+</div>
+<div id="popupterm_mapping" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_mapping')">
+<b>术语提示：</b><br>映射 $F$ 是一条写作 $F:N\rightarrow M$ 的规则：对于集合 $N$ 中的每个元素，函数 $F$ 都在集合 $M$ 中给出一个元素。
+</div>
+<div id="popupterm_minor" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_minor')">
+<b>术语提示：</b><br>
+     设 $\mx{A}$ 为 $n \times n$ 矩阵。从 $\mx{A}$ 中删去第 $i$ 行和第 $j$ 列后得到一个 $(n-1) \times (n-1)$ 矩阵，其行列式称为余子式，记作 $D_{ij}$。
+</div>
+<div id="popupterm_normal" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_normal')">
+<b>术语提示：</b><br>
+法向量 $\vc{n}$ 是二维直线和三维平面隐式形式的一部分。平面方程为
+
+<a id="auto_label_8"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{n}\cdot (P-S)=0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+其中 $\vc{n}$ 与平面正交，$P$ 是平面上任意一点，$S$ 是平面上的已知点。
+类似地，直线可写成 $\vc{n}\cdot (P-S)=0$，其中 $\vc{n}$ 与直线正交，$P$ 是直线上任意一点，$S$ 是直线上的一个特定点。平面也可写成 $ax+by+cz+d=0$，直线则可写成 $ax+by+c=0$。
+</div>
+<div id="popupterm_nullity" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_nullity')">
+<b>术语提示：</b><br>
+    若 $\mx{A}$ 是 $m\times n$ 矩阵，则 $\mx{A}\vc{x}=\vc{0}$ 的全部解所构成的集合称为 $\mx{A}$ 的<i>零空间</i>。
+    零空间的维数记作 $\nullity(\mx{A})$。
+    解可写成 $\vc{x}(t_1,\dots,t_k)=t_1\vc{p}_1+\dots+t_k\vc{p}_k$，
+    其中 $k$ 是零空间维数，向量 $\vc{p}_i$ 构成零空间的一组<i>基向量</i>。
+</div>
+<div id="popupterm_orthogonal" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_orthogonal')">
+<b>术语提示：</b><br>
+    例如，两条直线相交成直角时，称它们彼此正交。
+    两个向量的夹角为 $90^\circ$ 或 $\pi/2$ 弧度，即 $[\vc{u},\vc{v}]=\pi/2$ 时，称它们正交，也记作 $\vc{u} \perp \vc{v}$。这里“正交”与“垂直”含义相同。
+    两个向量正交时，它们的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>为零，即 $\vc{u}\cdot\vc{v}=0$。
+    正交矩阵 $\mx{B}$ 是列向量构成一个标准正交<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>的方阵。
+</div>
+<div id="popupterm_orthonormal_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_orthonormal_basis')">
+<b>术语提示：</b><br>
+    $n$ 维标准正交基由 $n$ 个基向量 $\vc{e}_i$ 构成，并满足：当 $i\neq j$ 时 $\vc{e}_i\cdot \vc{e}_j=0$，当 $i=j$ 时 $\vc{e}_i\cdot \vc{e}_j=1$。标准基就是标准正交基。
+    在二维空间中，$\vc{e}_1\cdot\vc{e}_2=$$(1,0)\cdot(0,1)=0$ 且 $\vc{e}_i\cdot\vc{e}_i=1$，所以这一点显然成立。
+</div>
+<div id="popupterm_plane" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_plane')">
+<b>术语提示：</b><br>
+在参数形式（也称显式形式）下，平面方程为 $P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2$，
+其中 $S$ 是平面内一点，$\vc{d}_1$ 和 $\vc{d}_2$ 是平面内两个不平行的非零向量。改变参数 $t_1$ 和 $t_2$，可到达平面上的任意点 $P(t_1,t_2)$。
+<br>
+在隐式形式下，平面方程为 $\vc{n}\cdot(P-S)=0$，其中 $\vc{n}$ 是平面的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>，$S$ 是平面内一点。当且仅当点 $P$ 位于该平面内时，等式左边等于 $0$。
+</div>
+<div id="popupterm_range" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_range')">
+<b>术语提示：</b><br>
+    映射 $F$ 的<i>值域</i>或<i>像</i>是集合 $V_F$，其中
+    
+<a id="auto_label_10"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+      V_F = \{F(x) | x \in N\}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+</div>
+<div id="popupterm_rank" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_rank')">
+<b>术语提示：</b><br>
+    矩阵 $\mx{A}$ 的<i>行秩</i>是其线性无关行向量的最大个数，记作 $\rowrank(\mx{A})$；<i>列秩</i>是其线性无关列向量的最大个数，记作 $\colrank(\mx{A})$。
+    可证明 $\rowrank(\mx{A})=\colrank(\mx{A})$，故统一记作 $\rank(\mx{A})$。并且 $\rank(\mx{A})=\rank(\mx{A}^{\T})$。
+</div>
+<div id="popupterm_length" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_length')">
+<b>术语提示：</b><br>
+    向量 $\vc{v}$ 的长度记作 $\ln{\vc{v}}$。在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，长度的平方为 $\ln{\vc{v}}^2 = \vc{v}\cdot\vc{v}$，即 $\ln{\vc{v}} = \sqrt{\vc{v}\cdot\vc{v}}$。
+    例如，对三维向量可化简为 $\ln{\vc{v}} = \sqrt{v_x^2 + v_y^2 + v_z^2}$。
+</div>
+<div id="popupterm_zero_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_zero_vector')">
+<b>术语提示：</b><br>
+    零向量 $\vc{0}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $0$。给定一点 $P$，可写成 $\vc{0}=\overrightarrow{PP}$。
+ </div>
+
+<br><br>
+<div>
+    <table style="width:100%">
+    <tr>
+        <td align="left">
+            <a href="../ch09_linear_mappings/ch09.html">第 9 章：线性映射（上一章）</a>   <!-- prev chapter -->
+        </td>
+        <td align="right">
+            <a href="../ch00_preface/preface.html">第 0 章：前言（下一章）</a>   <!-- next chapter -->
+        </td>
+    </tr>
+    </table>
+</div>
+<div class="center"><img border="0" src="../images/endofchapter_gray.png"></div>
+</div>
+</body>
+</html>

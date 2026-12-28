@@ -1,0 +1,2774 @@
+<html lang="zh-CN"><head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <!--<meta name="viewport"/>-->
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=1"/>-->
+    <title>第 8 章：秩（沉浸式线性代数）</title>
+    <!-- load our own css files -->
+    <link rel="stylesheet" href="../css/la.css" type="text/css" />
+    <!-- set up MathJax -->
+    <script type="text/x-mathjax-config">
+    MathJax.Hub.Config(
+    {
+        menuSettings: { locale: "zh-hans" },
+        tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+        TeX:
+        {
+            Macros:
+            {
+                vc:     ["\\mathbf{#1}",1],
+                pvec:   ["\\overrightarrow{#1}",1],
+                mx:     ["\\mathbf{#1}",1],
+                invmx:  ["\\mathbf{#1}^{-1}",1],
+                inv:    ["{#1}^{-1}",1],
+                det:    ["\\operatorname{det}",0],
+                adj:    ["\\operatorname{adj}",0],
+                rank:   ["\\operatorname{rank}",0],
+                colrank:["\\operatorname{colrank}",0],
+                rowrank:["\\operatorname{rowrank}",0],
+                nullity:   ["\\operatorname{nullity}",0],
+                ln:     ["\\|#1\\|",1],
+                T:      ["\\mathrm{T}",0],
+                R:      ["\\mathbb{R}",0],
+                abs:    ["|#1|",1],
+                proj:   ["\\mathcal{P}_{#1}#2",2],
+                hid:    ["\\class{hidden}{#1}",1],
+                bs:     ["\\!\\!\\!\\!\\!\\!"],
+                bstwo:  ["\\!\\!"],
+                bstre:  ["\\!\\!\\!"],
+                bsfyra: ["\\!\\!\\!\\!"],
+                bsfem:  ["\\!\\!\\!\\!\\!"],
+                bfm:    ["\\!\\!\\!\\!\\!"],
+                spc:    ["\\,\\,\\,\\,"],
+                tr:     ["\\mathrm{tr}"],
+            }
+        }
+    });
+    MathJax.Hub.Config(
+    {
+        "HTML-CSS": {availableFonts: ["TeX"]},
+        MMLorHTML: {prefer: "HTML"},
+        extensions: ["TeX/color.js", "TeX/cancel.js"],
+    });
+    MathJax.Hub.Register.StartupHook("End",function ()
+    {
+        gHasLoaded--;
+        if(gHasLoaded <= 0) document.getElementById("loading_div").style.display = "none";
+        console.log("MathJax has loaded....ok");
+        samResizeAllCanvases(false);
+    });
+    </script>
+    <script type="text/javascript" src="../../mathjax/MathJax.js?config=TeX-AMS-MML_SVG-full"> </script>
+    <script src="../javascript/samtimer.js"></script>
+    <script src="../javascript/samdraw.js"></script>
+    <script src="../javascript/samcamera.js"></script>
+    <script src="../javascript/samillustration3d.js"></script>
+    <script src="../javascript/samillustration3d_helper2d.js"></script>
+    <script src="../javascript/samillustration3d_helper3d.js"></script>
+    <script src="../javascript/samobject.js"></script>
+    <script src="../javascript/samhelper.js"></script>
+    <script src="../javascript/samgame2d.js"></script>
+    <script src="../javascript/samtextwindow.js"></script>
+    <script src="../javascript/vec.js"></script>
+    <script src="ch08_init.js"></script>
+    <script src="chapter8megainit.js"></script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-67249736-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+<body onload="fChapter8MegaInit()" onresize="samResizeAllCanvases(true)" oncontextmenu="return false;" onmousemove="bodyHTMLMoveMove()" onwheel="bodyHTMLMoveMove()">
+<span class="copyright_style">&copy; 2015-2020 Jacob Str&ouml;m、Kalle &Aring;str&ouml;m 与 Tomas Akenine-M&ouml;ller</span>
+<div style="clear: both;"></div>
+<div id="loading_div" class="loadscreen">
+    <p align="right">正在加载并构建本章……</p>
+</div>
+<div style ="margin-left: 10%; margin-right: 10%"><div id="auto_label_18" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_18')">
+<b>定理 2.1：向量运算的性质</b><br>        设 $\vc{u}$、$\vc{v}$ 和 $\vc{w}$ 是同维向量，$k$ 和 $l$ 是标量，
+    则下列法则成立：
+    \begin{gather}
+        \begin{array}{llr}
+        (i)    & \vc{u}+\vc{v} = \vc{v}+\vc{u}                      & \spc\text{（交换律）}  \\ 
+        (ii)   & (\vc{u}+\vc{v})+\vc{w} = \vc{u}+(\vc{v}+\vc{w})    & \spc\text{（结合律）} \\ 
+        (iii)  & \vc{v}+\vc{0} = \vc{v}                             & \spc\text{（零向量的存在性）}  \\ 
+        (iv)   & \vc{v}+ (-\vc{v}) = \vc{0}                         & \spc\text{（负向量的存在性）}  \\ 
+        (v)    & k(l\vc{v}) = (kl)\vc{v}                            & \spc\text{（结合律）}\\ 
+        (vi)   & 1\vc{v} = \vc{v}                                   & \spc\text{（乘法单位元）}  \\ 
+        (vii)  & 0\vc{v} = \vc{0}                                   & \spc\text{（数乘零）}  \\ 
+        (viii) & k\vc{0} = \vc{0}                                   & \spc\text{（零向量的数乘）}  \\ 
+        (ix)   & k(\vc{u}+\vc{v}) = k\vc{u}+k\vc{v}                 & \spc\text{（分配律 1）}  \\ 
+        (x)    & (k+l)\vc{v} = k\vc{v}+l\vc{v}                      & \spc\text{（分配律 2）}  \\ 
+        \end{array}
+    \end{gather}
+    </div>
+<div id="auto_label_669" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_669')">
+<b>式（5.34）：</b><br>\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+       2 x_1 + 5 & \bs x_2 + 3 & \bs x_3 = 0, \\ 
+       4 x_1 + 2 & \bs x_2 +\hid{3}& \bs x_3 = 0, \\ 
+       2 x_1 - 3 & \bs x_2 - 2 & \bs x_3 = 0, \\ 
+        \end{array}
+    \end{cases}
+    \end{equation}
+</div>
+<div id="auto_label_670" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_670')">
+<b>定义 8.1：零空间</b><br>        若 $\mx{A}$ 是 $m\times n$ 矩阵（即有 $m$ 行、$n$ 列），则
+    $\mx{A}\vc{x}=\vc{0}$ 的全部解所构成的集合称为 $\mx{A}$ 的<i>零空间</i>。
+    </div>
+<div id="auto_label_400" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_400')">
+<b>定义 6.2：矩阵的行向量与列向量</b><br>        $r \times c$ 矩阵 $\mx{A}$ 的第 $i$ 个行向量记作 $\vc{a}_{i,}^\T$，其中含有
+    $c$ 个标量元素。
+        $\mx{A}$ 的第 $i$ 个列向量记作 $\vc{a}_{,i}$，其中含有 $r$ 个标量元素。
+    因而，用向量可以将矩阵写成以下两种形式：
+    \begin{equation}
+        \mx{A} = \bigl(\vc{a}_{,1} \,\,\, \vc{a}_{,2} \,\,\,\dots\,\,\, \vc{a}_{,c}\bigr)
+               = \left(
+                    \begin{array}{c}
+                        \vc{a}_{1,}^\T\\ 
+                        \vc{a}_{2,}^\T\\ 
+                        \vdots \\ 
+                        \vc{a}_{r,}^\T\\ 
+                    \end{array}
+                    \right).
+            \end{equation}
+    </div>
+<div id="auto_label_30" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_30')">
+<b>定义 2.5：列向量记法</b><br>        给定一组基，$n$ 维列向量 $\vc{v}$（此前我们取过 $n\in [1,2,3]$）就是由 $n$ 个
+    标量值排成的一列。这些标量分量有时也称向量元素，
+    既可编号为 $v_1$、$v_2$、$v_3$，
+    也可在方便时用 $x$、$y$、$z$ 作下标。记法如下：
+    \begin{gather}
+        \underbrace{        \vc{u} =
+        \begin{pmatrix}            u_x
+        \end{pmatrix}        =
+        \begin{pmatrix}            u_1
+        \end{pmatrix}}_{\text{一维向量}},
+        \spc\spc
+        \underbrace{        \vc{v} =
+        \begin{pmatrix}            v_x \\
+            v_y
+        \end{pmatrix}        =
+        \begin{pmatrix}            v_1 \\
+            v_2
+        \end{pmatrix}}_{\text{二维向量}},
+                \spc\spc
+                \\ 
+        \underbrace{        \vc{w} =
+        \begin{pmatrix}            w_x \\
+            w_y \\
+            w_z
+        \end{pmatrix}        =
+        \begin{pmatrix}            w_1 \\
+            w_2 \\
+            w_3
+        \end{pmatrix}}_{\text{三维向量}},
+    \end{gather}
+    其中 $\vc{u} = u_x \vc{e}_1$，$\vc{v} = v_x \vc{e}_1 + v_y \vc{e}_2$，
+    而 $\vc{w} = w_x \vc{e}_1 + w_y \vc{e}_2 + w_z \vc{e}_3$。
+    </div>
+<div id="auto_label_671" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_671')">
+<b>定义 5.1：线性组合</b><br>        若向量 $\vc{u}$ 可表示为
+    \begin{equation}
+        \vc{u} = k_1\vc{v}_1 + k_2\vc{v}_2 + \dots + k_n \vc{v}_n = \sum_{i=1}^{n} k_i \vc{v}_i,
+    \end{equation}
+    其中 $k_1, k_2, \dots, k_n$ 均为标量，则称 $\vc{u}$ 是向量 $\vc{v}_1,\dots,\vc{v}_n$ 的线性组合。
+    </div>
+<div id="auto_label_95" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_95')">
+<b>定义 3.1：点积</b><br>        向量 $\vc{u}$ 与 $\vc{v}$ 的点积记作 $\vc{u}\cdot \vc{v}$，并定义为标量
+    \begin{equation}
+        \vc{u}\cdot \vc{v} = \left\{
+        \begin{array}{ll}
+            \ln{\vc{u}}\ \ln{\vc{v}} \cos[\vc{u},\vc{v}], & \text{若 } \vc{u}\neq \vc{0} \text{ 且 } \vc{v}\neq \vc{0},\\ 
+            0, & \text{若 } \vc{u}=\vc{0} \text{ 或 } \vc{v}=\vc{0}.
+        \end{array}
+        \right.
+    \end{equation}
+    </div>
+<div id="auto_label_672" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_672')">
+<b>定义 3.8：参数化平面</b><br>        以 $t_1\in\R$ 和 $t_2\in\R$ 为参数的平面，可由一个起点 $S$ 和两个
+    方向向量 $\vc{d}_1$、$\vc{d}_2$ 描述。
+    平面上的所有点 $P(t_1,t_2)$ 均可表示为
+    \begin{equation}
+        P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2.
+    \end{equation}
+    若 $\vc{d}_1$ 或 $\vc{d}_2$ 中有一个是 $\vc{0}$，或二者平行（同向或
+    反向），则它退化为参数化直线方程。
+    </div>
+<div id="auto_label_673" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_673')">
+<b>式（8.16）：</b><br>\begin{equation}
+        s
+        \begin{pmatrix}
+            1\\ 
+            2\\ 
+            3
+        \end{pmatrix}
+        +t
+        \left(
+        \begin{array}{r}
+            4\\ 
+            1\\ 
+            -3
+        \end{array}
+        \right),
+            \end{equation}
+</div>
+<div id="auto_label_284" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_284')">
+<b>定理 5.2：高斯消元法则</b><br>对线性方程组实施下列任一操作，其解集不变：
+    <ol>
+    <li>交换两个方程的次序；</li>
+    <li>将某个方程乘以非零常数；或</li>
+    <li>把另一方程的若干倍加到某个方程上。</li>
+    </ol>
+    </div>
+<div id="auto_label_674" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_674')">
+<b>式（8.12）：</b><br>\begin{equation}
+    \vc{x}^\T\mx{A}=
+        \vc{x}^\T
+        \left(\begin{array}{c}  \vc{a}_{1,}^\T\\ 
+ \vc{a}_{2,}^\T\\ 
+ \vdots \\ 
+\vc{a}_{m,}^T \end{array}
+\right)
+        =
+        \left(\begin{array}{c} x_1\ \ x_2\ \  \dots\ \  x_m \end{array}
+\right)
+        \left(\begin{array}{c} \vc{a}_{1,}^\T\\ 
+ \vc{a}_{2,}^\T\\ 
+ \vdots \\ 
+\vc{a}_{m,}^T \end{array}
+\right)
+        =
+        x_1\vc{a}_{1,}^\T + x_2 \vc{a}_{2,}^\T + \dots + x_m \vc{a}_{m,}^\T.
+    \end{equation}
+</div>
+<div id="auto_label_675" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_675')">
+<b>式（8.18）：</b><br>\begin{gather}
+        k_1 \vc{a}_{1,}^{\T} + \dots +  k_i \vc{a}_{i,}^{\T} + \dots + k_m \vc{a}_{m,}^{\T}\\ 
+        \Longleftrightarrow \\ 
+        k_1 \vc{a}_{1,}^{\T} + \dots +  \left(\frac{k_i}{k}\right) \left( k \vc{a}_{i,}^{\T}\right) + \dots + k_m \vc{a}_{m,}^{\T}.
+            \end{gather}
+</div>
+<div id="auto_label_676" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_676')">
+<b>式（8.17）：</b><br>\begin{equation}
+        \underbrace{ k_1 \vc{a}_{1,}^{\T} + \dots +  k_i \vc{a}_{i,}^{\T} + \dots + k_m \vc{a}_{m,}^{\T} }_{\mathrm{行空间}},
+            \end{equation}
+</div>
+<div id="auto_label_677" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_677')">
+<b>定理 8.2：</b><br>    高斯消元法的各项操作都不会改变
+    $m \times n$ 矩阵 $\mx{A}$ 的行空间。
+    </div>
+<div id="auto_label_678" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_678')">
+<b>定理 8.3：</b><br>    给定方程组 $\mx{A}\vc{x}=\vc{0}$，经高斯消元后化为行阶梯形 $\mx{R}\vc{x}=\vc{0}$，即
+    $\mx{A}\vc{x} = \vc{0} \Longleftrightarrow \mx{R}\vc{x} = \vc{0}$，则<br>
+    <ol>
+        <li>
+            $\mx{R}$ 的非零行构成其行空间的一组基；由定理 8.2，它们也构成 $\mx{A}$ 行空间的一组基；
+        </li>
+        <li>
+            $\mx{R}$ 中各非零行首个非零元素所在的列向量，构成 $\mx{R}$ 列空间的一组基；
+            $\mx{A}$ 列空间的一组基则取自 $\mx{A}$ 中列号与上述列相同的列向量。
+        </li>
+    </ol>
+    </div>
+<div id="auto_label_679" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_679')">
+<b>定理 8.8：维数定理</b><br>        对任意 $m\times n$ 矩阵 $\mx{A}$（即有 $n$ 列），都有
+    \begin{equation}
+        \rank(\mx{A}) + \nullity(\mx{A}) = n.
+    \end{equation}
+    </div>
+<div id="auto_label_98" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_98')">
+<b>定义 3.2：正交投影</b><br>        若 $\vc{v}$ 是非零向量，则 $\vc{u}$ 在 $\vc{v}$ 上的正交投影记作 $\proj{\vc{v}}{\vc{u}}$，
+    并定义为
+    \begin{equation}
+        \proj{\vc{v}}{\vc{u}} = \frac{\vc{u} \cdot \vc{v}}{ \ln{\vc{v}}^2 } \vc{v}.
+    \end{equation}
+    注意，若 $\ln{\vc{v}}=1$，即 $\vc{v}$ 已归一化，则投影公式可简化为：
+    $\proj{\vc{v}}{\vc{u}} = (\vc{u} \cdot \vc{v})\vc{v}$.
+    </div>
+<div id="auto_label_680" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_680')">
+<b>定义 7.8：余子式</b><br>         设 $\mx{A}$ 为 $n \times n$ 矩阵。删去 $\mx{A}$ 的第 $i$ 行、第 $j$ 列后所得
+     $(n-1) \times (n-1)$ 矩阵的行列式称为余子式，记作 $D_{ij}$。
+    </div>
+<div id="auto_label_681" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_681')">
+<b>定理 8.9：</b><br>    $m\times n$ 矩阵 $\mx{A}$ 的秩，是满足“存在一个非零的 $r\times r$ 子式”的
+    最大整数 $r$。
+    </div>
+<div id="auto_label_551" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_551')">
+<b>定理 7.8：</b><br>若 $\mx{A}$ 为方阵，$\adj(\mx{A})$ 为其伴随矩阵，则
+\begin{equation}
+\mx{A} (\adj(\mx{A})) = (\adj(\mx{A})) \mx{A} = \det(\mx{A}) \mx{I} .
+\end{equation}
+若 $\det(\mx{A}) \neq 0$，则 $\mx{A}$ 可逆，且其逆矩阵为
+\begin{equation}
+\mx{A}^{-1} = \frac{1}{\det \mx{A}} \adj \mx{A} .
+\end{equation}
+</div>
+<div id="auto_label_682" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_682')">
+<b>式（8.51）：</b><br>\begin{equation}
+d_{ij} = v t_{ij}   = {\ln{\mathbf{r}_i - \mathbf{s}_j}}.
+    \end{equation}
+</div>
+<div id="auto_label_683" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_683')">
+<b>定理 8.6：乘积的秩</b><br>乘积 $\mx{A} = \mx{B} \mx{C}$ 的秩不大于任一因子的秩，即
+    \begin{equation}
+        \rank \mx{A}  \leq \rank \mx{C},
+    \end{equation}
+    且
+    \begin{equation}
+        \rank \mx{A}   \leq \rank \mx{B}.
+    \end{equation}
+    </div>
+
+<a id="ch_rank">
+<h1>第 8 章：秩</h1>
+</a>
+<hr class="hr_big_shadow">
+<br>
+
+<div id="menu_button" class="menu_class">
+    <input type="button" class="roundmenubutton" value="菜单" onclick="samToggleMainMenu('menu', 'menu_button')">
+</div>
+<form action="http://graphics.cs.lth.se/" method="get">
+<div id="menu" style="display:none" class="menu_class">
+        <input type="submit" class="mymenubutton" value="目录" formaction="../tableofcontents.html">
+        <input type="submit" class="mymenubutton" value="上一章" formaction="../ch07_determinants/ch07.html">
+        <input type="submit" class="mymenubutton" value="下一章" formaction="../ch09_linear_mappings/ch09.html">
+        <input type="submit" class="mymenubutton" value="提交问题报告" formaction="mailto:immersivemath@gmail.com?Subject=%E3%80%8A%E6%B2%89%E6%B5%B8%E5%BC%8F%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E3%80%8B%E6%94%B9%E8%BF%9B%E5%BB%BA%E8%AE%AE" target="_top">
+        <input type="button" class="mymenubutton" value="关闭菜单" onclick="samToggleMainMenu('menu_button', 'menu')">
+</div>
+</form>
+<input type="button" onclick="samToggleDivObject(this, 'table_of_contents', '本章目录', '隐藏本章目录');" value="本章目录">
+<br>
+<div id="table_of_contents" class="ii_caption_box" style="display:none">
+
+<a href="ch08.html#sec_linear_subspace">
+<h4>8.1 线性子空间</h4>
+</a>
+<a href="ch08.html#sec_rank_null_space">
+<h4>8.2 零空间与零度</h4>
+</a>
+<a href="ch08.html#auto_label_684">
+<h4>8.3 列空间、行空间与秩</h4>
+</a>
+<a href="ch08.html#auto_label_685">
+<h4>8.4 秩与行列式</h4>
+</a>
+<a href="ch08.html#auto_label_686">
+<h4>8.5 导论示例再探</h4>
+</a>
+</div>
+<br>
+
+本章讨论矩阵的一项性质——<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_rank',2)" onmouseout="samHidePopup('popupterm_rank')" onclick="void(0)">秩</span>。
+事实上，秩揭示了矩阵的多方面特征。本章有些例子会用方阵来说明，
+但所有结论同样适用于 $m \times n$ 这类矩形矩阵。
+我们先从“由声音恢复结构”这一应用实例讲起。
+<br><br>
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_687"></a>
+<div class="example_box">
+    <span class="definition_font">例 8.1：</span>
+    <span class="definition_font_darker">由声音恢复结构</span>
+    <br>    
+应用数学中有许多问题都会涉及<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_rank',2)" onmouseout="samHidePopup('popupterm_rank')" onclick="void(0)">秩</span>，所谓<i>由声音恢复结构</i>便是其中之一。在这个问题中，若干麦克风固定不动，但其位置未知；声音在未知的位置和时刻发出。事实证明，仅凭麦克风测得的声音信号，仍可计算出：(i) 各麦克风的位置；(ii) 声源的运动轨迹；(iii) 声音发出的时刻。<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_rank',2)" onmouseout="samHidePopup('popupterm_rank')" onclick="void(0)">秩</span>在其中发挥着重要作用。
+
+<div class="figurediv">
+<a id="fig_rank_preteaser"></a>
+<div class="center">
+    <div style="position:relative; width:70%; margin:0 auto;">
+        <img border="0" src="bassh_still.png" width="100%" style="display:block;" alt="八个麦克风、移动声源及其投影的三维轨迹">
+        <span aria-hidden="true" style="position:absolute; left:18.55%; top:46.48%; width:28.91%; height:9.17%; display:flex; align-items:center; justify-content:center; border-radius:9px; background:#fff; color:#111; font-size:clamp(14px,2.2vw,34px); font-weight:600;">麦克风阵列</span>
+        <span aria-hidden="true" style="position:absolute; left:53.83%; top:57.28%; width:32.79%; height:9.17%; display:flex; align-items:center; justify-content:center; border-radius:9px; background:#fff; color:#111; font-size:clamp(14px,2.2vw,34px); font-weight:600;">声源</span>
+        <span aria-hidden="true" style="position:absolute; left:51.78%; top:70.38%; width:43.15%; height:16.37%; display:flex; align-items:center; justify-content:center; border-radius:9px; background:#fff; color:#111; font-size:clamp(13px,2vw,31px); font-weight:600; transform:rotate(-34deg);">投影的三维轨迹</span>
+    </div>
+</div>
+    <div class="ii_caption_box_container">
+        <div id="auto_label_688_caption" class="ii_caption_box_regular">
+        <div id="auto_label_688_caption_steps">
+            <div id="auto_label_688_caption_step1" >
+            <span class="ii_caption_font">图 8.1：</span>
+            测量情形示意图。左手拿着的声源正在移动，而八个麦克风保持静止。图中标出了麦克风阵列、声源和投影的三维轨迹。            <a href="ch08.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">图 8.1：</span>
+        测量情形示意图。左手拿着的声源正在移动，而八个麦克风保持静止。图中标出了麦克风阵列、声源和投影的三维轨迹。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+<a href="ch08.html#fig_rank_preteaser">图 8.1</a> 展示了测量情形：一个声源在房间内移动，八个麦克风同时收录声音。利用这八份录音，可以计算麦克风的位置与声源的运动轨迹。另见这段 <a href="https://www.youtube.com/watch?v=meegLqFKxvI">YouTube 视频</a>。
+计算得到的三维声源轨迹和麦克风位置还在<a href="ch08.html#fig_rank_teaser">交互式图解 8.2</a>中进行了可视化。
+    
+<div class="figurediv">
+<a id="fig_rank_teaser"></a>
+    <canvas id="structure_from_sounds_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="structure_from_sounds_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('structure_from_sounds_canvas')">后退</button>        <button onclick="samResetButtonClicked('structure_from_sounds_canvas')">重置</button>        <button onclick="samForwardButtonClicked('structure_from_sounds_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="structure_from_sounds_canvas_caption" class="ii_caption_box_regular">
+        <div id="structure_from_sounds_canvas_caption_steps">
+            <div id="structure_from_sounds_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 8.2：</span>
+            蓝色圆点表示八个麦克风的位置。不过，这些位置与声源移动时的位置起初都是未知的。点按“前进”查看声源轨迹。            <a href="ch08.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="structure_from_sounds_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 8.2：</span>
+            红色声源轨迹与蓝色麦克风位置均由 30 秒录音计算而得。点按左上角的旋转图标可转动点云，也可按住鼠标右键拖动，从任意方向观察模型。            <a href="ch08.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 8.2：</span>
+        红色声源轨迹与蓝色麦克风位置均由 30 秒录音计算而得。点按左上角的旋转图标可转动点云，也可按住鼠标右键拖动，从任意方向观察模型。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+我们先介绍矩阵的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nullity',2)" onmouseout="samHidePopup('popupterm_nullity')" onclick="void(0)">零空间</span>、<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_space',2)" onmouseout="samHidePopup('popupterm_column_space')" onclick="void(0)">列空间</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_row_space',2)" onmouseout="samHidePopup('popupterm_row_space')" onclick="void(0)">行空间</span>。我们将看到，这三个空间本身都是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>向量空间，也就是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>子空间。下面先说明何谓线性子空间。
+
+<div class="section_style">
+<a id="sec_linear_subspace" onclick="samToggleClass(this, 'Chapter8_Section8.1')" style="background:#ffffff;">
+8.1 线性子空间</a>
+</div>
+<div id="Chapter8_Section8.1" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+向量空间的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>子空间，是由该向量空间中一部分向量构成、且自身也是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>空间的子集。要证明一个线性空间的子集是线性子空间，只需检验三项条件。下述定理概括了这三项条件。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_rank_linear subspace"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 8.1：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+    设 $V$ 是标量域 $F$ 上的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>向量空间（本书通常只取 $F=\R$ 或 $F=\mathbb{C}$）。
+    子集 $W \subset V$ 是线性向量空间（即子空间），当且仅当 $W$ 满足以下三项条件：
+<ol>
+  <li><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span> $\vc{0} \in W$。</li>
+  <li>若 $\vc{v}_1 \in W$ 且 $\vc{v}_2 \in W$，则 $\vc{v}_1+\vc{v}_2 \in W$。</li>
+  <li>若 $\vc{v} \in W$ 且 $\lambda \in F$，则 $\lambda \vc{v}\in W$。</li>
+</ol>
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_689" onclick="samToggleClass(this, 'Proof_no_0')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_0" class="class_section_div_visible">
+<hr class="hr_proof">
+先证三项条件成立时 $W$ 是向量空间。由条件 1，$W$ 非空。
+条件 2 和 3 保证两个向量相加或向量与标量相乘后，结果仍在该子集中。由于 $W$ 的元素原本就在向量空间 $V$ 中，<a href="../ch02_vectors/ch02.html#theo_vec_arithmetic" ontouchstart="samTouchDownPopup(this,'auto_label_18',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_18',4)" onmouseout="samHidePopup('auto_label_18')"onclick="samTouchClick(event)">定理 2.1</a> 的其余法则自然成立。
+<br><br>
+再证若子集 $W$ 是向量空间，则三项条件必然成立。
+由于 $W$ 是向量空间，条件 2 和 3 已满足。又因 $W$ 非空，至少存在一个元素 $\vc{w}$，于是 $ \vc{0} = 0 \vc{w} \in W$，故条件 1 也成立。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_rank_Av_0_linear_subspace"></a>
+<div class="example_box">
+    <span class="definition_font">例 8.2：</span>
+    <span class="definition_font_darker"></span>
+    <br>设 $\mx{A}$ 为 $m \times n$ 矩阵，$V$ 为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>向量空间 $\R^n$。令 $W \subset V$ 为满足 $\mx{A}\vc{v} = \vc{0}$ 的向量 $\vc{v} \in V$ 所构成的子集。则 $W$ 是线性向量空间，因为：
+<ol>
+  <li>由 $\mx{A}\vc{0} = \vc{0}$，可知<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span> $\vc{0} \in W$。</li>
+  <li>若 $\vc{v}_1,\vc{v}_2 \in W$，则 $\mx{A}(\vc{v}_1+\vc{v}_2) = \mx{A}\vc{v}_1+\mx{A}\vc{v}_2 = \vc{0}+\vc{0}$，故 $\vc{v}_1+\vc{v}_2 \in W$。</li>
+  <li>若 $\vc{v} \in W$ 且 $\lambda \in F$，则 $\mx{A}(\lambda \vc{v}) = \lambda \mx{A} \vc{v}= \lambda\vc{0} =\vc{0}$，故 $\lambda \vc{v}\in W$。</li>
+</ol>
+</div>
+
+
+这说明<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_homogeneous',2)" onmouseout="samHidePopup('popupterm_homogeneous')" onclick="void(0)">齐次方程组</span>的解集是一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>空间。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_690"></a>
+<div class="example_box">
+    <span class="definition_font">例 8.3：</span>
+    <span class="definition_font_darker"></span>
+    <br>设 $\mx{A}$ 为 $m \times n$ 矩阵，$V$ 为线性向量空间 $\R^m$。令 $W \subset V$ 为所有可写成 $\vc{v}= \mx{A}\vc{u}$（其中 $\vc{u} \in \R^n$）的向量 $\vc{v} \in V$ 所构成的子集。则 $W$ 是线性向量空间，因为：
+<ol>
+  <li>由 $\vc{0} =\mx{A}\vc{0}$（左侧零向量属于 $\R^m$，右侧零向量属于 $\R^n$），可知<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span> $\vc{0} \in W$。</li>
+  <li>若 $\vc{v}_1,\vc{v}_2 \in W$，则存在 $\vc{u}_1,\vc{u}_2 \in \R^n$，使得
+    $\vc{v}_1 = \mx{A}\vc{u}_1$ 且 $\vc{v}_2 = \mx{A}\vc{u}_2$。于是
+    $(\vc{v}_1+\vc{v}_2) = \mx{A}\vc{u}_1+\mx{A}\vc{u}_2 = \mx{A}(\vc{u}_1 + \vc{u}_2)$，故 $\vc{v}_1+\vc{v}_2 \in W$。</li>
+  <li>若 $\vc{v} \in W$ 且 $\lambda \in F$，则存在 $\vc{u} \in \R^n$，使得 $\vc{v} = \mx{A}\vc{u}$。于是
+      $\lambda \vc{v} = \lambda \mx{A}(\vc{u}) =  \mx{A} (\lambda \vc{u})$，故 $\lambda \vc{v}\in W$。</li>
+</ol>
+</div>
+
+
+这说明一组向量的所有<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>所构成的集合是一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>空间。
+</div>
+
+<div class="section_style">
+<a id="sec_rank_null_space" onclick="samToggleClass(this, 'Chapter8_Section8.2')" style="background:#ffffff;">
+8.2 零空间与零度</a>
+</div>
+<div id="Chapter8_Section8.2" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+正如<a href="../ch05_gausselim/ch05.html#sec_ge_homogeneous">第 5.5 节</a>所述，
+$\mx{A}\vc{x} = \vc{0}$ 这类方程组称为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_homogeneous',2)" onmouseout="samHidePopup('popupterm_homogeneous')" onclick="void(0)">齐次</span>方程组。下面将说明，这类方程组的解能够揭示 $\mx{A}$ 的一些有用性质。先看一个例子。
+设有矩阵
+
+<a id="auto_label_691"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \mx{A} =
+        \begin{pmatrix}
+            2 & \hid{-}5 & \hid{-}3 \\
+            4 & \hid{-}2 & \hid{-}1 \\
+            2 & -3 & -2
+        \end{pmatrix},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.1)</span>
+</td></tr>
+</table>
+
+求解 $\mx{A}\vc{x}=\vc{0}$，其中 $\vc{x} = (x_1, x_2, x_3)$ 是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>。
+这与<a href="../ch05_gausselim/ch05.html#eq_ge_homogeneous1" ontouchstart="samTouchDownPopup(this,'auto_label_669',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_669',3)" onmouseout="samHidePopup('auto_label_669')"onclick="samTouchClick(event)">式（5.34）</a>中的例子相同，即
+
+<a id="auto_label_692"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+            2 x_1 + 5 & \bs x_2 + 3 & \bs x_3 = 0, \\
+            4 x_1 + 2 & \bs x_2 +\hid{3}& \bs x_3 = 0, \\
+            2 x_1 - 3 & \bs x_2 - 2 & \bs x_3 = 0, \\
+        \end{array}
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.2)</span>
+</td></tr>
+</table>
+
+经过若干步<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元</span>，得到
+
+<a id="auto_label_693"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{cases}
+        \begin{array}{rrrl}
+       2 x_1 + 5 & \bs x_2 + 3 & \bs x_3 = 0, \\
+               8 & \bs x_2 + 5 & \bs x_3 = 0, \\
+                             & & \bs   0 = 0. \\
+        \end{array}
+    \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.3)</span>
+</td></tr>
+</table>
+
+接下来令 $x_3=t$，则 $x_2=-\frac{5}{8}t$，最终有
+$x_1=\frac{1}{16}t$，即
+
+<a id="auto_label_694"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{x}(t) =
+    \begin{pmatrix}
+        x_1 \\
+        x_2 \\
+        x_3
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        \frac{1}{16}t \\
+        -\frac{5}{8}t \\
+        t
+    \end{pmatrix}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.4)</span>
+</td></tr>
+</table>
+
+可以看出，解集是一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>，
+只依赖一个可变参数 $t$。有时把解记作 $\vc{x}_\mathrm{h}$，以表明
+它是<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_homogeneous',2)" onmouseout="samHidePopup('popupterm_homogeneous')" onclick="void(0)">齐次</span></i>方程组 $\mx{A}\vc{x}=\vc{0}$ 的解。
+全部解构成的集合称为 $\mx{A}$ 的<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nullity',2)" onmouseout="samHidePopup('popupterm_nullity')" onclick="void(0)">零空间</span></i>。在本例中，
+零空间只依赖参数 $t$，所以其维数为 1。
+向量 $(1/16, -5/8, 1)$ 是零空间中的一个非零向量，也称为一个<i>零空间向量</i>。
+下面给出正式定义。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_rank_nullspace"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 8.1：</span>
+    <span class="definition_font_darker">零空间</span>
+    <br>
+        若 $\mx{A}$ 是 $m\times n$ 矩阵（即有 $m$ 行、$n$ 列），则
+    $\mx{A}\vc{x}=\vc{0}$ 的全部解所构成的集合称为 $\mx{A}$ 的<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nullity',2)" onmouseout="samHidePopup('popupterm_nullity')" onclick="void(0)">零空间</span></i>。
+    </div>
+
+
+由定义，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nullity',2)" onmouseout="samHidePopup('popupterm_nullity')" onclick="void(0)">零空间</span>必为 $\R^n$ 的子空间，因此其维数不超过 $n$。
+它是一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>子空间（见<a href="ch08.html#ex_rank_Av_0_linear_subspace">例 8.2</a>）。这个子空间的维数十分重要，因而有专门的名称。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_rank_nullity"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 8.2：</span>
+    <span class="definition_font_darker">零度</span>
+    <br>
+        $\mx{A}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nullity',2)" onmouseout="samHidePopup('popupterm_nullity')" onclick="void(0)">零空间</span>的维数称为 $\mx{A}$ 的零度，记作 $\nullity(\mx{A})$。
+    </div>
+
+
+由于零空间是 $\R^n$ 的子空间，故 $\nullity(\mx{A}) \leq n$。那么它比 $\R^n$ 少了多少维呢？粗略地说，这取决于 $\mx{A}\vc{x}=\vc{0}$ 中约束条件的数目，但必须谨慎：即使该方程组有 $m$ 个方程，也不能直接断定 $\nullity(\mx{A}) = n - m$。矩阵 $\mx{A}$ 中真正独立的约束数，正是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_rank',2)" onmouseout="samHidePopup('popupterm_rank')" onclick="void(0)">秩</span>所刻画的内容。后面将证明 $\nullity(\mx{A}) = n - r$；也就是说，$\mx{A}\vc{x}=\vc{0}$ 中的约束使维数恰好减少 $r$，其中 $r$ 就是 $\mx{A}$ 的秩。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_rank_null_vectors"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 8.3：</span>
+    <span class="definition_font_darker">零空间向量</span>
+    <br>
+        设 $\vc{p}_1, \ldots, \vc{p}_k$ 是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nullity',2)" onmouseout="samHidePopup('popupterm_nullity')" onclick="void(0)">零空间</span>的一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。
+    任一解 $\vc{x}$ 均可写成 $\vc{x}(t_1,\dots,t_k) = t_1\vc{p}_1 + \dots +  t_k\vc{p}_k$，
+    其中 $k$ 是零空间的维数。向量 $\vc{p}_i$ 是一组<i>零空间基向量</i>；更一般地，零空间中的任意向量都可称为<i>零空间向量</i>。
+    </div>
+
+
+利用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>，可以求得零空间的一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，进而得到零空间的维数。
+$\mx{A}\vc{x}=\vc{0}$ 的解中独立参数的个数，
+正是零空间的维数。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_rank_null_space1"></a>
+<div class="example_box">
+    <span class="definition_font">例 8.4：</span>
+    <span class="definition_font_darker">零空间</span>
+    <br>        我们再次考察形如 $\mx{A}\vc{x}=\vc{0}$ 的方程组之解。
+    下列方程组
+    
+<a id="auto_label_695"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{cases}
+            \begin{array}{rrrrrl}
+                2 x_1\hid{+} & \bs \hid{x_2} + \hid{1} & \bs x_3  - 2 & \bs x_4  +\hid{1}        & \bs x_5   = 0, \\
+                2 x_1+ & \bs x_2 + 5 & \bs x_3  \hid{+}\hid{2}  &\bs \hid{x_4}  + 2  & \bs x_5 = 0, \\
+                     & \bs x_2+ 4 & \bs x_3  + 2 & \bs x_4  +\hid{1} & \bs x_5 = 0, \\
+                 &   &  \hid{1} & \bs x_4  + 2      & \bs x_5  = 0, \\
+            \end{array}
+        \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.5)</span>
+</td></tr>
+</table>
+
+    可改写为
+    
+<a id="auto_label_696"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \underbrace{
+        \left(
+        \begin{array}{rrrrr}
+            2 & 0 &  1 & -2 & 1 \\
+            2 & 1 &  5 &  0 & 2 \\
+            0 & 1 &  4 &  2 & 1 \\
+            0 & 0 &  0 &  1 & 2 \\
+        \end{array}
+        \right)
+        }_{\mx{A}}
+        \underbrace{
+        \begin{pmatrix}
+            x_1 \\
+            x_2 \\
+            x_3 \\
+            x_4 \\
+            x_5 \\
+        \end{pmatrix}
+        }_{\vc{x}}
+        =
+        \underbrace{
+        \begin{pmatrix}
+            0 \\
+            0 \\
+            0 \\
+            0 \\
+        \end{pmatrix}
+        }_{\vc{0}}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.6)</span>
+</td></tr>
+</table>
+
+    接下来采用<a href="../ch06_matrices/ch06.html#ex_mtx_inverse_compact_notation">例 6.11</a>中的紧凑记法，用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>
+    求解 $\mx{A}\vc{x}=\vc{0}$：
+    
+<a id="auto_label_697"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \left(
+            \begin{array}{rrrrr|r}
+                2 & 0 &  1 & -2 & 1 & 0\\
+                2 & 1 &  5 &  0 & 2 & 0\\
+                0 & 1 &  4 &  2 & 1 & 0\\
+                0 & 0 &  0 &  1 & 2 & 0\\
+            \end{array}
+        \right)
+        \Leftrightarrow
+        \left(
+            \begin{array}{rrrrr|r}
+                2 & 0 &  1 & -2 & 1 & 0\\
+                0 & 1 &  4 &  2 & 1 & 0\\
+                0 & 1 &  4 &  2 & 1 & 0\\
+                0 & 0 &  0 &  1 & 2 & 0\\
+            \end{array}
+        \right),
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.7)</span>
+</td></tr>
+</table>
+
+    上一步用第 2 行减去第 1 行。现在第 2、3 行完全相同，
+    二者相减便得到一个全零行，即
+    
+<a id="auto_label_698"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \left(
+            \begin{array}{rrrrr|r}
+                2 & 0 &  1 & -2 & 1 & 0\\
+                0 & 1 &  4 &  2 & 1 & 0\\
+                0 & 0 &  0 &  1 & 2 & 0\\
+                0 & 0 &  0 &  0 & 0 & 0\\
+            \end{array}
+        \right).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.8)</span>
+</td></tr>
+</table>
+
+    正如<a href="../ch05_gausselim/ch05.html#sec_ge_homogeneous">第 5.5 节</a>所述，此时应把一个未知量设为自由参数，例如令 $x_5=t$。由第 3 行得 $x_4+2x_5=0$，即
+     $x_4=-2t$。
+    对第 2 行还需引入另一个自由参数，令 $x_3=s$，于是
+    $x_2 = -4s + 3t$。最后由第 1 行得到 $x_1 = -\frac{1}{2}s-\frac{5}{2}t$。
+    因而解为
+    
+<a id="eq_rank_ex_null_space1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{x}_\mathrm{h} =
+        s
+        \underbrace{
+        \left(
+            \begin{array}{r}
+                -\frac{1}{2} \\
+                -4 \\
+                 1 \\
+                 0 \\
+                 0 \\
+            \end{array}
+        \right)
+        }_{\vc{m}}
+        +
+        t
+        \underbrace{
+        \left(
+            \begin{array}{r}
+                -\frac{5}{2} \\
+                 3 \\
+                 0 \\
+                -2 \\
+                 1 \\
+            \end{array}
+        \right)
+        }_{\vc{n}}
+        =s\vc{m} + t\vc{n}.
+            \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.9)</span>
+</td></tr>
+</table>
+
+    依照<a href="ch08.html#def_rank_nullspace" ontouchstart="samTouchDownPopup(this,'auto_label_670',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_670',4)" onmouseout="samHidePopup('auto_label_670')"onclick="samTouchClick(event)">定义 8.1</a>，上面的解集就是 $\mx{A}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nullity',2)" onmouseout="samHidePopup('popupterm_nullity')" onclick="void(0)">零空间</span>。
+    它依赖两个参数 $s$ 和 $t$，故零空间的维数为 2，即 $\nullity(\mx{A})=2$。
+    此外，我们也说向量 $\vc{m}$ 与 $\vc{n}$ 张成该零空间；换言之，它们是零空间的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量。
+    </div>
+
+
+</div>
+
+<div class="section_style">
+<a id="auto_label_684" onclick="samToggleClass(this, 'Chapter8_Section8.3')" style="background:#ffffff;">
+8.3 列空间、行空间与秩</a>
+</div>
+<div id="Chapter8_Section8.3" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+对 $m\times n$ 矩阵 $\mx{A}$，回顾<a href="../ch06_matrices/ch06.html#def_mtx_row_col_of_mtx" ontouchstart="samTouchDownPopup(this,'auto_label_400',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_400',4)" onmouseout="samHidePopup('auto_label_400')"onclick="samTouchClick(event)">定义 6.2</a>中行向量 $\vc{a}_{i,}^\T$（$i\in{1,\dots,m}$）与列向量 $\vc{a}_{,j}$ 的记法，即
+
+<a id="auto_label_699"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \mx{A} = \bigl(\vc{a}_{,1} \,\,\, \vc{a}_{,2} \,\,\,\dots\,\,\, \vc{a}_{,n}\bigr)
+           = \left(
+                \begin{array}{c}
+                    \vc{a}_{1,}^\T\\
+                    \vc{a}_{2,}^\T\\
+                    \vdots \\
+                    \vc{a}_{m,}^\T\\
+                \end{array}
+                \right).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.10)</span>
+</td></tr>
+</table>
+
+还要重申本书中列向量与行向量的记法：默认所有向量都是列向量；若要使用行向量，
+就把列向量 $\vc{x}$ 转置为行向量 $\vc{x}^\T$。
+此外，$(x_1,x_2,x_3)$（注意逗号）也是列向量，而 $(x_1 \spc x_2 \spc x_3)$ 是行向量，
+详见<a href="../ch02_vectors/ch02.html#def_vec_column_vector" ontouchstart="samTouchDownPopup(this,'auto_label_30',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_30',4)" onmouseout="samHidePopup('auto_label_30')"onclick="samTouchClick(event)">定义 2.5</a>下方的说明。
+<br><br>
+了解零空间后，就可以引入两个与之相关的概念：<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_space',2)" onmouseout="samHidePopup('popupterm_column_space')" onclick="void(0)">列空间</span>与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_row_space',2)" onmouseout="samHidePopup('popupterm_row_space')" onclick="void(0)">行空间</span>。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_rank_column_space"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 8.4：</span>
+    <span class="definition_font_darker">列空间</span>
+    <br>
+        设 $\mx{A}= \left(\vc{a}_{,1} \vc{a}_{,2} \dots \vc{a}_{,n}\right)$ 为 $m\times n$ 矩阵。
+    $\mx{A}$ 的<i>列空间</i>，就是其列向量 $\vc{a}_{,i}$ 的所有线性组合所构成的集合。
+    </div>
+
+
+注意，矩阵与向量之积 $\mx{A}\vc{x}$ 可写为
+
+<a id="auto_label_700"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \mx{A}\vc{x}= \left(\vc{a}_{,1}\,\,\, \vc{a}_{,2}\,\,\, \dots\,\,\, \vc{a}_{,n}\right)\vc{x} =
+                x_1\vc{a}_{,1} + x_2\vc{a}_{,2} + \dots +x_n\vc{a}_{,n},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.11)</span>
+</td></tr>
+</table>
+
+也就是 $\mx{A}$ 各列向量的线性组合（见<a href="../ch05_gausselim/ch05.html#def_ge_linear_combination" ontouchstart="samTouchDownPopup(this,'auto_label_671',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_671',4)" onmouseout="samHidePopup('auto_label_671')"onclick="samTouchClick(event)">定义 5.1</a>）。
+因此，列空间就是所有可由第一列向量的某个常数倍、第二列向量的另一个常数倍，依次相加而得到的向量。
+由于 $\mx{A}$ 的每个列向量都有 $m$ 个元素，故列空间按定义是 $\R^m$ 的子空间。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_rank_row_space"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 8.5：</span>
+    <span class="definition_font_darker">行空间</span>
+    <br>
+        设 $\mx{A}= \left(\begin{array}{c}  \vc{a}_{1,}^\T\\ \vc{a}_{2,}^\T\\ \vdots \\\vc{a}_{m,}^T \end{array}\right)$ 为 $m\times n$ 矩阵。
+    $\mx{A}$ 的<i>行空间</i>，就是其行向量 $\vc{a}_{i,}^\T$ 的所有线性组合所构成的集合。
+    </div>
+
+
+与列空间类似，这里也可写成向量与矩阵之积；不过这次使用含 $m$ 个元素的行向量 $\vc{x}^\T$，从左侧与矩阵相乘，即
+
+<a id="eq_rank_row_space_expression"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{x}^\T\mx{A}=
+        \vc{x}^\T
+        \left(\begin{array}{c}  \vc{a}_{1,}^\T\\ \vc{a}_{2,}^\T\\ \vdots \\\vc{a}_{m,}^T \end{array}\right)
+        =
+        \left(\begin{array}{c} x_1\ \ x_2\ \  \dots\ \  x_m \end{array}\right)
+        \left(\begin{array}{c} \vc{a}_{1,}^\T\\ \vc{a}_{2,}^\T\\ \vdots \\\vc{a}_{m,}^T \end{array}\right)
+        =
+        x_1\vc{a}_{1,}^\T + x_2 \vc{a}_{2,}^\T + \dots + x_m \vc{a}_{m,}^\T.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.12)</span>
+</td></tr>
+</table>
+
+这同样是线性组合（见<a href="../ch05_gausselim/ch05.html#def_ge_linear_combination" ontouchstart="samTouchDownPopup(this,'auto_label_671',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_671',4)" onmouseout="samHidePopup('auto_label_671')"onclick="samTouchClick(event)">定义 5.1</a>），只是这次组合的是 $\mx{A}$ 的行向量。
+因此，行空间由第一行向量的某个常数倍、第二行向量的另一个常数倍，依次相加所能得到的全部向量构成。
+由于 $\mx{A}$ 的每个行向量都有 $n$ 个元素，故行空间按定义是 $\R^n$ 的子空间。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_rank_column_space1"></a>
+<div class="example_box">
+    <span class="definition_font">例 8.5：</span>
+    <span class="definition_font_darker">列空间（一）</span>
+    <br>        本例沿用<a href="ch08.html#ex_rank_null_space1">例 8.4</a>中的矩阵。回顾此前已把方程组化为
+        
+<a id="auto_label_701"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \left(
+            \begin{array}{rrrrr|r}
+                2 & 0 &  1 & -2 & 1 & 0\\
+                0 & 1 &  4 &  2 & 1 & 0\\
+                0 & 0 &  0 &  1 & 2 & 0\\
+                0 & 0 &  0 &  0 & 0 & 0\\
+            \end{array}
+        \right).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.13)</span>
+</td></tr>
+</table>
+
+    上一例已经算出了零空间；这里说明如何得到列空间。
+    事实上，列空间的基向量可直接从上面经高斯消元所得的矩阵中“取出”：选择各非零行首个非零元素所在的列向量。
+    因而得到以下向量：
+    
+<a id="auto_label_702"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \begin{pmatrix}
+            2 \\
+            0 \\
+            0 \\
+            0
+        \end{pmatrix}
+        , \ \ \ \
+        \begin{pmatrix}
+            0 \\
+            1 \\
+            0 \\
+            0
+        \end{pmatrix}
+        , \ \ \ \ \mathrm{以及}\ \ \ \
+        \left(
+        \begin{array}{r}
+            -2 \\
+            2 \\
+            1 \\
+            0
+        \end{array}
+        \right).
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.14)</span>
+</td></tr>
+</table>
+
+    列空间有三个基向量，所以 $\mx{A}$ 的列空间维数为 3。
+    本章稍后将解释这种方法为何成立。
+    </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_703"></a>
+<div class="example_box">
+    <span class="definition_font">例 8.6：</span>
+    <span class="definition_font_darker">列空间（二）</span>
+    <br>        设
+    
+<a id="auto_label_704"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \mx{A} = \left(\vc{a}_{,1}\,\,\, \vc{a}_{,2}\,\,\, \vc{a}_{,3}\right)=
+            \left(
+            \begin{array}{rrr}
+                1 & \hid{-}4 & -10 \\
+                2 & \hid{-}1 &  1\\
+                3 &       -3 & 15
+            \end{array}
+            \right).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.15)</span>
+</td></tr>
+</table>
+
+    容易验证 $\vc{a}_{,3} = 2\vc{a}_{,1}-3\vc{a}_{,2}$，故列空间至多由两个向量线性组合而成。若 $\vc{a}_{,1}$ 与 $\vc{a}_{,2}$ 平行，列空间只依赖一个向量；否则依赖两个向量。若二者平行，则
+    $\vc{a}_{,1} \cdot \vc{a}_{,2}= \ln{\vc{a}_{,1}} \ln{\vc{a}_{,2}}$（见<a href="../ch03_dotproduct/ch03.html#def_dp_dot_product" ontouchstart="samTouchDownPopup(this,'auto_label_95',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_95',4)" onmouseout="samHidePopup('auto_label_95')"onclick="samTouchClick(event)">定义 3.1</a>）。
+    但 $\vc{a}_{,1} \cdot \vc{a}_{,2} = 1\cdot 4 + 2\cdot 1 + 3\cdot(-3) = -3$，而
+    $\ln{\vc{a}_{,1}} \ln{\vc{a}_{,2}}\geq 0$，所以二者不平行，列空间由两个向量的线性组合构成。
+    例如，列空间可表示为
+    
+<a id="eq_rank_column_space2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        s
+        \begin{pmatrix}
+            1\\
+            2\\
+            3
+        \end{pmatrix}
+        +t
+        \left(
+        \begin{array}{r}
+            4\\
+            1\\
+            -3
+        \end{array}
+        \right),
+            \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.16)</span>
+</td></tr>
+</table>
+
+    其中 $s,t\in \R$。也就是说，列空间由 $\vc{a}_{,1}$ 与 $\vc{a}_{,2}$ 的线性组合构成。
+    稍后将看到，这意味着 $\rank(\mx{A})=2$。
+     从几何上看，列空间是一个平面
+    （见<a href="../ch03_dotproduct/ch03.html#def_dp_parameterized_plane" ontouchstart="samTouchDownPopup(this,'auto_label_672',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_672',4)" onmouseout="samHidePopup('auto_label_672')"onclick="samTouchClick(event)">定义 3.8</a>），从<a href="ch08.html#eq_rank_column_space2" ontouchstart="samTouchDownPopup(this,'auto_label_673',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_673',3)" onmouseout="samHidePopup('auto_label_673')"onclick="samTouchClick(event)">式（8.16）</a>也可看出这一点。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_rank_first_def"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 8.6：</span>
+    <span class="definition_font_darker">行秩与列秩</span>
+    <br>
+        设 $\mx{A}$ 为矩阵。$\mx{A}$ 的<i>行秩</i>是其线性无关行向量的最大个数，记作 $\rowrank(\mx{A})$。
+    类似地，$\mx{A}$ 的<i>列秩</i>是其线性无关列向量的最大个数，记作 $\colrank(\mx{A})$。
+    </div>
+
+
+下面逐步推导一种简便方法，用来求矩阵列空间或行空间的基向量。
+先看下述定理。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_rank_gauss_keeps_row_space"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 8.2：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+    <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>中的任何一种操作（见<a href="../ch05_gausselim/ch05.html#theo_ge_gauss_elim_rules" ontouchstart="samTouchDownPopup(this,'auto_label_284',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_284',4)" onmouseout="samHidePopup('auto_label_284')"onclick="samTouchClick(event)">定理 5.2</a>）都不会改变 $m \times n$ 矩阵 $\mx{A}$ 的行空间。
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_705" onclick="samToggleClass(this, 'Proof_no_1')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_1" class="class_section_div_visible">
+<hr class="hr_proof">
+    照例将 $\mx{A}$ 的各行记作 $\vc{a}_{i,}^{\T}$，其中 $i\in\{1,\dots,m\}$。证明中用下列记法表示<a href="../ch05_gausselim/ch05.html#theo_ge_gauss_elim_rules" ontouchstart="samTouchDownPopup(this,'auto_label_284',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_284',4)" onmouseout="samHidePopup('auto_label_284')"onclick="samTouchClick(event)">定理 5.2</a>中的操作：<ol style="list-style-type: none">
+        <li> $(i)$：$\vc{a}_{i,}^{\T} \leftrightarrow \vc{a}_{j,}^{\T}$ 表示交换两行；</li>
+        <li> $(ii)$：$\vc{a}_{i,}^{\T} \rightarrow  k\vc{a}_{i,}^{\T}$ 表示某行乘以非零常数 $k$；</li>
+        <li> $(iii)$：$\vc{a}_{i,}^{\T} \rightarrow  \vc{a}_{i,}^{\T} + \vc{a}_{j,}^{\T}$ 表示把一行加到另一行上。</li>
+    </ol>
+    $(i)$：第一项操作只改变各行的次序，显然不改变行空间。
+    <br>
+    $(ii)$：实施此操作前后，矩阵只有第 $i$ 行不同。
+    由<a href="ch08.html#eq_rank_row_space_expression" ontouchstart="samTouchDownPopup(this,'auto_label_674',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_674',3)" onmouseout="samHidePopup('auto_label_674')"onclick="samTouchClick(event)">式（8.12）</a>，行空间可表示为
+    
+<a id="eq_rank_proof_gauss_op2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \underbrace{ k_1 \vc{a}_{1,}^{\T} + \dots +  k_i \vc{a}_{i,}^{\T} + \dots + k_m \vc{a}_{m,}^{\T} }_{\mathrm{行空间}},
+            \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.17)</span>
+</td></tr>
+</table>
+
+    它可改写为
+    
+<a id="eq_rank_proof_gauss_op1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+        k_1 \vc{a}_{1,}^{\T} + \dots +  k_i \vc{a}_{i,}^{\T} + \dots + k_m \vc{a}_{m,}^{\T}\\
+        \Longleftrightarrow \\
+        k_1 \vc{a}_{1,}^{\T} + \dots +  \left(\frac{k_i}{k}\right) \left( k \vc{a}_{i,}^{\T}\right) + \dots + k_m \vc{a}_{m,}^{\T}.
+            \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.18)</span>
+</td></tr>
+</table>
+
+    把 $k \vc{a}_{i,}^{\T}$ 看作一个“新”行向量，把 $k_i/k$ 看作其前面的任意常数，
+    则<a href="ch08.html#eq_rank_proof_gauss_op1" ontouchstart="samTouchDownPopup(this,'auto_label_675',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_675',3)" onmouseout="samHidePopup('auto_label_675')"onclick="samTouchClick(event)">式（8.18）</a>第一行所能表示的任意向量，最后一行也能表示，反之亦然。故第二项操作保持行空间不变。
+    <br>
+    $(iii)$：对于第三项操作 $\vc{a}_{i,}^{\T} \rightarrow  \vc{a}_{i,}^{\T} + \vc{a}_{j,}^{\T}$，把
+    <a href="ch08.html#eq_rank_proof_gauss_op2" ontouchstart="samTouchDownPopup(this,'auto_label_676',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_676',3)" onmouseout="samHidePopup('auto_label_676')"onclick="samTouchClick(event)">式（8.17）</a>改写为
+    
+<a id="eq_rank_proof_gauss_op3"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+        k_1 \vc{a}_{1,}^{\T} + \dots +  k_i \vc{a}_{i,}^{\T} + \dots + k_j \vc{a}_{j,}^{\T} + \dots + k_m \vc{a}_{m,}^{\T}\\
+        \Longleftrightarrow \\
+        k_1 \vc{a}_{1,}^{\T} + \dots +  k_i (\vc{a}_{i,}^{\T} + \vc{a}_{j,}^{\T}) + \dots + (k_j-k_i) \vc{a}_{j,}^{\T} + \dots + k_m \vc{a}_{m,}^{\T}.
+            \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.19)</span>
+</td></tr>
+</table>
+
+    其中 $\vc{a}_{i,}^{\T} + \vc{a}_{j,}^{\T}$ 是更新后的行向量。$\vc{a}_{j,}^{\T}$ 前的系数变为 $k_j-k_i$，适当改变 $k_j$ 便可取任意值。
+    因而 $\mx{A}$ 的行空间包含于实施操作 $(iii)$ 后所得矩阵的行空间。
+    还需证明反向包含 $(\leftarrow)$。由于
+    
+<a id="eq_rank_proof_gauss_op4"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+        k_1 \vc{a}_{1,}^{\T} + \dots +  k_i (\vc{a}_{i,}^{\T} + \vc{a}_{j,}^{\T}) + \dots + k_j \vc{a}_{j,}^{\T} + \dots + k_m \vc{a}_{m,}^{\T}\\
+        \Longleftrightarrow \\
+        k_1 \vc{a}_{1,}^{\T} + \dots +  k_i \vc{a}_{i,}^{\T} + \dots + (k_j+k_i) \vc{a}_{j,}^{\T} + \dots + k_m \vc{a}_{m,}^{\T},
+            \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.20)</span>
+</td></tr>
+</table>
+
+    同理，实施操作 $(iii)$ 后所得矩阵的行空间也包含于原矩阵的行空间。
+    证明完毕。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+务必注意，<a href="ch08.html#theo_rank_gauss_keeps_row_space" ontouchstart="samTouchDownPopup(this,'auto_label_677',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_677',4)" onmouseout="samHidePopup('auto_label_677')"onclick="samTouchClick(event)">定理 8.2</a>只适用于<i>行空间</i>，不适用于列空间。
+<br><br>
+下面为高斯消元后所得矩阵引入一个专门术语。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_706"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 8.7：</span>
+    <span class="definition_font_darker">矩阵的行阶梯形</span>
+    <br>
+        若矩阵 $\mx{A}$ 的全零行（若有）均置于底部，并且每个第 $i$ 行的首个非零系数 $a_{ij}$ 都满足：
+    对其上方任一非零行（即 $i'<i$），该行首个非零系数 $a_{i'j'}$ 的列号均有 $j'<j$，
+    则称 $\mx{A}$ 为<i>行阶梯形</i>。
+</div>
+
+
+持续实施<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_gaussian_elimination',2)" onmouseout="samHidePopup('popupterm_gaussian_elimination')" onclick="void(0)">高斯消元法</span>，直至无法继续消元，便可得到行阶梯形矩阵。
+行阶梯形具有类似三角矩阵的结构，例如
+
+<a id="auto_label_707"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \left(
+        \begin{array}{rrrrr}
+            \underline{2} & 0 &  1 & -2 & 1 \\
+            0 & \underline{1} &  4 &  2 & 1 \\
+            0 & 0 &  0 &  \underline{1} & 2 \\
+            0 & 0 &  0 &  0 & 0 \\
+        \end{array}
+    \right).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.21)</span>
+</td></tr>
+</table>
+
+因此，这类矩阵有时也称为 $\mx{A}$ 的“阶梯等价”矩阵。
+上式中加下划线的首个非零系数十分重要，通常称为主元。
+有些教材要求这些首个非零系数均化为 1，只需把整行除以该首个非零系数即可；本书不作此要求。
+<br><br>
+下述定理说明如何求行空间的基向量及其维数。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_rank_rank_is_non_zero_rows_on_row_echelon_from"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 8.3：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+    给定方程组 $\mx{A}\vc{x}=\vc{0}$，经高斯消元化为行阶梯形 $\mx{R}\vc{x}=\vc{0}$，即
+    $\mx{A}\vc{x} = \vc{0} \Longleftrightarrow \mx{R}\vc{x} = \vc{0}$，则<br>
+    <ol>
+        <li>
+            $\mx{R}$ 的非零行构成其行空间的一组基；由<a href="ch08.html#theo_rank_gauss_keeps_row_space" ontouchstart="samTouchDownPopup(this,'auto_label_677',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_677',4)" onmouseout="samHidePopup('auto_label_677')"onclick="samTouchClick(event)">定理 8.2</a>，它们也构成 $\mx{A}$ 行空间的一组基；
+        </li>
+        <li>
+            $\mx{R}$ 中各非零行首个非零元素所在的列向量，构成 $\mx{R}$ 列空间的一组基；
+            $\mx{A}$ 列空间的一组基则取自 $\mx{A}$ 中列号与上述列相同的列向量。
+        </li>
+    </ol>
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_708" onclick="samToggleClass(this, 'Proof_no_2')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_2" class="class_section_div_visible">
+<hr class="hr_proof">
+    要证明这些非零行构成一组基，需证明：(i) 它们张成该空间；(ii) 它们线性无关。
+    <br>
+    (i) 任意行向量的组合显然也可写成非零行的组合，故非零行张成行空间。
+    <br>
+    (ii) 行阶梯形矩阵的任一非零行都不能由其他行线性组合得到，因为在该行首个非零元素所在的列中，其下方各行对应元素均为 0。故这些非零行线性无关。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+注意，行空间或列空间的基向量个数，分别就是行秩或列秩。
+<br><br>
+下面证明行空间的维数（行秩）等于列空间的维数（列秩）。随后再用一个例子说明如何求行空间与列空间的基。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_rank_col_and_row_rank_are_same"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 8.4：</span>
+    <span class="definition_font_darker">行秩与列秩相等</span>
+    <br>
+        矩阵 $\mx{A}$ 的行秩等于列秩。
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_709" onclick="samToggleClass(this, 'Proof_no_3')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_3" class="class_section_div_visible">
+<hr class="hr_proof">
+设 $\mx{A}$ 的行秩为 $k$，且 $\{ \vc{b}_{1,}^\T,\dots,\vc{b}_{k,}^\T \}$ 是其行空间的一组基。
+$\mx{A}$ 的第 $i$ 行为 $\vc{a}_{i,}^\T = \left(a_{i1}, a_{i2},\dots,a_{in} \right)^\T$，
+亦可用这组基写成 $\vc{a}_{i,}^\T = \sum_{r=1}^k c_{ir} \vc{b}_{r,}^\T$，其中 $c_{ir}$ 为常数。于是 $\vc{a}_{i,}^\T$ 的第 $j$ 个元素为
+
+<a id="proof_rank_column_equal_row_rank"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    a_{ij} = \sum_{r=1}^k c_{ir} b_{rj},
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.22)</span>
+</td></tr>
+</table>
+
+此式对任意列号 $j$ 都成立。因此，第 $j$ 个列向量为
+
+<a id="auto_label_710"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{a}_{,j} = \begin{pmatrix} a_{1j}\\ \vdots \\ a_{mj} \end{pmatrix} = \sum_{r=1}^k b_{rj} \vc{d}_{r},
+    \ \ \mathrm{其中}\ \
+    \vc{d}_{r} =
+    \begin{pmatrix}
+        c_{1r} \\
+        \vdots \\
+        c_{mr}
+    \end{pmatrix}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.23)</span>
+</td></tr>
+</table>
+
+这说明 $\mx{A}$ 的每一列都是 $k$ 个向量的线性组合，因此 $\colrank(\mx{A})$ 至多为 $k$，即
+$\colrank(\mx{A}) \leq \rowrank(\mx{A})$。
+将此结论用于 $\mx{A}$ 的转置，得 $\colrank(\mx{A}^\T) \leq \rowrank(\mx{A}^\T)$，
+也就是 $\rowrank(\mx{A}) \leq \colrank(\mx{A})$。结合前一个不等式，得到
+$\rowrank(\mx{A}) = \colrank(\mx{A})$。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+此后无需再区分 $\rowrank(\mx{A})$ 与 $\colrank(\mx{A})$，统一称为矩阵的<i>秩</i>，记作 $\rank(\mx{A})$。上述定理也可写成 $\rank(\mx{A})= \rank(\mx{A}^{\T})$。
+因此，若要找矩阵 $\mx{A}$ 的列空间基向量，可先将其转置为 $\mx{A}^{\T}$，再应用<a href="ch08.html#theo_rank_rank_is_non_zero_rows_on_row_echelon_from" ontouchstart="samTouchDownPopup(this,'auto_label_678',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_678',4)" onmouseout="samHidePopup('auto_label_678')"onclick="samTouchClick(event)">定理 8.3</a>。
+下面用一个例子说明如何求列空间的一组基。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_rank_column_row_rank"></a>
+<div class="example_box">
+    <span class="definition_font">例 8.7：</span>
+    <span class="definition_font_darker"></span>
+    <br>    由<a href="ch08.html#ex_rank_null_space1">例 8.4</a>可得
+    
+<a id="auto_label_711"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \underbrace{
+        \left(
+            \begin{array}{rrrrr|r}
+                2 & 0 &  1 & -2 & 1 & 0\\
+                2 & 1 &  5 &  0 & 2 & 0\\
+                0 & 1 &  4 &  2 & 1 & 0\\
+                0 & 0 &  0 &  1 & 2 & 0\\
+            \end{array}
+        \right)
+        }_{\mx{A}}
+        \Leftrightarrow
+        \underbrace{
+        \left(
+            \begin{array}{rrrrr|r}
+                2 & 0 &  1 & -2 & 1 & 0\\
+                0 & 1 &  4 &  2 & 1 & 0\\
+                0 & 0 &  0 &  1 & 2 & 0\\
+                0 & 0 &  0 &  0 & 0 & 0\\
+            \end{array}
+        \right)
+        }_{\mx{R}}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.24)</span>
+</td></tr>
+</table>
+
+    利用<a href="ch08.html#theo_rank_rank_is_non_zero_rows_on_row_echelon_from" ontouchstart="samTouchDownPopup(this,'auto_label_678',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_678',4)" onmouseout="samHidePopup('auto_label_678')"onclick="samTouchClick(event)">定理 8.3</a>第 1 条，
+    从 $\mx{R}$ 得到以下行空间基向量：
+    
+<a id="auto_label_712"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+        \begin{pmatrix} 2 & 0 &  1 & -2 & 1  \end{pmatrix} \\
+        \begin{pmatrix} 0 & 1 &  4 &  2 & 1  \end{pmatrix} \\
+        \begin{pmatrix} 0 & 0 &  0 &  1 & 2 \end{pmatrix},
+    \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.25)</span>
+</td></tr>
+</table>
+
+    因为它们正是 $\mx{R}$ 的非零行。因此 $\rank(\mx{A})=3$。
+    <br><br>
+    <a href="ch08.html#theo_rank_rank_is_non_zero_rows_on_row_echelon_from" ontouchstart="samTouchDownPopup(this,'auto_label_678',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_678',4)" onmouseout="samHidePopup('auto_label_678')"onclick="samTouchClick(event)">定理 8.3</a>第 2 条
+    还告诉我们，$\mx{R}$ 的列空间基向量为
+    
+<a id="auto_label_713"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \left(\begin{array}{c}
+                2 \\
+                0 \\
+                0 \\
+                0
+              \end{array}
+        \right),
+        \ \ \
+        \left(\begin{array}{c}
+                0 \\
+                1 \\
+                0 \\
+                0
+              \end{array}
+        \right),
+        \ \ \ \textrm{以及}\ \ \
+        \left(\begin{array}{r}
+               -2 \\
+                2 \\
+                1 \\
+                0
+        \end{array}
+        \right),
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.26)</span>
+</td></tr>
+</table>
+
+    即逐行找出首个非零元素，再取该元素所在的列向量。
+    $\mx{A}$ 的列空间基向量，则从 $\mx{A}$ 中取与 $\mx{R}$ 上述列向量列号相同的列，即
+    
+<a id="auto_label_714"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \left(\begin{array}{c}
+                2 \\
+                2 \\
+                0 \\
+                0
+              \end{array}
+        \right),
+        \ \ \
+        \left(\begin{array}{c}
+                0 \\
+                1 \\
+                1 \\
+                0
+              \end{array}
+        \right),
+        \ \ \ \textrm{以及}\ \ \
+        \left(\begin{array}{r}
+                -2 \\
+                 0 \\
+                 2 \\
+                 1
+        \end{array}
+        \right).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.27)</span>
+</td></tr>
+</table>
+
+    列空间由上面三个向量张成，所以从列空间同样得到 $\rank(\mx{A})=3$。这与 $\colrank(\mx{A})=\rowrank(\mx{A})$ 一致。
+    </div>
+
+
+<br>
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_715"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 8.5：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+矩阵的秩等于高斯消元后主元的个数。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_716" onclick="samToggleClass(this, 'Proof_no_4')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_4" class="class_section_div_visible">
+<hr class="hr_proof">
+矩阵 $\mx{A}$ 的行秩等于高斯消元所得矩阵 $\mx{R}$ 的行空间维数。$\mx{R}$ 行空间的一组基由含主元的各行构成，因此其维数，也就是矩阵的秩，等于主元个数。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+下面给出矩阵乘积之秩的上界。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_rank_of_product"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 8.6：</span>
+    <span class="definition_font_darker">乘积的秩</span>
+    <br>
+乘积 $\mx{A} = \mx{B} \mx{C}$ 的秩不大于任一因子的秩，即
+    
+<a id="auto_label_717"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \rank \mx{A}  \leq \rank \mx{C},
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.28)</span>
+</td></tr>
+</table>
+
+    且
+    
+<a id="auto_label_718"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \rank \mx{A}   \leq \rank \mx{B}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.29)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_719" onclick="samToggleClass(this, 'Proof_no_5')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_5" class="class_section_div_visible">
+<hr class="hr_proof">
+如前所示，乘积 $\mx{A}$ 的每一行都是 $\mx{C}$ 各行的线性组合。因此，$\mx{A}$ 的所有行都在 $\mx{C}$ 的行空间中，从而 $\rank \mx{A} \leq \rank \mx{C}$。这就证明了乘积的秩不大于最右侧因子的秩。
+<br>
+另一个不等式可通过考察 $\mx{A}$ 的各列来证明，它们是 $\mx{B}$ 各列的线性组合。也可利用 $\mx{A}^T = \mx{C}^T \mx{B}^T$：此时最右侧因子是 $\mx{B}^T$，故 $\rank \mx{A}^T \leq \rank \mx{B}^T$，于是
+$ \rank \mx{A} = \rank \mx{A}^T \leq \rank \mx{B}^T = \rank \mx{B} $. 
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+<br>
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_720"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 8.7：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+    设 $\vc{x}_\mathrm{h}$ 是 $\mx{A}\vc{x}=\vc{0}$ 的通解，$\vc{x}_\mathrm{p}$ 是
+    $\mx{A}\vc{x}=\vc{y}$ 的一个特解，则 $\mx{A}\vc{x}=\vc{y}$ 的全部解为
+    
+<a id="auto_label_721"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{x}_{\mathrm{tot}} = \vc{x}_\mathrm{p} + \vc{x}_\mathrm{h}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.30)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_722" onclick="samToggleClass(this, 'Proof_no_6')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_6" class="class_section_div_visible">
+<hr class="hr_proof">
+    已知 $\mx{A}\vc{x}_\mathrm{h}=\vc{0}$ 且 $\mx{A}\vc{x}_\mathrm{p}=\vc{y}$。
+    由下式即得结论：
+    
+<a id="auto_label_723"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+        \mx{A}\vc{x}_\mathrm{p}=\vc{y} \\
+        \Longleftrightarrow \\
+        \mx{A}\vc{x}_\mathrm{p} + \vc{0}=\vc{y} \\
+        \Longleftrightarrow \\
+        \mx{A}\vc{x}_\mathrm{p} + \mx{A}\vc{x}_\mathrm{h} =\vc{y} \\
+        \Longleftrightarrow \\
+        \mx{A}(\underbrace{\vc{x}_\mathrm{p} + \vc{x}_\mathrm{h}}_{\vc{x}_{\mathrm{tot}}}) =\vc{y}.
+    \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.31)</span>
+</td></tr>
+</table>
+
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+现在已知 $\vc{x}_h$ 位于 $\mx{A}$ 的零空间中，而 $\vc{y}$ 必须位于 $\mx{A}$ 的列空间中，否则 $\mx{A}\vc{x}=\vc{y}$ 无解。
+<a href="ch08.html#fig_rank_solutions">交互式图解 8.3</a>展示了这两类解如何相互作用。
+
+<div class="figurediv">
+<a id="fig_rank_solutions"></a>
+    <canvas id="rank_solutions_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="rank_solutions_canvas_equation_0_" class="equations_each">
+    $\vc{x}_h$
+    </div>
+    <div id="rank_solutions_canvas_equation_1_" class="equations_each">
+    $\vc{x}_p$
+    </div>
+    <div id="rank_solutions_canvas_equation_2_" class="equations_each">
+    $\vc{x}_{\mathrm{tot}}$
+    </div>
+    <div class="center">
+    <label>
+        <input id="rank_solutions_canvas_slider0" type ="range"  min ="-4.75" max="4.75" step="any" value="1.0" style="width: 40%;" oninput="samSliderEvent(this, 0, 'rank_solutions_canvas')"/>
+    </label>
+    </div>
+    <div id="rank_solutions_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('rank_solutions_canvas')">后退</button>        <button onclick="samResetButtonClicked('rank_solutions_canvas')">重置</button>        <button onclick="samForwardButtonClicked('rank_solutions_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="rank_solutions_canvas_caption" class="ii_caption_box_regular">
+        <div id="rank_solutions_canvas_caption_steps">
+            <div id="rank_solutions_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 8.3：</span>
+            设有齐次方程组 $\mx{A}\vc{x}=\vc{0}$，其解记为 $\vc{x}_h$。如图所示，本例的解集是一条直线。拖动滑块改变 $\vc{x}_h$ 的位置，再点按<b>前进</b>继续。            <a href="ch08.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="rank_solutions_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 8.3：</span>
+            再设我们要求 $\mx{A}\vc{x} = \vc{y}$ 的一个特解，记作 $\vc{x}_p$；图中也显示了这个特解。            <a href="ch08.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="rank_solutions_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 8.3：</span>
+            最后显示全部解 $\vc{x}_{\mathrm{tot}} = \vc{x}_p + \vc{x}_h$。由 $\vc{x}_h$ 描述的直线经 $\vc{x}_p$ 平移后形成 $\vc{x}_{\mathrm{tot}}$，仍是一条直线。回顾：$\vc{x}_h$ 张成零空间，而 $\vc{x}_p$ 是一个特解。            <a href="ch08.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 8.3：</span>
+        设有齐次方程组 $\hid{\mx{A}\vc{x}=\vc{0}}$，其解记为 $\hid{\vc{x}_h}$。如图所示，本例的解集是一条直线。拖动滑块改变 $\hid{\vc{x}_h}$ 的位置，再点按<b>前进</b>继续。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+下述维数定理十分实用：只要知道零空间的维数或矩阵的秩，再知道矩阵的列数，就能求出另一个量。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_rank_dimension_theorem"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 8.8：</span>
+    <span class="definition_font_darker">维数定理</span>
+    <br>
+        对任意 $m\times n$ 矩阵 $\mx{A}$（即有 $n$ 列），都有
+    
+<a id="auto_label_724"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \rank(\mx{A}) + \nullity(\mx{A}) = n.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.32)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_725" onclick="samToggleClass(this, 'Proof_no_7')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_7" class="class_section_div_visible">
+<hr class="hr_proof">
+    若 $\rank(\mx{A})=n$，则矩阵满列秩；在方阵情形其行列式非零，矩阵可逆。因此 $\mx{A}\vc{x}=\vc{0}$ 只有零解，
+    即 $\nullity(\mx{A})=0$，从而 $\rank(\mx{A})+0=n$。
+    再设 $\rank(\mx{A})=r<n$。此时 $\mx{A}\vc{x}=\vc{0}$ 的解中必有 $n-r$ 个自由变量，例如<a href="ch08.html#ex_rank_null_space1">例 8.4</a>中的 $s$ 和 $t$。把它们记作 $s_1,\dots,s_{n-r}$。
+    相应地有 $n-r$ 个线性无关的零空间基向量，记作 $\vc{x}_1,\dots,\vc{x}_{n-r}$。于是解为
+    
+<a id="auto_label_726"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{x} = s_1\vc{x}_1 + \dots + s_{n-r}\vc{x}_{n-r}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.33)</span>
+</td></tr>
+</table>
+
+    因而 $\vc{x}_1,\dots,\vc{x}_{n-r}$ 构成零空间的一组基，且 $\nullity(\mx{A}) = n-r$。定理得证。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+回顾：$\nullity(\mx{A})$ 决定描述齐次方程组 $\mx{A}\vc{x}=\vc{0}$ 的解所需的参数个数；$\rank(\mx{A})$ 则刻画方程 $\mx{A}\vc{x}=\vc{y}$ 可解时，右端向量 $\vc{y}$ 所在空间的维数。这两个数之和恰好是 $\mx{A}$ 的列数 $n$。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_727"></a>
+<div class="example_box">
+    <span class="definition_font">例 8.8：</span>
+    <span class="definition_font_darker">维数定理</span>
+    <br>        在<a href="ch08.html#ex_rank_null_space1">例 8.4</a>和<a href="ch08.html#ex_rank_column_row_rank">例 8.7</a>中，
+    矩阵 $\mx{A}$ 的大小为 $4\times 5$，即 $m=4$、$n=5$。我们先得到
+    
+<a id="auto_label_728"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \nullity(\mx{A}) = 2
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.34)</span>
+</td></tr>
+</table>
+
+    随后得到
+    
+<a id="auto_label_729"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \rank(\mx{A}) = 3.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.35)</span>
+</td></tr>
+</table>
+
+    <a href="ch08.html#theo_rank_dimension_theorem" ontouchstart="samTouchDownPopup(this,'auto_label_679',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_679',4)" onmouseout="samHidePopup('auto_label_679')"onclick="samTouchClick(event)">维数定理 8.8</a>断言 $2+3=n$，其中 $n$ 为矩阵列数。这里确有 $n=5$，结论成立。
+</div>
+
+
+可把 $\mx{A}$ 看作一个变换或<i>线性映射</i>（见<a href="../ch09_linear_mappings/ch09.html#ch_lm">第 9 章</a>），而 $n$ 是 $\mx{A}$ 定义域的维数。
+这样，$\rank(\mx{A})$ 可理解为施加 $\mx{A}$ 后“保留下来”的维数，$\nullity(\mx{A})$ 则是被 $\mx{A}$“压缩掉”的维数。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_730"></a>
+<div class="example_box">
+    <span class="definition_font">例 8.9：</span>
+    <span class="definition_font_darker">再论点到平面的正交投影</span>
+    <br>        在<a href="../ch03_dotproduct/ch03.html#ex_dp_ortho_proj_onto_plane">例 3.10</a>中，把点 $P$ 投影到由法向量 $\vc{n}$ 和平面上一点 $S$ 所确定的平面；本例令 $S$ 为原点 $O$。
+    $P$ 在平面上的正交投影可表示为
+    
+<a id="auto_label_731"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        Q = P - \proj{\vc{n}}{\vc{v}},
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.36)</span>
+</td></tr>
+</table>
+
+    其中 $Q$ 为投影点，$\vc{v}=P-O$。
+    正交投影公式（<a href="../ch03_dotproduct/ch03.html#def_dp_ortho_proj" ontouchstart="samTouchDownPopup(this,'auto_label_98',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_98',4)" onmouseout="samHidePopup('auto_label_98')"onclick="samTouchClick(event)">定义 3.2</a>）为
+    $\proj{\vc{n}}{\vc{v}} =  \left((\vc{v} \cdot \vc{n})/\ln{\vc{n}}^2\right) \vc{n} $
+    因而 $Q$ 可改写为
+    
+<a id="auto_label_732"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        Q = P -  \frac{\vc{v} \cdot \vc{n}}{\vc{n} \cdot \vc{n}} \vc{n}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.37)</span>
+</td></tr>
+</table>
+
+    为使用矩阵运算，需以向量代替点。令 $\vc{q} = \overrightarrow{OQ}$，并已有
+    $\vc{v} = \overrightarrow{OP}$，于是
+    
+<a id="auto_label_733"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{q} &= \vc{v} -  \frac{\vc{v} \cdot \vc{n}}{\vc{n} \cdot \vc{n}} \vc{n} \\
+               &=
+                \frac{1}{f}
+                \begin{pmatrix}
+                    fv_x - n_x n_x v_x - n_x n_y v_y - n_x n_z v_z\\
+                    fv_y - n_y n_x v_x - n_y n_y v_y - n_y n_z v_z\\
+                    fv_z - n_z n_x v_x - n_z n_y v_y - n_z n_z v_z
+                \end{pmatrix},
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.38)</span>
+</td></tr>
+</table>
+
+    其中 $f = \ln{\vc{n}}^2 = \vc{n} \cdot \vc{n}$。有趣的是，这可表示为矩阵与向量之积：
+    
+<a id="auto_label_734"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+        \vc{q} &=
+            \underbrace{
+                \frac{1}{f}
+                \begin{pmatrix}
+                    f - n_x^2  & - n_x n_y & - n_x n_z \\
+                    - n_y n_x  & f - n_y^2 & - n_y n_z \\
+                    - n_z n_x & - n_z n_y & f - n_z^2
+                \end{pmatrix}
+             }_{\mx{A}}
+            \underbrace{
+                \begin{pmatrix}
+                    v_x \\
+                    v_y \\
+                    v_z
+                \end{pmatrix}
+            }_{\vc{v}}
+            = \mx{A}\vc{v}.
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.39)</span>
+</td></tr>
+</table>
+
+    输入是 $\R^3$ 中的三维向量，所以定义域维数为 3。
+    只有平面内的向量被“保留下来”，故立即得到 $\rank(\mx{A})=2$；又因压缩掉一个维数，故 $\nullity(\mx{A})=1$。
+    <br><br>
+    
+<div class="figurediv">
+<a id="fig_rank_ortho_plane_projection3D"></a>
+    <canvas id="ortho_projection3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="ortho_projection3D_canvas_equation_0_" class="equations_each">
+    $P$
+    </div>
+    <div id="ortho_projection3D_canvas_equation_1_" class="equations_each">
+    $O$
+    </div>
+    <div id="ortho_projection3D_canvas_equation_2_" class="equations_each">
+    $\vc{n}$
+    </div>
+    <div id="ortho_projection3D_canvas_equation_3_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="ortho_projection3D_canvas_equation_4_" class="equations_each">
+    $\proj{\vc{n}}{\vc{v}}$
+    </div>
+    <div id="ortho_projection3D_canvas_equation_5_" class="equations_each">
+    $-\proj{\vc{n}}{\vc{v}}$
+    </div>
+    <div id="ortho_projection3D_canvas_equation_6_" class="equations_each">
+    $Q$
+    </div>
+    <div id="ortho_projection3D_canvas_equation_7_" class="equations_each">
+    $\vc{q}$
+    </div>
+    <div id="ortho_projection3D_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('ortho_projection3D_canvas')">后退</button>        <button onclick="samResetButtonClicked('ortho_projection3D_canvas')">重置</button>        <button onclick="samForwardButtonClicked('ortho_projection3D_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="ortho_projection3D_canvas_caption" class="ii_caption_box_regular">
+        <div id="ortho_projection3D_canvas_caption_steps">
+            <div id="ortho_projection3D_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 8.4：</span>
+            本图展示点 $P$（灰色圆点）如何正交投影到由法向量 $\vc{n}$ 和原点 $O$ 确定的平面上。图中可拖动点 $P$。点按<b>前进</b>开始。            <a href="ch08.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="ortho_projection3D_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 8.4：</span>
+            首先作从 $O$ 指向点 $P$ 的向量，即 $\vc{v}=P-O$。            <a href="ch08.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="ortho_projection3D_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 8.4：</span>
+            再把向量 $\vc{v}=P-O$ 投影到法向量 $\vc{n}$ 上，得到 $\proj{\vc{n}}{\vc{v}}$。            <a href="ch08.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="ortho_projection3D_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 8.4：</span>
+            从 $\vc{v}$ 中减去投影向量 $\proj{\vc{n}}{\vc{v}}$，便得到平面内的一点。下一步将显示此点，请点按<b>前进</b>。            <a href="ch08.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="ortho_projection3D_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 8.4：</span>
+            最后，点 $P$ 已正交投影到平面上，投影点 $Q$ 以红色圆点表示，于是 $\vc{q}=Q-O$。上面推导出的矩阵 $\mx{A}$ 可直接按 $\vc{q}=\mx{A}\vc{v}$ 计算 $\vc{q}$。输入向量 $\vc{v}\in\R^3$ 是三维的，但投影向量 $\vc{q}$ 始终位于浅蓝色平面内，全部 $\vc{q}$ 构成二维空间，故 $\rank(\mx{A})=2$。该变换压缩掉一个维数，所以 $\nullity(\mx{A})=1$。            <a href="ch08.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 8.4：</span>
+        最后，点 $\hid{P}$ 已正交投影到平面上，投影点 $\hid{Q}$ 以红色圆点表示，于是 $\hid{\vc{q}=Q-O}$。矩阵 $\hid{\mx{A}}$ 可按 $\hid{\vc{q}=\mx{A}\vc{v}}$ 直接计算 $\hid{\vc{q}}$。输入向量 $\hid{\vc{v}\in\R^3}$ 是三维的，但投影向量 $\hid{\vc{q}}$ 始终位于浅蓝色平面内，故 $\hid{\rank(\mx{A})=2}$。该变换压缩掉一个维数，所以 $\hid{\nullity(\mx{A})=1}$。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+    下面考察 $\mx{A}$ 的零空间。由<a href="ch08.html#sec_rank_null_space">第 8.2 节</a>可知，对 $\mx{A}\vc{x}=\vc{0}$ 实施高斯消元即可求得零度。不失一般性，
+    设 $\vc{n}=(0,0,1)$，即 $f=1$，且 $S=O=(0,0,0)$。得到
+    
+<a id="auto_label_735"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \left(
+            \begin{array}{rrr|r}
+                1  & 0 & 0 & 0 \\
+                0  & 1 & 0 & 0 \\
+                0  & 0 & 0 & 0
+            \end{array}
+        \right),
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.40)</span>
+</td></tr>
+</table>
+
+    结果已是行阶梯形；末行全为零，故 $\rank(\mx{A})=2$。
+    令 $p_z=t$（$t\in\R$），不影响前两行，因而零空间由 $(0,0,t)$ 张成，即 $\nullity(\mx{A})=1$。
+    这很合理：法向量为 $\vc{n}=(0,0,1)$，所有向量都被 $\mx{A}$ 压缩到平面 $z=0$ 上。
+    列空间的基向量是第一、第二个列向量，即
+    
+<a id="auto_label_736"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+        \vc{b}_1 =
+        \begin{pmatrix}
+            1\\
+            0\\
+            0
+        \end{pmatrix}
+        \ \ \ \mathrm{以及}\ \ \
+        \vc{b}_2 =
+        \begin{pmatrix}
+            0\\
+            1\\
+            0
+        \end{pmatrix}.
+    \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.41)</span>
+</td></tr>
+</table>
+
+    因此，列空间由下列所有向量构成：
+    
+<a id="auto_label_737"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{q} = u\vc{b}_1 + v\vc{b}_2 =
+        \begin{pmatrix}
+            u\\
+            v\\
+            0
+        \end{pmatrix},
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.42)</span>
+</td></tr>
+</table>
+
+    其中 $u,v\in\R$，这也说明 $\rank(\mx{A})=2$。
+    最后，<a href="ch08.html#theo_rank_dimension_theorem" ontouchstart="samTouchDownPopup(this,'auto_label_679',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_679',4)" onmouseout="samHidePopup('auto_label_679')"onclick="samTouchClick(event)">定理 8.8</a>断言 $\rank(\mx{A})+\nullity(\mx{A})=n$；本例中 $2+1=3$，确实成立。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_738"></a>
+<div class="example_box">
+    <span class="definition_font">例 8.10：</span>
+    <span class="definition_font_darker"></span>
+    <br>    本例继续说明如何计算秩、零度等。先给出 $4\times 6$ 矩阵
+    
+<a id="auto_label_739"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \mx{A}=
+        \left(
+            \begin{array}{rrrrrr}
+                1 & 1 &  1 & 1 &  1 &  1  \\
+                1 & 1 &  1 & 0 &  1 &  0 \\
+                1 & 1 & -1 & 0 & -1 &  2 \\
+                1 & 1 &  1 & 0 &  1 &  2 \\
+            \end{array}
+        \right).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.43)</span>
+</td></tr>
+</table>
+
+    对矩阵实施高斯消元，将其化为行阶梯形。
+    首先，分别用第 2、3、4 行减去第 1 行，得到
+    
+<a id="auto_label_740"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \left(
+            \begin{array}{rrrrrr}
+                1 & 1 &  1 & 1 &  1 &  1  \\
+                0 & 0 &  0 & 1 &  0 &  1 \\
+                0 & 0 &  2 & 1 &  2 &  -1 \\
+                0 & 0 &  0 & 1 &  0 &  -1 \\
+            \end{array}
+        \right).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.44)</span>
+</td></tr>
+</table>
+
+    再用第 4 行减去第 2 行，并把结果置于第 4 行，得到
+    
+<a id="auto_label_741"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \left(
+            \begin{array}{rrrrrr}
+                1 & 1 &  1 & 1 &  1 &  1  \\
+                0 & 0 &  0 & 1 &  0 &  1 \\
+                0 & 0 &  2 & 1 &  2 &  -1 \\
+                0 & 0 &  0 & 0 &  0 &  2 \\
+            \end{array}
+        \right).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.45)</span>
+</td></tr>
+</table>
+
+    最后交换第 2、3 行，得到行阶梯形矩阵
+    
+<a id="auto_label_742"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \mx{R}=
+        \left(
+            \begin{array}{rrrrrr}
+                1 & 1 &  1 & 1 &  1 &  1  \\
+                0 & 0 &  2 & 1 &  2 &  -1 \\
+                0 & 0 &  0 & 1 &  0 &  1 \\
+                0 & 0 &  0 & 0 &  0 &  2 \\
+            \end{array}
+        \right),
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.46)</span>
+</td></tr>
+</table>
+
+    现在将其用于 $\mx{R}\vc{x}=\vc{0}$。由末行立即得到 $2x_6=0$，即 $x_6=0$。
+    由第 3 行得 $x_4+x_6=0$，故 $x_4=0$。
+    第 2 行给出 $2x_3+2x_5=0$，即 $x_3+x_5=0$。令 $x_5=t$，则 $x_3=-t$。
+    首行给出 $x_1+x_2+x_3+x_4+x_5+x_6=x_1+x_2=0$。令 $x_2=s$，则 $x_1=-s$。
+    因而齐次方程组 $\mx{A}\vc{x}=\vc{0}$ 的解为
+    
+<a id="auto_label_743"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{x}_h=
+        \left(
+            \begin{array}{r}
+                -s \\
+                 s \\
+                -t \\
+                 0 \\
+                 t \\
+                 0
+            \end{array}
+        \right)
+        =
+        s
+        \underbrace{
+        \left(
+            \begin{array}{r}
+                -1 \\
+                 1 \\
+                 0 \\
+                 0 \\
+                 0 \\
+                 0
+            \end{array}
+        \right)}_{\vc{z}^1}
+        +
+        t
+        \underbrace{
+        \left(
+            \begin{array}{r}
+                 0 \\
+                 0 \\
+                -1 \\
+                 0 \\
+                 1 \\
+                 0
+            \end{array}
+        \right)}_{\vc{z}^2}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.47)</span>
+</td></tr>
+</table>
+
+    表达式中有两个参数 $s,t$，故 $\nullity(\mx{A})=2$；零空间基向量为 $\vc{z}^1$ 与 $\vc{z}^2$。
+    由于 $n=6$，故 $\rank(\mx{A})=6-2=4$。
+    $\mx{R}$ 的四个行向量张成行空间；$\mx{A}$ 的四个行向量也张成同一行空间，因为高斯消元不改变行空间。
+    在 $\mx{R}$ 中，各行首个非零元素分别位于第 1、3、4、6 列，因此 $\mx{A}$ 的第 1、3、4、6 个列向量张成其列空间。
+    注意 $\mx{A}\vc{z}^1=\vc{0}$ 且 $\mx{A}\vc{z}^2=\vc{0}$（可自行做矩阵与向量乘法验证）。
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="auto_label_685" onclick="samToggleClass(this, 'Chapter8_Section8.4')" style="background:#ffffff;">
+8.4 秩与行列式</a>
+</div>
+<div id="Chapter8_Section8.4" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+<a href="../ch07_determinants/ch07.html#ch_dt">第 7 章</a>介绍了方阵行列式的多种计算方法。利用子式（见<a href="../ch07_determinants/ch07.html#def_det_minor" ontouchstart="samTouchDownPopup(this,'auto_label_680',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_680',4)" onmouseout="samHidePopup('auto_label_680')"onclick="samTouchClick(event)">定义 7.8</a>），也可求矩阵的秩，如下述定理所示。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_rank_rank_by_determinant"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 8.9：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+    $m\times n$ 矩阵 $\mx{A}$ 的秩，是使某个 $r\times r$ 子式非零的最大整数 $r$。
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_744" onclick="samToggleClass(this, 'Proof_no_8')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_8" class="class_section_div_visible">
+<hr class="hr_proof">
+    证明分两部分：先证矩阵的秩至少为 $r$，再证至多为 $r$。
+    <br>
+    $i)$
+    设 $\mx{S}$ 是一个行列式 $d=|\mx{S}|\neq0$ 的 $r\times r$ 子矩阵。它由 $\mx{A}$ 删去 $m-r$ 行和 $n-r$ 列得到。
+    取 $\mx{A}$ 中未删去的 $r$ 行组成矩阵 $\mx{B}$，则 $\mx{S}$ 包含在 $\mx{B}$ 中。因 $d\neq0$，$\mx{S}$ 的 $r$ 个列向量线性无关，故 $\mx{B}$ 至少有 $r$ 个线性无关列，秩至少为 $r$。
+    而 $\mx{B}$ 只有 $r$ 行，故其秩恰为 $r$，其 $r$ 个行向量线性无关。于是 $\mx{A}$ 也至少有 $r$ 个线性无关行，即 $\rank(\mx{A})\ge r$。
+    <br>
+    $ii)$
+    再证 $\rank(\mx{A})\le r$。设 $\mx{A}$ 有 $t$ 个线性无关行，以这些行组成矩阵 $\mx{C}$，则 $\rank(\mx{C})=t$，故 $\mx{C}$ 也有 $t$ 个线性无关列。
+    保留这些列、删去其余列，得到一个 $t\times t$ 矩阵。其列线性无关，故行列式非零；这个行列式也是 $\mx{A}$ 的一个 $t\times t$ 子式。
+    由 $r$ 的最大性，必有 $t\le r$，即 $\rank(\mx{A})\le r$。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+由<a href="ch08.html#theo_rank_rank_by_determinant" ontouchstart="samTouchDownPopup(this,'auto_label_681',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_681',4)" onmouseout="samHidePopup('auto_label_681')"onclick="samTouchClick(event)">定理 8.9</a>与<a href="../ch07_determinants/ch07.html#theo_dt_inverse_adjoint" ontouchstart="samTouchDownPopup(this,'auto_label_551',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_551',4)" onmouseout="samHidePopup('auto_label_551')"onclick="samTouchClick(event)">定理 7.8</a>可知，$n\times n$ 方阵 $\mx{A}$ 可逆的必要条件是 $\rank(\mx{A})=n$。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_745"></a>
+<div class="example_box">
+    <span class="definition_font">例 8.11：</span>
+    <span class="definition_font_darker"></span>
+    <br>    计算下列 $4\times 4$ 矩阵的秩：
+    
+<a id="auto_label_746"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \mx{A} =
+        \left(
+        \begin{array}{rrrr}
+            1 &  1 &  1 &  0  \\
+            1 &  0 &  1 &  1  \\
+            0 &  2 &  1 & -2  \\
+            1 &  2 &  2 & -1  \\
+        \end{array}
+        \right).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.48)</span>
+</td></tr>
+</table>
+
+    $\mx{A}$ 的行列式为零（留作练习），故其秩小于 4。
+    再计算一个 $3\times 3$ 子式，例如
+    
+<a id="auto_label_747"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        D_{11} =
+        \left|
+        \begin{array}{rrr}
+            0 &  1 &  1   \\
+            2 &  1 & -2  \\
+            2 &  2 & -1  \\
+        \end{array}
+        \right| = 0,
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.49)</span>
+</td></tr>
+</table>
+
+    $D_{11}=0$ 尚不能得出新结论；事实上 $D_{12}=D_{13}=D_{14}=0$。
+    继续删去第 2 行和第 1 列，得到
+    
+<a id="auto_label_748"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        D_{21} =
+        \left|
+        \begin{array}{rrr}
+            1 &  1 &  0   \\
+            2 &  1 & -2  \\
+            2 &  2 & -1  \\
+        \end{array}
+        \right| = 1,
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.50)</span>
+</td></tr>
+</table>
+
+    至少有一个 $3\times 3$ 子式非零（这里 $D_{21}\neq0$），而唯一的 $4\times4$ 子式即原行列式为零。由<a href="ch08.html#theo_rank_rank_by_determinant" ontouchstart="samTouchDownPopup(this,'auto_label_681',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_681',4)" onmouseout="samHidePopup('auto_label_681')"onclick="samTouchClick(event)">定理 8.9</a>，$\rank(\mx{A})=3$。
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="auto_label_686" onclick="samToggleClass(this, 'Chapter8_Section8.5')" style="background:#ffffff;">
+8.5 导论示例再探</a>
+</div>
+<div id="Chapter8_Section8.5" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_749"></a>
+<div class="example_box">
+    <span class="definition_font">例 8.12：</span>
+    <span class="definition_font_darker">由声音恢复结构问题</span>
+    <br>    
+在<a href="ch08.html#fig_rank_teaser">交互式图解 8.2</a>中，我们研究了如何从测得的声音同时确定声源位置与麦克风位置。在实际问题中，信号处理可得到所谓的到达时间差测量。为简化叙述，这里考察同一问题的“到达时间”版本。
+<br><br>
+本例有 $m=8$ 个麦克风。令列向量 $\vc{r}_i$（$i=1,\dots,m$）表示这些麦克风的三维位置。再从录音中选取 $n$ 个时刻，令 $\vc{s}_j$（$j=1,\dots,n$）表示各时刻声源发声位置的三维坐标。
+设测得第 $j$ 次发声到达第 $i$ 个麦克风的传播时间 $t_{ij}$。乘以声速 $v$，便得到距离
+
+<a id="eq_rank_structure_from_sound1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+d_{ij} = v t_{ij}   = {\ln{\mathbf{r}_i - \mathbf{s}_j}}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.51)</span>
+</td></tr>
+</table>
+
+问题变为：由距离测量值 $d_{ij}$ 同时求出 $\vc{r}_i$ 与 $\vc{s}_j$。
+<br><br>
+将测量方程<a href="ch08.html#eq_rank_structure_from_sound1" ontouchstart="samTouchDownPopup(this,'auto_label_682',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_682',3)" onmouseout="samHidePopup('auto_label_682')"onclick="samTouchClick(event)">式（8.51）</a>两边平方，
+
+<a id="auto_label_750"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+	d_{ij}^2= ( \mathbf{r}_{i} - \mathbf{s}_{j} )^T ( \mathbf{r}_{i} - \mathbf{s}_{j} )  = \mathbf{r}_{i}^T\mathbf{r}_{i} + \mathbf{s}_{j} ^T\mathbf{s}_{j}  - 2 \mathbf{r}_{i}^T \mathbf{s}_{j}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.52)</span>
+</td></tr>
+</table>
+
+得到关于未知量的 $mn$ 个多项式方程。
+<br><br>
+定义压缩矩阵 $\mathbf{B}$ 为
+
+<a id="eq_def_compaction"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mathbf{B}=
+\begin{pmatrix}
+\frac{d_{22}^2 - d_{21}^2 - d_{12}^2 + d_{11}^2}{-2} &\dots& \frac{d_{2n}^2 - d_{21}^2 - d_{1n}^2 + d_{11}^2}{-2} \\
+\vdots &\ddots& \vdots \\
+\frac{d_{m2}^2 - d_{21}^2 - d_{12}^2 + d_{11}^2}{-2} &\dots& \frac{d_{2n}^2 - d_{21}^2 - d_{1n}^2 + d_{11}^2}{-2}
+\end{pmatrix}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.53)</span>
+</td></tr>
+</table>
+
+下面将说明 $\mathbf{B}$ 的秩至多为 3。
+<br><br>
+令
+
+<a id="auto_label_751"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mathbf{q}_i = \left[ \begin{matrix} (\mathbf{r}_{i} - \mathbf{r}_1) \end{matrix} \right]
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.54)</span>
+</td></tr>
+</table>
+
+以及
+
+<a id="auto_label_752"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mathbf{t}_j = \left[ \begin{matrix} (  \mathbf{s}_{j} - \mathbf{s}_1) \end{matrix} \right]
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.55)</span>
+</td></tr>
+</table>
+
+分别表示其余接收位置相对于第一个接收位置、其余发声位置相对于第一个发声位置的向量。
+把它们分别作为矩阵 $\mathbf{R}$ 与 $\mathbf{S}$ 的列向量，于是
+
+<a id="auto_label_753"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mathbf{R}= \left[ \begin{matrix} \mathbf{q}_2 \ldots \mathbf{q}_m \end{matrix} \right]
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.56)</span>
+</td></tr>
+</table>
+
+且
+
+<a id="auto_label_754"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mathbf{S}= \left[ \begin{matrix} \mathbf{t}_2 \ldots \mathbf{t}_n \end{matrix} \right] .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.57)</span>
+</td></tr>
+</table>
+
+这样，大小为 $(m-1)\times(n-1)$ 的压缩矩阵约束可写成
+
+<a id="eq_compaction"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mathbf{B} = \mathbf{R}^\T \mathbf{S},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(8.58)</span>
+</td></tr>
+</table>
+
+矩阵 $\mathbf{R}^\T$ 只有三列，故其秩至多为 3；同样，$\mathbf{S}$ 只有三行，故其秩也至多为 3。
+由<a href="ch08.html#theo_rank_of_product" ontouchstart="samTouchDownPopup(this,'auto_label_683',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_683',4)" onmouseout="samHidePopup('auto_label_683')"onclick="samTouchClick(event)">定理 8.6</a>，乘积 $\mathbf{B}=\mathbf{R}^\T\mathbf{S}$ 的秩不大于任一因子的秩。因此 $\mathbf{B}$ 的秩至多为 3。
+</div>
+
+
+<br>
+上一例说明，由测量值构造的矩阵 $\mathbf{B}$ 与待求参数满足 $\mathbf{B}=\mathbf{R}^\T\mathbf{S}$。那么，如何由 $\mathbf{B}$ 求出 $\mathbf{R}$ 与 $\mathbf{S}$？换言之，如何把 $\mathbf{B}$ 分解成两个因子之积？这属于矩阵分解的范畴，在许多应用中非常有用，但已超出本书范围。
+</div>
+
+<div id="popupterm_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_basis')">
+<b>术语提示：</b><br>
+    基是向量空间中一组线性无关且张成整个空间的向量。
+    若基为 $\{\vc{e}_1,\vc{e}_2,\vc{e}_3\}$，则空间中的任意向量 $\vc{v}$ 都可由三个数 $(x,y,z)$ 表示，使得 $\vc{v} = x\vc{e}_1 +y\vc{e}_2 +z\vc{e}_3$。基常常省略不写，此时可记作 $\vc{v} = (x,y,z)$。为了区分不同向量的分量，也可记作 $\vc{v}=(v_x,v_y,v_z)$、$\vc{u}=(u_x,u_y,u_z)$。
+</div>
+<div id="popupterm_column_space" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_column_space')">
+<b>术语提示：</b><br>
+    设 $\mx{A}= \left(\vc{a}_{,1} \vc{a}_{,2} \dots \vc{a}_{,n}\right)$ 为 $m\times n$ 矩阵。
+    $\mx{A}$ 的<i>列空间</i>是其列向量 $\vc{a}_{,i}$ 的所有线性组合所构成的集合。
+</div>
+<div id="popupterm_column_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_column_vector')">
+<b>术语提示：</b><br>
+$n$ 维列向量 $\vc{v}$ 相对于一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>表示，由 $n$ 个标量排成一列。
+向量元素有时记作 $v_1$、$v_2$、……、$v_n$。对于二维和三维向量，有时也用 $v_x$、$v_y$、$v_z$。
+记法为
+
+<a id="auto_label_1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \underbrace{
+    \vc{u} =
+    \begin{pmatrix}
+        u_x
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        u_1
+    \end{pmatrix}}_{\text{一维向量}},
+    \spc\spc
+    \underbrace{
+    \vc{v} =
+    \begin{pmatrix}
+        v_x \\
+        v_y
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        v_1 \\
+        v_2
+    \end{pmatrix}}_{\text{二维向量}},
+            \spc\spc
+    \underbrace{
+    \vc{w} =
+    \begin{pmatrix}
+        w_x \\
+        w_y \\
+        w_z
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        w_1 \\
+        w_2 \\
+        w_3
+    \end{pmatrix}}_{\text{三维向量}},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+其中 $\vc{u} = u_x \vc{e}_1$，$\vc{v} = v_x \vc{e}_1 + v_y \vc{e}_2$，
+$\vc{w} = w_x \vc{e}_1 + w_y \vc{e}_2 + w_z \vc{e}_3$。注意，$\vc{e}_i$ 是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量。
+<br>
+正文中也使用简写 $\vc{w} = \bigl(w_1,w_2,w_3\bigr)$，含义与上式相同（注意各向量元素之间有逗号）。行向量的各元素之间则不加逗号。
+</div>
+<div id="popupterm_domain" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_domain')">
+<b>术语提示：</b><br>
+    映射 $F$ 是记作 $F: N  \rightarrow M$ 的规则，它把集合 $N$ 中的每个元素对应到集合 $M$ 中的一个元素。这里 $N$ 称为<i>定义域</i>。
+</div>
+<div id="popupterm_gaussian_elimination" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_gaussian_elimination')">
+<b>术语提示：</b><br>
+高斯消元法通过逐行消去未知量，把线性方程组化为阶梯形；随后通过回代求出主元变量，并在存在自由变量时用它们表示通解。
+</div>
+<div id="popupterm_homogeneous" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_homogeneous')">
+<b>术语提示：</b><br>
+满足 $\mx{A}\vc{x}=\vc{0}$ 的方程组称为齐次方程组。
+</div>
+<div id="popupterm_line" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_line')">
+<b>术语提示：</b><br>
+    在参数形式下，直线由起点 $S$、方向向量 $\vc{d}$ 和标量参数 $t$ 定义。直线上的任意点都可由直线方程
+    $P(t) = S + t\vc{d}$ 得到。这种表示适用于任意维数。
+    <br>
+    在隐式形式下，直线由一点 $S$ 和法向量 $\vc{n}$ 定义。对直线上的任意点 $P$，都有 $\vc{n}\cdot (P-S) = 0$。这种表示只适用于二维空间。
+</div>
+<div id="popupterm_linear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear')">
+<b>术语提示：</b><br>
+“线性”表示有关对象与运算保持加法和数乘结构。映射 $F$ 是线性的，当且仅当 $F(\vc{u}+\vc{v})=F(\vc{u})+F(\vc{v})$ 且 $F(k\vc{v})=kF(\vc{v})$。线性方程组只含未知量的一次项与常数项。
+</div>
+<div id="popupterm_linear_combination" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear_combination')">
+<b>术语提示：</b><br>
+    若向量 $\vc{u}$ 可表示为 $\vc{u}=k_1\vc{v}_1+k_2\vc{v}_2+\dots+k_n\vc{v}_n$，则称 $\vc{u}$ 是向量 $\vc{v}_1,\dots,\vc{v}_n$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>组合。
+</div>
+<div id="popupterm_linear_dependence" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear_dependence')">
+<b>术语提示：</b><br>
+    若方程
+    
+<a id="auto_label_4"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        k_1\vc{v}_1 + k_2 \vc{v}_2 + \dots + k_n \vc{v}_n = \vc{0},
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+    <i>仅有</i>一个解 $k_1=k_2=\dots=k_n=0$，则称向量组 $\vc{v}_1,\dots,\vc{v}_n$ 线性无关。若至少还存在一个其他解，则称该向量组线性相关。
+</div>
+<div id="popupterm_linear_mapping" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear_mapping')">
+<b>术语提示：</b><br>
+    若映射 $F$ 满足下列条件，则称其为线性映射：
+    
+<a id="auto_label_5"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \begin{cases}
+        F( \vc{x}' + \vc{x}'') = F(\vc{x}') + F(\vc{x}''), \\
+        F( \lambda \vc{x} ) = \lambda F(\vc{x}). \\
+       \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+</div>
+<div id="popupterm_minor" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_minor')">
+<b>术语提示：</b><br>
+     设 $\mx{A}$ 为 $n \times n$ 矩阵。从 $\mx{A}$ 中删去第 $i$ 行和第 $j$ 列后得到一个 $(n-1) \times (n-1)$ 矩阵，其行列式称为余子式，记作 $D_{ij}$。
+</div>
+<div id="popupterm_normal" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_normal')">
+<b>术语提示：</b><br>
+法向量 $\vc{n}$ 是二维直线和三维平面隐式形式的一部分。平面方程为
+
+<a id="auto_label_8"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{n}\cdot (P-S)=0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+其中 $\vc{n}$ 与平面正交，$P$ 是平面上任意一点，$S$ 是平面上的已知点。
+类似地，直线可写成 $\vc{n}\cdot (P-S)=0$，其中 $\vc{n}$ 与直线正交，$P$ 是直线上任意一点，$S$ 是直线上的一个特定点。平面也可写成 $ax+by+cz+d=0$，直线则可写成 $ax+by+c=0$。
+</div>
+<div id="popupterm_nullity" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_nullity')">
+<b>术语提示：</b><br>
+    若 $\mx{A}$ 是 $m\times n$ 矩阵，则 $\mx{A}\vc{x}=\vc{0}$ 的全部解所构成的集合称为 $\mx{A}$ 的<i>零空间</i>。
+    零空间的维数记作 $\nullity(\mx{A})$。
+    解可写成 $\vc{x}(t_1,\dots,t_k)=t_1\vc{p}_1+\dots+t_k\vc{p}_k$，
+    其中 $k$ 是零空间维数，向量 $\vc{p}_i$ 构成零空间的一组<i>基向量</i>。
+</div>
+<div id="popupterm_orthogonal_projection" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_orthogonal_projection')">
+<b>术语提示：</b><br>
+直观地说，正交投影把向量分解为沿投影方向的分量和与该方向正交的分量。
+<br>
+严格地说，若 $\vc{v}$ 为非零向量，则 $\vc{u}$ 在 $\vc{v}$ 上的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthogonal',2)" onmouseout="samHidePopup('popupterm_orthogonal')" onclick="void(0)">正交</span>投影记作 $\proj{\vc{v}}{\vc{u}}$，定义为
+
+<a id="auto_label_9"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \proj{\vc{v}}{\vc{u}} = \frac{\vc{u} \cdot \vc{v}}{ \ln{\vc{v}}^2 } \vc{v}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+    残差 $\vc{u}-\proj{\vc{v}}{\vc{u}}$ 与 $\vc{v}$ 正交。若 $\ln{\vc{v}}=1$，即 $\vc{v}$ 已<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>，投影公式可简化为
+    $\proj{\vc{v}}{\vc{u}} = (\vc{u} \cdot \vc{v})\vc{v}$。
+</div>
+<div id="popupterm_plane" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_plane')">
+<b>术语提示：</b><br>
+在参数形式（也称显式形式）下，平面方程为 $P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2$，
+其中 $S$ 是平面内一点，$\vc{d}_1$ 和 $\vc{d}_2$ 是平面内两个不平行的非零向量。改变参数 $t_1$ 和 $t_2$，可到达平面上的任意点 $P(t_1,t_2)$。
+<br>
+在隐式形式下，平面方程为 $\vc{n}\cdot(P-S)=0$，其中 $\vc{n}$ 是平面的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>，$S$ 是平面内一点。当且仅当点 $P$ 位于该平面内时，等式左边等于 $0$。
+</div>
+<div id="popupterm_rank" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_rank')">
+<b>术语提示：</b><br>
+    矩阵 $\mx{A}$ 的<i>行秩</i>是其线性无关行向量的最大个数，记作 $\rowrank(\mx{A})$；<i>列秩</i>是其线性无关列向量的最大个数，记作 $\colrank(\mx{A})$。
+    可证明 $\rowrank(\mx{A})=\colrank(\mx{A})$，故统一记作 $\rank(\mx{A})$。并且 $\rank(\mx{A})=\rank(\mx{A}^{\T})$。
+</div>
+<div id="popupterm_row_echelon_form" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_row_echelon_form')">
+<b>术语提示：</b><br>
+    若矩阵 $\mx{A}$ 的全零行均置于底部，且各非零行首个非零元素的位置随行号增加而严格右移，则称 $\mx{A}$ 为<i>行阶梯形</i>。
+    <br><br>
+    持续实施高斯消元直至不能再消元，便可得到行阶梯形矩阵。它具有类似三角矩阵的结构，例如
+    
+<a id="auto_label_11"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \left(
+        \begin{array}{rrrrr}
+            5 & 2 &  1 & -5 &  2 \\
+            0 & 2 & -5 &  1 &  0 \\
+            0 & 0 &  0 &  3 & -1 \\
+            0 & 0 &  0 &  0 &  0 \\
+        \end{array}
+    \right).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+    因此，这类矩阵有时也称为 $\mx{A}$ 的“阶梯等价”矩阵。
+</div>
+<div id="popupterm_row_space" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_row_space')">
+<b>术语提示：</b><br>
+    设 $\mx{A}= \left(\begin{array}{c}  \vc{a}_{1,}^\T\\ \vc{a}_{2,}^\T\\ \vdots \\\vc{a}_{m,}^T \end{array}\right)$ 为 $m\times n$ 矩阵。
+    $\mx{A}$ 的<i>行空间</i>是其行向量 $\vc{a}_{i,}^\T$ 的所有线性组合所构成的集合。
+</div>
+<div id="popupterm_row_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_row_vector')">
+<b>术语提示：</b><br>
+行向量是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>转置后得到的向量，原来的一列变为一行。
+本书默认向量为列向量。因此，对列向量 $\vc{v}$ 作转置，即得行向量 $\vc{v}^\T$。
+所以行向量写作 $\vc{v}^\T = \bigl(v_1\ \ v_2 \ \ v_3\bigr)$，注意各向量元素之间的空格。
+与之相对，列向量写作
+$\vc{w} =    \begin{pmatrix}        w_1 \\        w_2 \\        w_3    \end{pmatrix}$.
+</div>
+<div id="popupterm_triangular" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_triangular')">
+<b>术语提示：</b><br>
+    对含 $n$ 个方程和 $n$ 个未知量 $x_1,\dots,x_n$ 的线性方程组，若第 $i$ 个方程只含 $x_i,\dots,x_n$，则称其为三角形方程组。
+</div>
+<div id="popupterm_zero_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_zero_vector')">
+<b>术语提示：</b><br>
+    零向量 $\vc{0}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $0$。给定一点 $P$，可写成 $\vc{0}=\overrightarrow{PP}$。
+ </div>
+
+<br><br>
+<div>
+    <table style="width:100%">
+    <tr>
+        <td align="left">
+            <a href="../ch07_determinants/ch07.html">第 7 章：行列式（上一章）</a>   <!-- prev chapter -->
+        </td>
+        <td align="right">
+            <a href="../ch09_linear_mappings/ch09.html">第 9 章：线性映射（下一章）</a>   <!-- next chapter -->
+        </td>
+    </tr>
+    </table>
+</div>
+<div class="center"><img border="0" src="../images/endofchapter_gray.png"></div>
+</div>
+</body>
+</html>

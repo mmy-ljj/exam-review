@@ -1,0 +1,3347 @@
+<html lang="zh-CN"><head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <!--<meta name="viewport"/>-->
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=1"/>-->
+    <title>第 7 章：行列式（沉浸式线性代数）</title>
+    <!-- load our own css files -->
+    <link rel="stylesheet" href="../css/la.css" type="text/css" />
+    <!-- set up MathJax -->
+    <script type="text/x-mathjax-config">
+    MathJax.Hub.Config(
+    {
+        menuSettings: { locale: "zh-hans" },
+        tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+        TeX:
+        {
+            Macros:
+            {
+                vc:     ["\\mathbf{#1}",1],
+                pvec:   ["\\overrightarrow{#1}",1],
+                mx:     ["\\mathbf{#1}",1],
+                invmx:  ["\\mathbf{#1}^{-1}",1],
+                inv:    ["{#1}^{-1}",1],
+                det:    ["\\operatorname{det}",0],
+                adj:    ["\\operatorname{adj}",0],
+                rank:   ["\\operatorname{rank}",0],
+                colrank:["\\operatorname{colrank}",0],
+                rowrank:["\\operatorname{rowrank}",0],
+                nullity:   ["\\operatorname{nullity}",0],
+                ln:     ["\\|#1\\|",1],
+                T:      ["\\mathrm{T}",0],
+                R:      ["\\mathbb{R}",0],
+                abs:    ["|#1|",1],
+                proj:   ["\\mathcal{P}_{#1}#2",2],
+                hid:    ["\\class{hidden}{#1}",1],
+                bs:     ["\\!\\!\\!\\!\\!\\!"],
+                bstwo:  ["\\!\\!"],
+                bstre:  ["\\!\\!\\!"],
+                bsfyra: ["\\!\\!\\!\\!"],
+                bsfem:  ["\\!\\!\\!\\!\\!"],
+                bfm:    ["\\!\\!\\!\\!\\!"],
+                spc:    ["\\,\\,\\,\\,"],
+                tr:     ["\\mathrm{tr}"],
+            }
+        }
+    });
+    MathJax.Hub.Config(
+    {
+        "HTML-CSS": {availableFonts: ["TeX"]},
+        MMLorHTML: {prefer: "HTML"},
+        extensions: ["TeX/color.js", "TeX/cancel.js"],
+    });
+    MathJax.Hub.Register.StartupHook("End",function ()
+    {
+        gHasLoaded--;
+        if(gHasLoaded <= 0) document.getElementById("loading_div").style.display = "none";
+        console.log("MathJax has loaded....ok");
+        samResizeAllCanvases(false);
+    });
+    </script>
+    <script type="text/javascript" src="../../mathjax/MathJax.js?config=TeX-AMS-MML_SVG-full"> </script>
+    <script src="../javascript/samtimer.js"></script>
+    <script src="../javascript/samdraw.js"></script>
+    <script src="../javascript/samcamera.js"></script>
+    <script src="../javascript/samillustration3d.js"></script>
+    <script src="../javascript/samillustration3d_helper2d.js"></script>
+    <script src="../javascript/samillustration3d_helper3d.js"></script>
+    <script src="../javascript/samobject.js"></script>
+    <script src="../javascript/samhelper.js"></script>
+    <script src="../javascript/samgame2d.js"></script>
+    <script src="../javascript/samtextwindow.js"></script>
+    <script src="../javascript/vec.js"></script>
+    <script src="ch07_init.js"></script>
+    <script src="chapter7megainit.js"></script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-67249736-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+<body onload="fChapter7MegaInit()" onresize="samResizeAllCanvases(true)" oncontextmenu="return false;" onmousemove="bodyHTMLMoveMove()" onwheel="bodyHTMLMoveMove()">
+<span class="copyright_style">&copy; 2015-2020 Jacob Str&ouml;m、Kalle &Aring;str&ouml;m 与 Tomas Akenine-M&ouml;ller</span>
+<div style="clear: both;"></div>
+<div id="loading_div" class="loadscreen">
+    <p align="right">正在加载并构建本章……</p>
+</div>
+<div style ="margin-left: 10%; margin-right: 10%"><div id="auto_label_400" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_400')">
+<b>定义 6.2：矩阵的行向量与列向量</b><br>        $r \times c$ 矩阵 $\mx{A}$ 的第 $i$ 个行向量记为 $\vc{a}_{i,}^\T$，含有
+    $c$ 个标量元素。
+        $\mx{A}$ 的第 $i$ 个列向量记为 $\vc{a}_{,i}$，含有 $r$ 个标量元素。
+    因此，用向量可以把矩阵写成下面两种形式：
+    \begin{equation}
+        \mx{A} = \bigl(\vc{a}_{,1} \,\,\, \vc{a}_{,2} \,\,\,\dots\,\,\, \vc{a}_{,c}\bigr)
+               = \left(
+                    \begin{array}{c}
+                        \vc{a}_{1,}^\T\\ 
+                        \vc{a}_{2,}^\T\\ 
+                        \vdots \\ 
+                        \vc{a}_{r,}^\T\\ 
+                    \end{array}
+                    \right).
+            \end{equation}
+    </div>
+<div id="auto_label_543" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_543')">
+<b>定理 7.1：行列式的性质</b><br>        
+    \begin{equation}
+        \begin{array}{llr}
+        (iv)    &  \begin{vmatrix} \ldots & \vc{0} & \ldots \end{vmatrix}
+ =  0                  & \spc\text{（有一列为零时为零）}  \\ 
+        (v)    &  \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_j & \ldots  \end{vmatrix}
+ =  - 
+         \begin{vmatrix} \ldots & \vc{a}_j & \ldots & \vc{a}_i & \ldots  \end{vmatrix}
+                    & \spc\text{（交换两列）}  \\ 
+        (vi)    &  \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_j & \ldots  \end{vmatrix}
+ = 
+ \begin{vmatrix} \ldots & \vc{a}_i+\lambda \vc{a}_j & \ldots & \vc{a}_j & \ldots  \end{vmatrix}
+ 
+                    & \spc\text{（把一列的倍数加到另一列）}  \\ 
+        (vii)    & \det( \mx{A}) =     \det( \mx{A}^\T)                  & \spc\text{（转置）}  \\ 
+        (viii)    & \det( \mx{A} \mx{B}) =     \det( \mx{A})  \det( \mx{B})                  & \spc\text{（乘积）}  \\ 
+        (ix)    & \det( \mx{A}^{-1}) =     \frac{1}{\det( \mx{A})}              & \spc\text{（逆矩阵）}  \\ 
+        \end{array}
+    \end{equation}
+</div>
+<div id="auto_label_544" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_544')">
+<b>定义 7.1：行列式</b><br>        行列式 $\det$ 是定义在方阵 $\mx{A}$ 上的标量函数，并满足以下三个性质：
+    \begin{equation}
+        \begin{array}{llr}
+        (i)    & \det( \mx{I}) =     1                & \spc\text{（单位矩阵的行列式）}  \\ 
+        (ii)    &  \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_i & \ldots  \end{vmatrix}
+ = 0
+                    & \spc\text{（两列相同时为零）}  \\ 
+        (iii)    & \begin{vmatrix} \ldots & \lambda_1 \vc{a}_1 + \lambda_2 \vc{a}_2 & \ldots \end{vmatrix}
+ = 
+        \lambda_1  \begin{vmatrix} \ldots &  \vc{a}_1  & \ldots \end{vmatrix}
+ +
+       \lambda_2  \begin{vmatrix} \ldots &  \vc{a}_2  & \ldots \end{vmatrix}
+ 
+                    & \spc\text{（对每一列都是线性的）}  \\ 
+        \end{array}
+    \end{equation}
+    </div>
+<div id="auto_label_545" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_545')">
+<b>式 (7.29)：</b><br>\begin{equation}
+ 
+\det(\mx{A}) = \sum_p \sigma(p) a_{p(1),1} a_{p(2),2} \ldots a_{p(n),n} , 
+\end{equation}
+</div>
+<div id="auto_label_546" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_546')">
+<b>定理 7.3：</b><br>$n \times n$ 矩阵 $\mx{A}$ 的行列式为
+\begin{equation}
+ 
+\det(\mx{A}) = \sum_p \sigma(p) a_{p(1),1} a_{p(2),2} \ldots a_{p(n),n} , 
+\end{equation}
+其中对所有排列 $p$ 求和，$\sigma(p)$ 表示排列 $p$ 的符号。
+</div>
+<div id="auto_label_547" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_547')">
+<b>定理 7.2：符号的性质</b><br>    
+对排列有
+    \begin{equation}
+        \begin{array}{llr}
+        (i) & \sigma(p) = \sigma(p^{-1})                &  \\ 
+        (ii)    & \sigma(p \circ q) = \sigma(p) \sigma(q)& \\ 
+        (iii) & \sigma(p) = -1 & \spc\text{（若 $p$ 是对换）} 
+         \end{array}
+    \end{equation}
+    </div>
+<div id="auto_label_548" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_548')">
+<b>定理 7.5：</b><br>矩阵乘积的行列式等于相应行列式的乘积，即
+\begin{equation}
+ 
+\det(\mx{A} \mx{B}) = \det(\mx{A}) \det(\mx{B}).
+\end{equation}
+</div>
+<div id="auto_label_549" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_549')">
+<b>定理 7.6：</b><br>逆矩阵的行列式等于原矩阵行列式的倒数，即
+\begin{equation}
+ 
+\det(\mx{A}^{-1}) = \frac{1}{\det(\mx{A})}.
+\end{equation}
+</div>
+<div id="auto_label_550" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_550')">
+<b>定理 7.7：按行或按列展开</b><br>    $n \times n$ 矩阵 $\mx{A}$ 的行列式可按第 $i$ 行展开计算：
+\begin{equation}
+ 
+\det(\mx{A}) = \sum_j (-1)^{i+j} a_{ij} D_{ij} .
+\end{equation}
+也可以按第 $j$ 列展开计算：
+\begin{equation}
+ 
+\det(\mx{A}) = \sum_i (-1)^{i+j} a_{ij} D_{ij} . 
+\end{equation}
+</div>
+<div id="auto_label_551" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_551')">
+<b>定理 7.8：</b><br>若 $\mx{A}$ 为方阵，$\adj(\mx{A})$ 为其伴随矩阵，则
+\begin{equation}
+\mx{A} (\adj(\mx{A})) = (\adj(\mx{A})) \mx{A} = \det(\mx{A}) \mx{I} .
+\end{equation}
+若 $\det(\mx{A}) \neq 0$，则 $\mx{A}$ 可逆，且其逆矩阵为
+\begin{equation}
+\mx{A}^{-1} = \frac{1}{\det \mx{A}} \adj \mx{A} .
+\end{equation}
+</div>
+<div id="auto_label_419" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_419')">
+<b>定理 6.3：二维矩阵的逆</b><br>        对 $2\times 2$ 矩阵 $\mx{A}$，其逆为
+    \begin{equation}
+        \mx{A}^{-1} =
+            \begin{pmatrix}
+                a_{11} & a_{12} \\ 
+                a_{21} & a_{22}
+            \end{pmatrix}
+^{-1}
+            =
+            \frac{1}{a_{11}a_{22} - a_{12}a_{21}}
+            \begin{pmatrix}
+                \hid{-}a_{22} & -a_{12} \\ 
+                -a_{21} & \hid{-}a_{11}
+            \end{pmatrix}
+,
+    \end{equation}
+    前提是 $a_{11}a_{22} - a_{12}a_{21} \neq 0$；否则逆矩阵不存在。
+    </div>
+<div id="auto_label_552" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_552')">
+<b>定理 6.9：</b><br>    设 $\mx{A}$ 为方阵，则下列命题彼此等价：
+    <ol type="i">
+        <li>矩阵 $\mx{A}$ 的列向量张成 $\R^p$。</li>
+        <li>矩阵 $\mx{A}$ 的行向量张成 $\R^p$。</li>
+        <li>对任意 $\vc{y}$，方程 $\mx{A} \vc{x} = \vc{y}$ 都有解。</li>
+        <li>矩阵 $\mx{A}$ 的列向量线性无关。</li>
+        <li>矩阵 $\mx{A}$ 的行向量线性无关。</li>
+        <li>方程 $\mx{A} \vc{x} = \vc{0}$ 只有零解 $\vc{x}=\vc{0}$。</li>        
+        <li>矩阵 $\mx{A}$ 可逆。
+    </ol>
+</div>
+<div id="auto_label_553" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_553')">
+<b>定理 7.10：</b><br>对任意方阵 $\mx{A}$，下列命题彼此等价：
+    \begin{equation}
+        \begin{array}{ll}
+        (i)    &  \spc\mx{A}\spc\text{ 的列向量构成一组基}  \\ 
+        (ii)    &  \spc\mx{A}\spc\text{ 的行向量构成一组基}  \\ 
+        (iii)    &  \spc\text{矩阵方程} \spc \mx{A} \vc{x} = 0 \spc\text{只有零解} \spc \vc{x}=0 \\ 
+        (iv)    &  \spc\text{对于任意}\spc \vc{y}\spc\text{，矩阵方程}\spc \mx{A} \vc{x} = \vc{y} \spc\text{都有解} \\ 
+        (v)    &  \spc\text{矩阵} \spc \mx{A} \spc\text{可逆}  \\ 
+        (vi)    &  \spc\det \mx{A} \neq 0 \\ 
+        \end{array}
+    \end{equation}
+</div>
+
+<a id="ch_dt">
+<h1>第 7 章：行列式</h1>
+</a>
+<hr class="hr_big_shadow">
+<br>
+
+<div id="menu_button" class="menu_class">
+    <input type="button" class="roundmenubutton" value="菜单" onclick="samToggleMainMenu('menu', 'menu_button')">
+</div>
+<form action="http://graphics.cs.lth.se/" method="get">
+<div id="menu" style="display:none" class="menu_class">
+        <input type="submit" class="mymenubutton" value="目录" formaction="../tableofcontents.html">
+        <input type="submit" class="mymenubutton" value="上一章" formaction="../ch06_matrices/ch06.html">
+        <input type="submit" class="mymenubutton" value="下一章" formaction="../ch08_rank/ch08.html">
+        <input type="submit" class="mymenubutton" value="报告问题" formaction="mailto:immersivemath@gmail.com?Subject=%E3%80%8A%E6%B2%89%E6%B5%B8%E5%BC%8F%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E3%80%8B%E6%94%B9%E8%BF%9B%E5%BB%BA%E8%AE%AE" target="_top">
+        <input type="button" class="mymenubutton" value="关闭菜单" onclick="samToggleMainMenu('menu_button', 'menu')">
+</div>
+</form>
+<input type="button" onclick="samToggleDivObject(this, 'table_of_contents', '本章目录', '隐藏本章目录');" value="本章目录">
+<br>
+<div id="table_of_contents" class="ii_caption_box" style="display:none">
+
+<a href="ch07.html#sec_dt_intro">
+<h4>7.1 引言</h4>
+</a>
+<a href="ch07.html#sec_dt_definition">
+<h4>7.2 定义</h4>
+</a>
+<a href="ch07.html#sec_dt_permutations">
+<h4>7.3 排列与行列式</h4>
+</a>
+<a href="ch07.html#sec_transposition">
+<h4>7.4 转置、乘法与求逆</h4>
+</a>
+<a href="ch07.html#sec_dt_expansion">
+<h4>7.5 按列展开</h4>
+</a>
+<a href="ch07.html#sec_adjoint">
+<h4>7.6 伴随矩阵</h4>
+</a>
+<a href="ch07.html#sec_cramers_rule">
+<h4>7.7 克拉默法则</h4>
+</a>
+<a href="ch07.html#sec_main_theorem">
+<h4>7.8 行列式、线性无关与可逆性</h4>
+</a>
+</div>
+<br>
+
+本章将介绍行列式，它是与方阵相联系的一个数。
+行列式有许多重要用途。例如，由 $n$ 个方程组成、含 $n$ 个未知量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>方程组 $\mx{A}\vc{x}=\vc{b}$ 有唯一解，当且仅当 $\mx{A}$ 的行列式不为零。
+本章后面还会看到行列式的许多其他用途与解释。
+
+<div class="section_style">
+<a id="sec_dt_intro" onclick="samToggleClass(this, 'Chapter7_Section7.1')" style="background:#ffffff;">
+7.1 引言</a>
+</div>
+<div id="Chapter7_Section7.1" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_554"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.1：</span>
+    <span class="definition_font_darker">基础矩阵</span>
+    <br>    
+在<a href="../ch05_gausselim/ch05.html#fig_ge_teaser">交互式图解 5.2</a>中，我们曾根据一组图像重建若干所谓特征点的三维位置。
+同时求出三维点的位置以及相机在各幅图像之间如何运动，是一个很有意思的问题。解决它的第一步，是先弄清只有两幅图像时的情形。一种方法使用所谓的<i>基础矩阵</i>，它刻画两幅图像中对应点之间的关系；下面将用行列式推导这一约束。设给定同一场景的两幅不同图像。左图中坐标为 $(x_1,y_1)$ 的点与右图中坐标为 $(x_2,y_2)$ 的点只有在满足下式时才可能彼此对应：
+
+<a id="auto_label_555"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{u}_1^\T \mx{F} \vc{u}_2 = 0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.1)</span>
+</td></tr>
+</table>
+
+ 
+其中
+
+<a id="auto_label_556"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{u}_1 = \begin{pmatrix}
+x_1\\
+y_1\\
+1
+\end{pmatrix}
+\ \ \text{且}\ \
+\vc{u}_2 = \begin{pmatrix}
+x_2\\
+y_2\\
+1
+\end{pmatrix}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.2)</span>
+</td></tr>
+</table>
+
+ 
+其中，$\mx{F}$ 是一个 $3 \times 3$ 矩阵，与两个相机位置之间的<i>相对运动</i>有关。
+在本例图示中，$\mx{F}= \left(\begin{array}{ccc} 1.055 & 58.10 & -58.96  \\ 58.60 & -0.044 & -336.0  \\ -55.52 & 228.3 & 110.5 \end{array}\right)$。
+
+<div class="figurediv">
+<a id="fig_dt_teaser"></a>
+    <canvas id="fundamental_matrix_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="fundamental_matrix_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('fundamental_matrix_canvas')">后退</button>        <button onclick="samResetButtonClicked('fundamental_matrix_canvas')">重置</button>        <button onclick="samForwardButtonClicked('fundamental_matrix_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="fundamental_matrix_canvas_caption" class="ii_caption_box_regular">
+        <div id="fundamental_matrix_canvas_caption_steps">
+            <div id="fundamental_matrix_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 7.1：</span>
+            左图中坐标为 $(x_1,y_1)$ 的点与右图中坐标为 $(x_2,y_2)$ 的点只有在 $\vc{u}_1^\T \mx{F} \vc{u}_2 = 0$ 时才可能彼此对应，其中 $u_1 = (x_1,y_1,1)$，$u_2 = (x_2,y_2,1)$。试着移动图像中的点，使它们相互对应。图像由隆德大学 Carl Olsson 提供。            <a href="ch07.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="fundamental_matrix_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 7.1：</span>
+            极线由另一幅图像中所有满足 $\vc{u}_1^\T \mx{F} \vc{u}_2 = 0$ 的点组成，因此真正的对应点必在极线上。移动一幅图像中的点，观察另一幅图像中的极线如何随之移动。请注意，这条直线始终经过对应点。            <a href="ch07.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="fundamental_matrix_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 7.1：</span>
+            这些点用于计算基础矩阵 $\mx{F}$。            <a href="ch07.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 7.1：</span>
+        左图中坐标为 $\hid{(x_1,y_1)}$ 的点与右图中坐标为 $\hid{(x_2,y_2)}$ 的点只有在 $\hid{\vc{u}_1^\T \mx{F} \vc{u}_2 = 0}$ 时才可能彼此对应，其中 $\hid{u_1 = (x_1,y_1,1)}$，$\hid{u_2 = (x_2,y_2,1)}$。试着移动图像中的点，使它们相互对应。图像由隆德大学 Carl Olsson 提供。
+        </div>
+    </div>
+    </div>
+
+    <div id="fundamental_matrix_canvas_equation_0_" class="equations_each">
+    $\vc{u}_1 = \left(\begin{array}{l} \hid{0..9} \\ \hid{1} \\ \hid{1} \end{array}\right.$
+    </div>
+    <div id="fundamental_matrix_canvas_equation_1_" class="equations_each">
+    $\left.\begin{array}{l} \hid{0..} \\ \hid{1} \\ \hid{1} \end{array}\right)$
+    </div>
+    <div id="fundamental_matrix_canvas_equation_2_" class="equations_each">
+    $\vc{u}_2 = \left(\begin{array}{l} \hid{0..9} \\ \hid{1} \\ \hid{1} \end{array}\right.$
+    </div>
+    <div id="fundamental_matrix_canvas_equation_3_" class="equations_each">
+    $\left.\begin{array}{l} \hid{0..} \\ \hid{1} \\ \hid{1} \end{array}\right)$
+    </div>
+    <div id="fundamental_matrix_canvas_equation_4_" class="equations_each">
+    $\vc{u}_1^\T \mx{F} \vc{u}_2 = $
+    </div>
+</div>
+
+
+</div>
+
+
+<br><br>
+行列式是一个把矩阵 $\mx{A}$ 映射为数值 $\det(\mx{A})$ 的函数。后面将看到，行列式可以由三个简单性质定义。不过在深入细节之前，我们先考察一维、二维和三维情形下行列式的显式表达式。
+对于 $1 \times 1$ 矩阵，
+    
+<a id="auto_label_557"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \mx{A} = \left(
+    \begin{array}{r}
+        a
+    \end{array}
+    \right)
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.3)</span>
+</td></tr>
+</table>
+
+行列式就是 $\det(\mx{A}) = a$。
+它表示向量的带符号<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>
+    
+<a id="auto_label_558"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{a} = \left(
+    \begin{array}{r}
+        a
+    \end{array}
+    \right) .
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.4)</span>
+</td></tr>
+</table>
+
+不难看出，当 $\det(\mx{A}) = a \neq 0$ 时，方程 $ \mx{A} \vc{x} =  \vc{b} $ 有唯一解。
+当行列式为零且 $\vc{b} \neq \vc{0}$ 时，方程可能无解。
+以 $1\times 1$ 矩阵为例，此时方程简化为 $ax=b$；若 $a=0$，方程 $a x = 3$ 就无解。
+若 $b = 0$，方程变成 $0 x = 0$，因而有无穷多个解 $x$。
+<br><br>
+对于 $2 \times 2$ 矩阵
+    
+<a id="auto_label_559"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \mx{A} = \left(
+    \begin{array}{rr}
+        a_{11} & a_{12}  \\
+        a_{21} & a_{22}  \\
+    \end{array}
+    \right)
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.5)</span>
+</td></tr>
+</table>
+
+行列式为 $\det(\mx{A}) = a_{11} a_{22} - a_{12} a_{21}$。
+行列式有时用左右各一条竖线括起，因此上式也写作
+    
+<a id="auto_label_560"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \det(\mx{A}) = 
+    \begin{vmatrix}
+        a_{11} & a_{12}  \\
+        a_{21} & a_{22}  
+    \end{vmatrix} 
+    = 
+    a_{11} a_{22} - a_{12} a_{21} . 
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.6)</span>
+</td></tr>
+</table>
+
+若把两列看作<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>中两个向量的坐标，即
+    
+<a id="auto_label_561"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \mx{A} = \begin{pmatrix}
+        \vc{a}_{,1} & \vc{a}_{,2}
+    \end{pmatrix}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.7)</span>
+</td></tr>
+</table>
+
+那么行列式就是 $\vc{a}_{,1}$ 与 $\vc{a}_{,2}$ 所张成<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_parallelogram',2)" onmouseout="samHidePopup('popupterm_parallelogram')" onclick="void(0)">平行四边形</span>的带符号面积。
+回忆<a href="../ch06_matrices/ch06.html#def_mtx_row_col_of_mtx" ontouchstart="samTouchDownPopup(this,'auto_label_400',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_400',4)" onmouseout="samHidePopup('auto_label_400')"onclick="samTouchClick(event)">定义 6.2</a>中的列向量与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_row_vector',2)" onmouseout="samHidePopup('popupterm_row_vector')" onclick="void(0)">行向量</span>记法。
+<a href="ch07.html#fig_det_determinant2d_visualization">交互式图解 7.2</a>直观展示了这一点。
+若两个向量具有正（负）<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orientation',2)" onmouseout="samHidePopup('popupterm_orientation')" onclick="void(0)">定向</span>，行列式的符号就是正（负）；图中相应以绿色（红色）<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_parallelogram',2)" onmouseout="samHidePopup('popupterm_parallelogram')" onclick="void(0)">平行四边形</span>表示。试着在图示中改变行列式的符号。
+
+<div class="figurediv">
+<a id="fig_det_determinant2d_visualization"></a>
+    <canvas id="determinant2d_visualization_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="determinant2d_visualization_canvas_caption" class="ii_caption_box_regular">
+        <div id="determinant2d_visualization_canvas_caption_steps">
+            <div id="determinant2d_visualization_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 7.2：</span>
+            在这幅交互式图解中，我们把 $2\times 2$ 矩阵 $\mx{A}$
+             表示成它的两个列向量 $\vc{a}_{,1}$ 和 $\vc{a}_{,2}$，即
+             $\mx{A} = \bigl(\textcolor{#aa0000}{\vc{a}_{,1}}\,\, \textcolor{#00aa00}{\vc{a}_{,2}} \bigr)$.
+             图中的列向量可以移动。
+                <a href="ch07.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 7.2：</span>
+        在这幅交互式图解中，我们把 $\hid{2\times 2}$ 矩阵 $\hid{\mx{A}}$
+             表示成它的两个列向量 $\hid{\vc{a}_{,1}}$ 和 $\hid{\vc{a}_{,2}}$，即
+             $\hid{\mx{A} = \bigl(\textcolor{#aa0000}{\vc{a}_{,1}}\,\, \textcolor{#00aa00}{\vc{a}_{,2}} \bigr)}$.
+             图中的列向量可以移动。
+    
+        </div>
+    </div>
+    </div>
+
+    <div id="determinant2d_visualization_canvas_equation_0_" class="equations_each">
+    $\mx{A} = \left(\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right.$
+    </div>
+    <div id="determinant2d_visualization_canvas_equation_1_" class="equations_each">
+    $\left.\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right)$
+    </div>
+    <div id="determinant2d_visualization_canvas_equation_2_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{a}_{,1}}$
+    </div>
+    <div id="determinant2d_visualization_canvas_equation_3_" class="equations_each">
+    $\textcolor{#009000}{\vc{a}_{,2}}$
+    </div>
+    <div id="determinant2d_visualization_canvas_equation_4_" class="equations_each">
+    $\det(\mx{A})=$
+    </div>
+</div>
+
+
+<br><br>
+对于 $3 \times 3$ 矩阵
+    
+<a id="auto_label_562"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \mx{A} = \left(
+    \begin{array}{rr}
+        a_{11} & a_{12} & a_{13}\\
+        a_{21} & a_{22} & a_{23}\\
+        a_{31} & a_{32} & a_{33}
+    \end{array}
+    \right)
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.8)</span>
+</td></tr>
+</table>
+
+行列式为 $\det(\mx{A}) = a_{11} a_{22} a_{33} + a_{12} a_{23} a_{31} + a_{13} a_{21} a_{32} - a_{11} a_{23} a_{32} - a_{12} a_{21} a_{33} - a_{13} a_{22} a_{31}$。
+若把三列看作空间中三个向量的坐标，即
+    
+<a id="auto_label_563"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \mx{A} = \left(
+    \begin{array}{rrr}
+        \vc{a}_{,1} & \vc{a}_{,2} & \vc{a}_{,3}
+    \end{array}
+    \right) 
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.9)</span>
+</td></tr>
+</table>
+
+那么行列式就是 $\vc{a}_1$、$\vc{a}_2$ 与 $\vc{a}_3$ 所张成<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_parallelepiped',2)" onmouseout="samHidePopup('popupterm_parallelepiped')" onclick="void(0)">平行六面体</span>的体积。
+<a href="ch07.html#fig_det_determinant3d_visualization">交互式图解 7.3</a>直观展示了
+$\vc{a}_{,1}$、$\vc{a}_{,2}$ 与 $\vc{a}_{,3}$ 所张成<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_parallelepiped',2)" onmouseout="samHidePopup('popupterm_parallelepiped')" onclick="void(0)">平行六面体</span>的体积。
+
+<div class="figurediv">
+<a id="fig_det_determinant3d_visualization"></a>
+    <canvas id="determinant3d_visualization_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="determinant3d_visualization_canvas_caption" class="ii_caption_box_regular">
+        <div id="determinant3d_visualization_canvas_caption_steps">
+            <div id="determinant3d_visualization_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 7.3：</span>
+            这里展示 $3\times 3$ 矩阵 $\mx{A}$ 的三个列向量：$\textcolor{#aa0000}{\vc{a}_{,1}}$、
+             $\textcolor{#00aa00}{\vc{a}_{,2}}$,
+             以及 $\textcolor{#0000aa}{\vc{a}_{,3}}$。
+             图中的灰色虚线只用于帮助辨认向量在三维空间中的位置。
+             不妨把移动向量作为一道练习，例如尝试让它们组成单位矩阵
+             $\Bigl( \begin{smallmatrix}                1 & 0 & 0 \\                0 & 1 & 0 \\                0 & 0 & 1            \end{smallmatrix} \Bigr)$。
+            回忆一下：可以按住鼠标右键并移动鼠标来改变观察视角，也可以在平板电脑上用两根手指滑动。仅凭一个视角很难判断平行六面体的体积。试着改变向量，使行列式为零，但不要让任何向量的长度变为零。然后旋转视角：这些向量看起来是否位于同一平面内？
+                <a href="ch07.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 7.3：</span>
+        这里展示 $\hid{3\times 3}$ 矩阵 $\hid{\mx{A}}$ 的三个列向量：$\hid{\textcolor{#aa0000}{\vc{a}_{,1}}}$、
+             $\hid{\textcolor{#00aa00}{\vc{a}_{,2}}}$,
+             以及 $\hid{\textcolor{#0000aa}{\vc{a}_{,3}}}$。
+             图中的灰色虚线只用于帮助辨认向量在三维空间中的位置。
+             不妨把移动向量作为一道练习，例如尝试让它们组成单位矩阵
+             $\hid{\Bigl( \begin{smallmatrix}                1 & 0 & 0 \\                0 & 1 & 0 \\                0 & 0 & 1            \end{smallmatrix} \Bigr)}$。
+            回忆一下：可以按住鼠标右键并移动鼠标来改变观察视角，也可以在平板电脑上用两根手指滑动。仅凭一个视角很难判断平行六面体的体积。试着改变向量，使行列式为零，但不要让任何向量的长度变为零。然后旋转视角：这些向量看起来是否位于同一平面内？
+    
+        </div>
+    </div>
+    </div>
+
+    <div id="determinant3d_visualization_canvas_equation_0_" class="equations_each">
+    $\mx{A} = \left(\begin{array}{l} \hid{1} \\ \hid{1} \\ \hid{1} \end{array}\right.$
+    </div>
+    <div id="determinant3d_visualization_canvas_equation_1_" class="equations_each">
+    $\left.\begin{array}{l} \hid{1} \\ \hid{1} \\ \hid{1} \end{array}\right)$
+    </div>
+    <div id="determinant3d_visualization_canvas_equation_2_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{a}_{,1}}$
+    </div>
+    <div id="determinant3d_visualization_canvas_equation_3_" class="equations_each">
+    $\textcolor{#009000}{\vc{a}_{,2}}$
+    </div>
+    <div id="determinant3d_visualization_canvas_equation_4_" class="equations_each">
+    $\textcolor{#0000aa}{\vc{a}_{,3}}$
+    </div>
+    <div id="determinant3d_visualization_canvas_equation_5_" class="equations_each">
+    $\det(\mx{A})=$
+    </div>
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_dt_definition" onclick="samToggleClass(this, 'Chapter7_Section7.2')" style="background:#ffffff;">
+7.2 定义</a>
+</div>
+<div id="Chapter7_Section7.2" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+下面稍微简化记法：矩阵 $\mx{A}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span> $\vc{a}_{,i}$ 也记作 $\vc{a}_i$。
+行列式可以有多种定义方式。
+采用哪一种定义只是技术上的选择，所得结果相同。
+这里用三个基本性质来定义一般 $n \times n$ 矩阵 $\mx{A}$ 的行列式。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_determinant"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 7.1：</span>
+    <span class="definition_font_darker">行列式</span>
+    <br>
+        行列式 $\det$ 是定义在方阵 $\mx{A}$ 上的标量函数，并满足以下三个性质：
+    
+<a id="auto_label_564"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{array}{llr}
+        (i)    & \det( \mx{I}) =     1                & \spc\text{（单位矩阵的行列式）}  \\
+        (ii)    &  \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_i & \ldots  \end{vmatrix} = 0
+                    & \spc\text{（两列相同时为零）}  \\
+        (iii)    & \begin{vmatrix} \ldots & \lambda_1 \vc{a}_1 + \lambda_2 \vc{a}_2 & \ldots \end{vmatrix} = 
+        \lambda_1  \begin{vmatrix} \ldots &  \vc{a}_1  & \ldots \end{vmatrix} +
+       \lambda_2  \begin{vmatrix} \ldots &  \vc{a}_2  & \ldots \end{vmatrix} 
+                    & \spc\text{（对每一列都是线性的）}  \\
+        \end{array}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.10)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+可以证明，满足这三个性质的函数存在且唯一。
+行列式存在性与唯一性的证明较为技术化，相比行列式本身的性质并非重点。
+为避免遮蔽主线，我们把这些证明留到<a href="ch07.html#sec_dt_permutations">第 7.3 节</a>。
+由这三个基本性质还能推出许多有用的性质，现汇总于<a href="ch07.html#theo_determinant_properties" ontouchstart="samTouchDownPopup(this,'auto_label_543',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_543',4)" onmouseout="samHidePopup('auto_label_543')"onclick="samTouchClick(event)">定理 7.1</a>。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_determinant_properties"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 7.1：</span>
+    <span class="definition_font_darker">行列式的性质</span>
+    <br>
+        
+    
+<a id="auto_label_565"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{array}{llr}
+        (iv)    &  \begin{vmatrix} \ldots & \vc{0} & \ldots \end{vmatrix} =  0                  & \spc\text{（有一列为零时为零）}  \\
+        (v)    &  \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_j & \ldots  \end{vmatrix} =  - 
+         \begin{vmatrix} \ldots & \vc{a}_j & \ldots & \vc{a}_i & \ldots  \end{vmatrix}
+                    & \spc\text{（交换两列）}  \\
+        (vi)    &  \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_j & \ldots  \end{vmatrix} = 
+ \begin{vmatrix} \ldots & \vc{a}_i+\lambda \vc{a}_j & \ldots & \vc{a}_j & \ldots  \end{vmatrix} 
+                    & \spc\text{（把一列的倍数加到另一列）}  \\
+        (vii)    & \det( \mx{A}) =     \det( \mx{A}^\T)                  & \spc\text{（转置）}  \\
+        (viii)    & \det( \mx{A} \mx{B}) =     \det( \mx{A})  \det( \mx{B})                  & \spc\text{（乘积）}  \\
+        (ix)    & \det( \mx{A}^{-1}) =     \frac{1}{\det( \mx{A})}              & \spc\text{（逆矩阵）}  \\
+        \end{array}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.11)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_566" onclick="samToggleClass(this, 'Proof_no_0')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_0" class="class_section_div_visible">
+<hr class="hr_proof">
+性质 $(iv)$ 由线性性质（定义中的性质 $(iii)$）直接推出。
+在性质 $(iii)$ 中令 $\lambda_2 = 0$，得到
+
+<a id="auto_label_567"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{vmatrix} \ldots & \lambda_1 \vc{a}_1 & \ldots \end{vmatrix} = 
+        \lambda_1  \begin{vmatrix} \ldots &  \vc{a}_1  & \ldots \end{vmatrix} 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.12)</span>
+</td></tr>
+</table>
+
+由于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span> $\vc{0}$ 可以写成标量 $0$ 与任意非零向量 $\vc{a_1}$ 的乘积，因此
+
+<a id="auto_label_568"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{vmatrix} \ldots & \vc{0} & \ldots \end{vmatrix} = 
+        \begin{vmatrix} \ldots & 0\  \vc{a}_1 & \ldots \end{vmatrix} = 
+        0 \ \begin{vmatrix} \ldots &  \vc{a}_1  & \ldots \end{vmatrix} = 0.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.13)</span>
+</td></tr>
+</table>
+
+性质 $(v)$ 可证明如下。构造行列式
+
+<a id="auto_label_569"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\begin{vmatrix} 
+\ldots & \vc{a}_i + \vc{a}_j & \ldots & \vc{a}_i + \vc{a}_j  & \ldots  
+\end{vmatrix} ,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.14)</span>
+</td></tr>
+</table>
+
+它有两列相同，所以等于零。利用行列式对每一列的线性性，得到
+
+<a id="auto_label_570"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+  
+        \begin{array}{ll}
+ 0 =  & \begin{vmatrix} \ldots & \vc{a}_i + \vc{a}_j & \ldots & \vc{a}_i + \vc{a}_j  & \ldots  \end{vmatrix} = \\
+ & \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_i & \ldots  \end{vmatrix} + 
+  \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_j  & \ldots  \end{vmatrix} + \\
+   + & \begin{vmatrix} \ldots &  \vc{a}_j & \ldots & \vc{a}_i  & \ldots  \end{vmatrix} + 
+    \begin{vmatrix} \ldots & \vc{a}_j & \ldots & \vc{a}_j  & \ldots  \end{vmatrix}      .  
+        \end{array}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.15)</span>
+</td></tr>
+</table>
+
+  
+其中首项与末项都有两列相同，因而均为零。于是
+
+<a id="auto_label_571"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+0 =    \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_j  & \ldots  \end{vmatrix} + 
+   \begin{vmatrix} \ldots &  \vc{a}_j & \ldots & \vc{a}_i  & \ldots  \end{vmatrix} , 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.16)</span>
+</td></tr>
+</table>
+
+这就证明了性质 $(v)$。
+性质 $(vi)$ 可证明如下。
+利用线性性可得
+
+<a id="auto_label_572"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+  
+        \begin{array}{ll}
+ & \begin{vmatrix} \ldots & \vc{a}_i + \lambda \vc{a}_j & \ldots & \vc{a}_j  & \ldots  \end{vmatrix} = \\
+ & \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_j & \ldots  \end{vmatrix} + 
+  \lambda \begin{vmatrix} \ldots & \vc{a}_j & \ldots & \vc{a}_j  & \ldots  \end{vmatrix}  = \\
+    & \begin{vmatrix} \ldots &  \vc{a}_i & \ldots & \vc{a}_j  & \ldots  \end{vmatrix}  
+        \end{array} , 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.17)</span>
+</td></tr>
+</table>
+
+  
+这就证明了性质 $(vi)$。
+性质 $(vii)$、$(viii)$ 与 $(ix)$ 留待后文证明。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+乍看之下，性质 $(vi)$ 似乎有悖直觉：行列式与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>张成的面积或体积有关，而给一个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>加上另一个向量的倍数会使它变长。既然一个向量变长了，面积为何仍保持不变？<a href="ch07.html#fig_det_adding_row_doesnt_change_area">交互式图解 7.4</a>解释了其中原因。
+
+<div class="figurediv">
+<a id="fig_det_adding_row_doesnt_change_area"></a>
+    <canvas id="adding_row_doesnt_change_area_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="adding_row_doesnt_change_area_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('adding_row_doesnt_change_area_canvas')">后退</button>        <button onclick="samResetButtonClicked('adding_row_doesnt_change_area_canvas')">重置</button>        <button onclick="samForwardButtonClicked('adding_row_doesnt_change_area_canvas')">前进</button>    </div>
+    <div class="center">
+    <label>
+        <input id="adding_row_doesnt_change_area_canvas_slider0" type ="range"  min ="-1.0" max="1.0" step="0.01" value="0.6" style="width: 40%;" oninput="samSliderEvent(this, 0, 'adding_row_doesnt_change_area_canvas')"/>
+    </label>
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="adding_row_doesnt_change_area_canvas_caption" class="ii_caption_box_regular">
+        <div id="adding_row_doesnt_change_area_canvas_caption_steps">
+            <div id="adding_row_doesnt_change_area_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 7.4：</span>
+            这幅交互式图解展示：把一个列向量的倍数加到另一个列向量上时，两列所张成的面积会怎样变化。第一步中的矩阵 $\mx{A} = \bigl(\textcolor{#0000aa}{\vc{a}_{,1}}\,\, \textcolor{#00aa00}{\vc{a}_{,2}} \bigr)$ 由两个列向量 $\textcolor{#0000aa}{\vc{a}_{,1}}$ 与 $\textcolor{#00aa00}{\vc{a}_{,2}}$ 组成。两列所张成的面积以蓝色标出。
+                <a href="ch07.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="adding_row_doesnt_change_area_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 7.4：</span>
+            对第二个矩阵 $\mx{A'} = \bigl(\textcolor{#aa0000}{\vc{a}_{,1} + \lambda \vc{a}_{,2}}\,\, \textcolor{#00aa00}{\vc{a}_{,2}} \bigr)$，第一列等于原第一列加上第二列的 $\lambda$ 倍，而第二列保持不变。$\mx{A'}$ 两列张成的面积以粉色标出（与蓝色区域重叠处为紫色）。用滑块增大 $\lambda$ 时，向量 $\textcolor{#aa0000}{\vc{a}_{,1} + \lambda \vc{a}_{,2}}$ 会变长，但平行四边形的剪切程度也随之增大，恰好抵消长度增长，因此面积保持不变。注意，不重叠部分的粉色三角形与蓝色三角形完全一致。
+                <a href="ch07.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 7.4：</span>
+        对第二个矩阵 $\hid{\mx{A'} = \bigl(\textcolor{#aa0000}{\vc{a}_{,1} + \lambda \vc{a}_{,2}}\,\, \textcolor{#00aa00}{\vc{a}_{,2}} \bigr)}$，第一列等于原第一列加上第二列的 $\hid{\lambda}$ 倍，而第二列保持不变。$\hid{\mx{A'}}$ 两列张成的面积以粉色标出（与蓝色区域重叠处为紫色）。用滑块增大 $\hid{\lambda}$ 时，向量 $\hid{\textcolor{#aa0000}{\vc{a}_{,1} + \lambda \vc{a}_{,2}}}$ 会变长，但平行四边形的剪切程度也随之增大，恰好抵消长度增长，因此面积保持不变。注意，不重叠部分的粉色三角形与蓝色三角形完全一致。
+    
+        </div>
+    </div>
+    </div>
+
+    <div id="adding_row_doesnt_change_area_canvas_equation_0_" class="equations_each">
+    $\mx{A} = \left(\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right.$
+    </div>
+    <div id="adding_row_doesnt_change_area_canvas_equation_1_" class="equations_each">
+    $\left.\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right)$
+    </div>
+    <div id="adding_row_doesnt_change_area_canvas_equation_2_" class="equations_each">
+    $\textcolor{#0000aa}{\vc{a}_{,1}}$
+    </div>
+    <div id="adding_row_doesnt_change_area_canvas_equation_3_" class="equations_each">
+    $\textcolor{#009000}{\vc{a}_{,2}}$
+    </div>
+    <div id="adding_row_doesnt_change_area_canvas_equation_4_" class="equations_each">
+    $\det(\mx{A})=$
+    </div>
+    <div id="adding_row_doesnt_change_area_canvas_equation_5_" class="equations_each">
+    $\lambda=$
+    </div>
+    <div id="adding_row_doesnt_change_area_canvas_equation_6_" class="equations_each">
+    $\lambda \vc{a}_{,2}$
+    </div>
+    <div id="adding_row_doesnt_change_area_canvas_equation_7_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{a}_{,1} + \lambda \vc{a}_{,2}}$
+    </div>
+    <div id="adding_row_doesnt_change_area_canvas_equation_8_" class="equations_each">
+    $\det(\mx{A'})=$
+    </div>
+    <div id="adding_row_doesnt_change_area_canvas_equation_9_" class="equations_each">
+    $\mx{A'} = \left(\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right.$
+    </div>
+    <div id="adding_row_doesnt_change_area_canvas_equation_10_" class="equations_each">
+    $\left.\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right)$
+    </div>
+</div>
+
+
+利用以上定义和规则便可计算行列式。下面看一个例子。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_573"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.2：</span>
+    <span class="definition_font_darker"></span>
+    <br>求下列行列式：
+
+<a id="auto_label_574"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix} 
+1 & 23 & 2 \\
+5 & 12 & 10 \\
+4 & 72 &  8
+ \end{vmatrix} ?
+ \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.18)</span>
+</td></tr>
+</table>
+
+注意第三列是 $(1,5,4)$ 的两倍。利用行列式对第三列的线性性，有
+
+<a id="auto_label_575"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix} 
+1 & 23 & 2 \\
+5 & 12 & 10 \\
+4 & 72 &  8
+ \end{vmatrix} = 
+ 2 \begin{vmatrix} 
+1 & 23 & 1 \\
+5 & 12 & 5 \\
+4 & 72 &  4 
+ \end{vmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.19)</span>
+</td></tr>
+</table>
+
+最后一个行列式有两列相同，因此
+
+<a id="auto_label_576"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix} 
+1 & 23 & 2 \\
+5 & 12 & 10 \\
+4 & 72 &  8
+ \end{vmatrix} = 
+ 2 \begin{vmatrix} 
+1 & 23 & 1 \\
+5 & 12 & 5 \\
+4 & 72 &  4 
+ \end{vmatrix} = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.20)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_dt_permutations" onclick="samToggleClass(this, 'Chapter7_Section7.3')" style="background:#ffffff;">
+7.3 排列与行列式</a>
+</div>
+<div id="Chapter7_Section7.3" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节将证明：确实存在满足
+<a href="ch07.html#def_determinant" ontouchstart="samTouchDownPopup(this,'auto_label_544',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_544',4)" onmouseout="samHidePopup('auto_label_544')"onclick="samTouchClick(event)">定义 7.1</a>中各项性质的函数，而且这样的函数唯一；同时还会给出计算行列式的公式。为完成证明，需要先引入
+$n$ 个数的排列这一概念。
+排列的核心思想其实很简单；对一般 $2 \times 2$ 矩阵应用性质 $(i)$–$(vi)$，最能说明问题。
+ 
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_det_2x2_determinant"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.3：</span>
+    <span class="definition_font_darker"></span>
+    <br>考察一般 $2 \times 2$ 矩阵的行列式
+
+<a id="auto_label_577"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix} a_{11} & a_{12}\\ a_{21} & a_{22}  \end{vmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.21)</span>
+</td></tr>
+</table>
+
+由于第一列可以写成如下<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>
+
+<a id="auto_label_578"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ \begin{bmatrix} a_{11} \\ a_{21}  \end{bmatrix} = a_{11} \begin{bmatrix} 1 \\ 0  \end{bmatrix} + a_{21} \begin{bmatrix} 0 \\ 1\end{bmatrix} 
+ \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.22)</span>
+</td></tr>
+</table>
+
+由行列式对第一列的线性性可得
+
+<a id="auto_label_579"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix} a_{11} & a_{12}\\ a_{21} & a_{22}  \end{vmatrix} = 
+a_{11}  \begin{vmatrix} 1 & a_{12}\\ 0 & a_{22}  \end{vmatrix} + 
+a_{21}  \begin{vmatrix} 0 & a_{12}\\ 1 & a_{22}  \end{vmatrix}  . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.23)</span>
+</td></tr>
+</table>
+
+对第二列使用同样的方法，得到
+
+<a id="auto_label_580"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix} a_{11} & a_{12}\\ a_{21} & a_{22}  \end{vmatrix} = 
+a_{11}   \left (a_{12} \underbrace{\begin{vmatrix} 1 & 1\\ 0 & 0  \end{vmatrix}}_{0} + 
+   a_{22}\underbrace{\begin{vmatrix} 1 & 0\\ 0 & 1  \end{vmatrix}}_{1}  \right )+
+a_{21}  \left(  a_{12}\underbrace{\begin{vmatrix} 0 & 1\\ 1 & 0  \end{vmatrix}}_{-1} + 
+  a_{22} \underbrace{\begin{vmatrix} 0 & 0\\ 1& 1  \end{vmatrix}}_{0}  \right). 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.24)</span>
+</td></tr>
+</table>
+
+上式中的第一个和最后一个行列式都有两列相同，因而等于零。
+根据定义中的性质 (i)，第二个行列式等于 $1$。第三个行列式等于 $-1$，因为
+
+<a id="auto_label_581"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix} 0 & 1\\ 1 & 0  \end{vmatrix} = 
+- \begin{vmatrix} 1 & 0\\ 0 & 1  \end{vmatrix} = -1 , 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.25)</span>
+</td></tr>
+</table>
+
+这里先用性质 $(v)$ 交换两列，再使用性质 $(i)$。
+因此，行列式的定义给出
+
+<a id="auto_label_582"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix} a_{11} & a_{12}\\ a_{21} & a_{22}  \end{vmatrix} = a_{11}   a_{22} - a_{21}   a_{12} , 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.26)</span>
+</td></tr>
+</table>
+
+这与前面给出的表达式一致。
+    </div>
+
+
+本例通过依次展开各列来计算 $2 \times 2$ 行列式。
+对一般 $n \times n$ 矩阵作同样处理，便可得到行列式的显式表达式。
+用 $n$ 个数的排列这一概念，可以最简洁地写出该表达式。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_583"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 7.2：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+$n$ 个元素的一个排列 $p$，是集合 $\{ 1, 2, \ldots, n \}$ 到自身的双射。
+</div>
+
+
+排列 $p$ 由它在集合中各元素上的作用确定，也就是由 $p(1), p(2), \ldots, p(n)$ 确定。
+由于 $p$ 是双射，$\{ 1, 2, \ldots, n \}$ 中的每个数在序列 $p(1), p(2), \ldots, p(n)$ 中恰好出现一次。
+换言之，这些数被重新排序了。有时记作 $p = [p(1), p(2), \ldots, p(n)]$。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_584"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 7.3：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+只交换两个元素而保持其余元素不变的排列，称为对换。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_585"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.4：</span>
+    <span class="definition_font_darker"></span>
+    <br>排列 $p = [1\ 2\ 4\ 3]$ 是一个对换，因为元素 $3$ 与 $4$ 交换了位置，而其余元素 $1$ 与 $2$ 保持不变。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_586"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 7.4：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+排列的逆 $p^{-1}$，定义为相应双射的逆函数。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_587"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.5：</span>
+    <span class="definition_font_darker"></span>
+    <br>设 $p = [2\ 3\ 4\ 1]$ 是 $4$ 个数的一个排列，即 $p = [p(1)\ p(2)\ p(3)\ p(4)] = [2\ 3\ 4\ 1]$。求逆排列 $p^{-1}$。由 $p(1)=2$ 得 $p^{-1}(2) = 1$，因此 $p^{-1} = [?\ 1\ ?\ ?]$。由 $p(2)=3$ 得 $p^{-1}(3)=2$，所以 $p^{-1} = [?\ 1\ 2\ ?]$。同理，$p(3)=4$ 与 $p(4)=1$ 分别给出 $p^{-1}(4)=3$ 和 $p^{-1}(1)=4$。故
+$p^{-1} = [4\ 1\ 2\ 3]$。
+</div>
+
+
+若 $p$ 是 $n$ 个元素的排列，则共有 ${n \choose 2}$ 个数对 $(p(i),p(j))$。其中一些数对的次序正确，即 $(p(i),p(j))$ 与 $(i,j)$ 的先后顺序相同。反之，若 $(p(i),p(j))$ 相对于 $(i,j)$ 的顺序颠倒，则称该数对为一个<i>逆序</i>。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_588"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 7.5：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+这里的 ${n \choose 2}$ 是<i>二项式系数</i>，一般地，${n \choose k} = \frac{n!}{k! (n-k)!}$。二项式系数的一个重要性质是：从含 $n$ 个元素的集合中选取 $k$ 个元素，共有 ${n \choose k}$ 种方法。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_589"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 7.6：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+若一个排列的逆序数为偶数，则称其为<i>偶排列</i>；若逆序数为奇数，则称其为<i>奇排列</i>。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_590"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 7.7：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+排列 $p$ 的符号记作 $\sigma(p)$，定义为
+
+<a id="auto_label_591"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\sigma(p) = \begin{cases} +1 &\mbox{若 $p$ 为偶排列} \\ 
+-1 &\mbox{若 $p$ 为奇排列} . \end{cases} 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.27)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_signature_properties"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 7.2：</span>
+    <span class="definition_font_darker">排列符号的性质</span>
+    <br>
+    
+对排列有
+    
+<a id="auto_label_592"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{array}{llr}
+        (i) & \sigma(p) = \sigma(p^{-1})                &  \\
+        (ii)    & \sigma(p \circ q) = \sigma(p) \sigma(q)& \\
+        (iii) & \sigma(p) = -1 & \spc\text{（若 $p$ 为对换）} 
+         \end{array}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.28)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+这里用 $\circ$ 表示复合，即 $p \circ q$ 表示先按 $q$ 排列，再按 $p$ 排列所得的排列。（更一般地，复合用于组合两个函数。复合函数 $f = g \circ h$ 满足 $f(x) = g(h(x))$，也就是先应用 $h$，再对结果应用 $g$。）
+$n$ 个元素的排列 $p$ 可以表示成一个 $n \times n$ 矩阵 $\mx{E}_p$：除位置 $(p(1),1), (p(2),2), \ldots, (p(n),n)$ 上的元素取 $1$ 外，其余元素全为零。$\mx{E}_p$ 的行列式特别容易计算，有 $\det(\mx{E}_p) = \sigma(p)$。
+现在可以给出一般维数下行列式显式公式的定理。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_determinant_permutations"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 7.3：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+$n \times n$ 矩阵 $\mx{A}$ 的行列式为
+
+<a id="eq_determinant_from_permutations"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\det(\mx{A}) = \sum_p \sigma(p) a_{p(1),1} a_{p(2),2} \ldots a_{p(n),n} , 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.29)</span>
+</td></tr>
+</table>
+
+其中求和遍历所有排列 $p$，$\sigma(p)$ 表示排列 $p$ 的符号。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_593" onclick="samToggleClass(this, 'Proof_no_1')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_1" class="class_section_div_visible">
+<hr class="hr_proof">
+若对一般 $n \times n$ 矩阵作与<a href="ch07.html#ex_det_2x2_determinant">例 7.3</a>相同的展开，则每展开一列，项数都会变为原来的 $n$ 倍。把 $n$ 列全部展开后，行列式将表示为 $n^n$ 项之和。其中一些项因有两列相同而为零；例 7.3 的四项中，第一项与最后一项就是如此。去掉这些零项后得到
+
+<a id="auto_label_594"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+    \det(\mx{A}) = \sum_p  a_{p(1),1} a_{p(2),2} \ldots a_{p(n),n} \det(\mx{E}_p),
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.30)</span>
+</td></tr>
+</table>
+
+其中求和遍历 $n$ 个数的全部 $n!$ 个排列 $p$。
+因此，若存在满足条件 $(i)$、$(ii)$、$(iii)$ 的函数，它必可写成
+
+<a id="auto_label_595"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+    \det(\mx{A}) = \sum_p  a_{p(1),1} a_{p(2),2} \ldots a_{p(n),n} \sigma(p).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.31)</span>
+</td></tr>
+</table>
+
+要完成证明，还需说明上式满足条件 $(i)$、$(ii)$、$(iii)$。
+上式对每一列都是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性的</span>，因为它是若干项之和，且每一项都对每一列线性，故满足 $(i)$。当矩阵为单位矩阵 $\mx{I}$ 时，上式等于一，故满足 $(ii)$。只需再证明 $(iii)$：若有两列相同，该函数为零。
+不失一般性，设相同的两列为第 $1$ 列和第 $2$ 列。对每个排列
+$p = [p(1), p(2), p(3), \ldots, p(n)]$，都有另一个排列 $q = [p(2), p(1), p(3), \ldots, p(n)]$，它由交换前两个元素所得，并且 $\sigma(p) = -\sigma(q)$。上式可按如下成对项求和：
+
+<a id="auto_label_596"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+a_{p(1),1} a_{p(2),2} \ldots a_{p(n),n} \sigma(p) + a_{p(2),1} a_{p(1),2} \ldots a_{p(n),n} \sigma(q) .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.32)</span>
+</td></tr>
+</table>
+
+由于第 1、2 列相同，且 $\sigma(p) = -\sigma(q)$，每一对这样的项都等于零：
+
+<a id="auto_label_597"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+a_{p(1),1} a_{p(2),2} \ldots a_{p(n),n} \sigma(p) - a_{p(2),2} a_{p(1),1} \ldots a_{p(n),n} \sigma(p) = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.33)</span>
+</td></tr>
+</table>
+
+至此证明了：满足性质 $(i)$、$(ii)$、$(iii)$ 的函数存在且唯一，并且该函数 $\det$ 由<a href="ch07.html#eq_determinant_from_permutations" ontouchstart="samTouchDownPopup(this,'auto_label_545',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_545',3)" onmouseout="samHidePopup('auto_label_545')"onclick="samTouchClick(event)">式 (7.29)</a>给出。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+因此，与前例一致，$1$、$2$、$3$ 阶行列式分别包含 $1$、$2$、$6$ 项。
+$2 \times 2$ 行列式有一种容易记忆的图式：写出矩阵并想象一个交叉，先将一条对角线上的元素相乘，再减去另一条对角线上的元素之积，如下所示。
+
+<a id="auto_label_598"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{array}{cccccc}
+      \!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! +   &  \,\,\,\,\,\,\,\,\,\,\,\, \,\,\,\,\, - \\
+      \!\!\!\!\!\!\!\!\!\! \searrow & \,\,\,\,\,\,\,\, \swarrow \\
+      a_{11} & a_{12}\\
+      a_{21} & a_{22}
+      \end{array},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.34)</span>
+</td></tr>
+</table>
+
+也就是 $a_{11} a_{22} - a_{21} a_{12}$。
+ 
+对于 $3 \times 3$ 矩阵，也有一种帮助记忆行列式的图式。按下图把矩阵的三列 $\vc{a}_1$、$\vc{a}_2$、$\vc{a}_3$ 连写两遍：
+
+<a id="auto_label_599"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \begin{array}{cccccc}
+      \!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\!+ &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! + &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! +
+         &\,\,\,\,\,\,\,\,\,\,\,\, - &\,\, - & - \\
+      \!\!\!\!\!\!\!\!\!\!\searrow &\!\!\!\!\!\!\!\!\! \searrow &\!\!\!\!\!\!\!\!\!\! \searrow
+         & \!\swarrow &\!\!\!\!\!\!\!\!\! \swarrow &\!\!\!\!\!\!\!\!\!\!\! \swarrow \\
+      a_{11} & a_{12} & a_{13} &\!\!\!\!\!\!\!\!\! a_{11} &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! a_{12}
+         &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! a_{13}  \\
+      a_{21} & a_{22} & a_{23} &\!\!\!\!\!\!\!\!\! a_{21} &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! a_{22} &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! a_{23} \\
+      a_{31} & a_{32} & a_{33} &\!\!\!\!\!\!\!\!\! a_{31} &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! a_{32}  &\!\!\!\!\!\!\!\!\!\!\!\!\!\!\!\! a_{33} \\
+    \end{array}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.35)</span>
+</td></tr>
+</table>
+
+即 $+a_{11}a_{22}a_{33} +a_{12}a_{23}a_{31} +a_{13}a_{21}a_{32} -a_{11}a_{23}a_{32} -a_{12}a_{21}a_{33} -a_{13}a_{22}a_{31}$。
+但要注意，阶数更高的矩阵没有类似的简单图式；例如，$4 \times 4$ 行列式就没有这样简便的计算规律。
+项数也会迅速增长：$4 \times 4$ 行列式有 $24$ 项，$5 \times 5$ 行列式有 $120$ 项。
+</div>
+
+<div class="section_style">
+<a id="sec_transposition" onclick="samToggleClass(this, 'Chapter7_Section7.4')" style="background:#ffffff;">
+7.4 转置、乘法与求逆</a>
+</div>
+<div id="Chapter7_Section7.4" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节介绍关于转置矩阵、矩阵乘积和逆矩阵之行列式的若干定理。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_determinant_transpose"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 7.4：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+转置不改变矩阵的行列式，即
+
+<a id="eq_determinant_transpose"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\det(\mx{A}) = \det(\mx{A}^\T) .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.36)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_600" onclick="samToggleClass(this, 'Proof_no_2')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_2" class="class_section_div_visible">
+<hr class="hr_proof">
+对于矩阵 $\mx{A}=[a_{ij}]$，其转置矩阵为
+$\mx{A}^\T = [b_{ij}]$，其中 $b_{ij}=a_{ji}$。根据<a href="ch07.html#theo_determinant_permutations" ontouchstart="samTouchDownPopup(this,'auto_label_546',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_546',4)" onmouseout="samHidePopup('auto_label_546')"onclick="samTouchClick(event)">定理 7.3</a>，有
+
+<a id="auto_label_601"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+  \det(\mx{A}^T) = \sum_{p} b_{p(1),1} b_{p(2),2} \ldots b_{p(n),n} \sigma(p) = 
+\sum_{p} a_{1,p(1)} a_{2,p(2)} \ldots a_{n,p(n)} \sigma(p) .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.37)</span>
+</td></tr>
+</table>
+
+每一项都可以重新排列成
+$a_{1,p(1)} a_{2,p(2)} \ldots a_{n,p(n)} = a_{q(1),1} a_{q(2),2} \ldots a_{q(n),n}$，
+其中 $q = p^{-1}$。
+又由<a href="ch07.html#theo_signature_properties" ontouchstart="samTouchDownPopup(this,'auto_label_547',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_547',4)" onmouseout="samHidePopup('auto_label_547')"onclick="samTouchClick(event)">定理 7.2</a>可知 $\sigma(p) = \sigma(p^{-1}) = \sigma(q)$，因此
+
+<a id="auto_label_602"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det(\mx{A}^\T) = \sum_{p} a_{1,p(1)} a_{2,p(2)} \ldots a_{n,p(n)} \sigma(p) =
+ \sum_{q} a_{q(1),1} a_{q(2),2} \ldots a_{q(n),n} \sigma(q) = \det{\mx{A}} ,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.38)</span>
+</td></tr>
+</table>
+
+证毕。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_determinant_product"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 7.5：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+矩阵乘积的行列式等于相应行列式的乘积，即
+
+<a id="eq_determinant_product"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\det(\mx{A} \mx{B}) = \det(\mx{A}) \det(\mx{B}).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.39)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_603" onclick="samToggleClass(this, 'Proof_no_3')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_3" class="class_section_div_visible">
+<hr class="hr_proof">
+矩阵乘积 $\mx{A} \mx{B}$ 可以写成
+
+<a id="auto_label_604"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ \mx{A} \mx{B} = 
+\begin{pmatrix}
+\mx{A} \vc{b}_1 & \mx{A} \vc{b}_2 & \ldots & \mx{A} \vc{b}_n
+\end{pmatrix} ,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.40)</span>
+</td></tr>
+</table>
+
+其中 $\vc{b}_j$ 是矩阵 $\mx{B}$ 的第 $j$ 列。
+现在考察乘积 $\mx{A} \mx{B}$ 的每一列 $\mx{A} \vc{b}_j$。每一列 $\mx{A} \vc{b}_j$ 都是 $\mx{A}$ 的各列 $\vc{a}_i$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>组合：
+
+<a id="auto_label_605"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \mx{A} \vc{b}_j = \sum_i \vc{a}_i b_{ij},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.41)</span>
+</td></tr>
+</table>
+
+其中 $\vc{a}_i$ 是矩阵 $\mx{A}$ 的第 $i$ 列。
+由于行列式关于每一列都是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>的，故
+
+<a id="auto_label_606"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det(\mx{A} \mx{B}) = \det(
+\begin{pmatrix}
+\sum_i b_{i1} \vc{a}_i  &
+\sum_i b_{i2} \vc{a}_i  & \ldots
+\sum_i b_{in} \vc{a}_i
+\end{pmatrix}
+= \sum_p b_{p(1),1} b_{p(2),2} \cdot b_{p(n),n} \det(
+\begin{pmatrix}
+\vc{a}_{p(1)} &
+\vc{a}_{p(2)} & \ldots
+\vc{a}_{p(n)}
+\end{pmatrix}  ). 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.42)</span>
+</td></tr>
+</table>
+
+若其中两列相同，求和式中的相应行列式便为零。因此，只有 $p$ 为排列时的项才有贡献。重新排列各列后可得
+
+<a id="auto_label_607"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det (
+\begin{pmatrix}
+\vc{a}_{p(1)} &
+\vc{a}_{p(2)} & \ldots &
+\vc{a}_{p(n)}
+\end{pmatrix}  )
+= \sigma(p) \det{\mx{A}} 
+. 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.43)</span>
+</td></tr>
+</table>
+
+于是
+
+<a id="auto_label_608"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det(\mx{A} \mx{B}) = 
+\sum_p b_{p(1),1} b_{p(2),2} \cdot b_{p(n),n} \sigma(p) \det(\mx{A})
+= \det(\mx{A}) \det(\mx{B}) ,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.44)</span>
+</td></tr>
+</table>
+
+定理得证。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+利用<a href="ch07.html#theo_determinant_product" ontouchstart="samTouchDownPopup(this,'auto_label_548',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_548',4)" onmouseout="samHidePopup('auto_label_548')"onclick="samTouchClick(event)">定理 7.5</a>，可以证明下面这个有用的结论。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_determinant_inverse"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 7.6：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+逆矩阵的行列式等于原矩阵行列式的倒数，即
+
+<a id="eq_determinant_inverse"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\det(\mx{A}^{-1}) = \frac{1}{\det(\mx{A})}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.45)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_609" onclick="samToggleClass(this, 'Proof_no_4')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_4" class="class_section_div_visible">
+<hr class="hr_proof">
+对恒等式 $\mx{A} \mx{A}^{-1} = \mx{I}$ 应用<a href="ch07.html#theo_determinant_product" ontouchstart="samTouchDownPopup(this,'auto_label_548',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_548',4)" onmouseout="samHidePopup('auto_label_548')"onclick="samTouchClick(event)">定理 7.5</a>，得到
+
+<a id="auto_label_610"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det( \mx{A} \mx{A}^{-1} ) = \det( \mx{A} )\det( \mx{A}^{-1} )  = \det( \mx{I} ) = 1
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.46)</span>
+</td></tr>
+</table>
+
+从而证明
+
+<a id="auto_label_611"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\det(\mx{A}^{-1}) = \frac{1}{\det(\mx{A})}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.47)</span>
+</td></tr>
+</table>
+
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+<a href="ch07.html#fig_det_inverse_2d_visualization">交互式图解 7.5</a>针对 $2\times 2$ 矩阵展示了<a href="ch07.html#theo_determinant_inverse" ontouchstart="samTouchDownPopup(this,'auto_label_549',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_549',4)" onmouseout="samHidePopup('auto_label_549')"onclick="samTouchClick(event)">定理 7.6</a>。
+例如，若让 $\mx{A}$ 对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_parallelogram',2)" onmouseout="samHidePopup('popupterm_parallelogram')" onclick="void(0)">平行四边形</span>面积变小，则 $\mx{A}^{-1}$ 对应的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_parallelogram',2)" onmouseout="samHidePopup('popupterm_parallelogram')" onclick="void(0)">平行四边形</span>面积会变大，反之亦然。
+
+<div class="figurediv">
+<a id="fig_det_inverse_2d_visualization"></a>
+    <canvas id="det_inverse_2d_visualization_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="det_inverse_2d_visualization_canvas_caption" class="ii_caption_box_regular">
+        <div id="det_inverse_2d_visualization_canvas_caption_steps">
+            <div id="det_inverse_2d_visualization_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 7.5：</span>
+            在这个交互式图解中，我们把 $2\times 2$ 矩阵 $\mx{A}$
+         形象地表示为组成它的两个列向量 $\vc{a}_{,1}$ 和 $\vc{a}_{,2}$，即
+         $\mx{A} = \bigl(\textcolor{#aa0000}{\vc{a}_{,1}}\,\, \textcolor{#00aa00}{\vc{a}_{,2}} \bigr)$.
+         图中的 $\textcolor{#aa0000}{\vc{a}_{,1}}$ 和 $\textcolor{#00aa00}{\vc{a}_{,2}}$
+         都可以移动。
+         回想一下，平行四边形的面积本质上就是矩阵行列式的绝对值。
+         根据<a href="ch07.html#theo_determinant_inverse" ontouchstart="samTouchDownPopup(this,'auto_label_549',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_549',4)" onmouseout="samHidePopup('auto_label_549')"onclick="samTouchClick(event)">定理 7.6</a>，$\mx{A}$ 的平行四边形变大时，其逆矩阵的平行四边形会变小，反之亦然。
+                <a href="ch07.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 7.5：</span>
+        在这个交互式图解中，我们把 $\hid{2\times 2}$ 矩阵 $\hid{\mx{A}}$
+         形象地表示为组成它的两个列向量 $\hid{\vc{a}_{,1}}$ 和 $\hid{\vc{a}_{,2}}$，即
+         $\hid{\mx{A} = \bigl(\textcolor{#aa0000}{\vc{a}_{,1}}\,\, \textcolor{#00aa00}{\vc{a}_{,2}} \bigr)}$.
+         图中的 $\hid{\textcolor{#aa0000}{\vc{a}_{,1}}}$ 和 $\hid{\textcolor{#00aa00}{\vc{a}_{,2}}}$
+         都可以移动。
+         回想一下，平行四边形的面积本质上就是矩阵行列式的绝对值。
+         根据定理 7.6，$\hid{\mx{A}}$ 的平行四边形变大时，其逆矩阵的平行四边形会变小，反之亦然。
+    
+        </div>
+    </div>
+    </div>
+
+    <div id="det_inverse_2d_visualization_canvas_equation_0_" class="equations_each">
+    $\mx{A} = \left(\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right.$
+    </div>
+    <div id="det_inverse_2d_visualization_canvas_equation_1_" class="equations_each">
+    $\left.\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right)$
+    </div>
+    <div id="det_inverse_2d_visualization_canvas_equation_2_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{a}_{,1}}$
+    </div>
+    <div id="det_inverse_2d_visualization_canvas_equation_3_" class="equations_each">
+    $\textcolor{#009000}{\vc{a}_{,2}}$
+    </div>
+    <div id="det_inverse_2d_visualization_canvas_equation_4_" class="equations_each">
+    $\mx{A}^{-1} = \left(\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right.$
+    </div>
+    <div id="det_inverse_2d_visualization_canvas_equation_5_" class="equations_each">
+    $\left.\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right)$
+    </div>
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_dt_expansion" onclick="samToggleClass(this, 'Chapter7_Section7.5')" style="background:#ffffff;">
+7.5 按列展开</a>
+</div>
+<div id="Chapter7_Section7.5" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节先定义<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_minor',2)" onmouseout="samHidePopup('popupterm_minor')" onclick="void(0)">余子式</span></i>：它是由方阵计算得到的一个标量。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_det_minor"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 7.8：</span>
+    <span class="definition_font_darker">余子式</span>
+    <br>
+         设 $\mx{A}$ 是一个 $n \times n$ 矩阵。删去 $\mx{A}$ 的第 $i$ 行和第 $j$ 列后，会得到一个 $(n-1) \times (n-1)$ 矩阵；它的行列式称为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_minor',2)" onmouseout="samHidePopup('popupterm_minor')" onclick="void(0)">余子式</span>，记作 $D_{ij}$。
+    </div>
+
+
+这些行列式通常称为矩阵的<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_minor',2)" onmouseout="samHidePopup('popupterm_minor')" onclick="void(0)">余子式</span></i>，也称一阶余子式。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_612"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.6：</span>
+    <span class="definition_font_darker"></span>
+    <br>设矩阵 $\mx{A}$ 为
+
+<a id="auto_label_613"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} = 
+\begin{pmatrix}
+1 & 2 & 3 \\
+4 & 5 & 6\\
+7 & 8 & 9
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.48)</span>
+</td></tr>
+</table>
+
+求 $D_{1,2}$ 和 $D_{3,1}$。
+删去第 $1$ 行和第 $2$ 列即可得到 $D_{1,2}$，因此
+
+<a id="auto_label_614"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+D_{1,2} = \det
+\begin{pmatrix}
+4 & 6\\
+7 & 9
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.49)</span>
+</td></tr>
+</table>
+
+删去第 $3$ 行和第 $1$ 列即可得到 $D_{3,1}$，因此
+
+<a id="auto_label_615"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+D_{3,1} = \det
+\begin{pmatrix}
+ 2 & 3 \\
+ 5 & 6
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.50)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_determinant_expansion"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 7.7：</span>
+    <span class="definition_font_darker">按行或按列展开</span>
+    <br>
+    $n \times n$ 矩阵 $\mx{A}$ 的行列式可按第 $i$ 行展开计算：
+
+<a id="eq_row_expansion"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\det(\mx{A}) = \sum_j (-1)^{i+j} a_{ij} D_{ij} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.51)</span>
+</td></tr>
+</table>
+
+也可以按第 $j$ 列展开计算：
+
+<a id="eq_column_expansion"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\det(\mx{A}) = \sum_i (-1)^{i+j} a_{ij} D_{ij} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.52)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_616" onclick="samToggleClass(this, 'Proof_no_5')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_5" class="class_section_div_visible">
+<hr class="hr_proof">
+$\mx{A}$ 的第 $j$ 列可以写成如下<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>：
+
+<a id="auto_label_617"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\vc{a}_{,j} = a_{1j} \vc{i}_1 + a_{2j} \vc{i}_2 + \ldots + a_{nj} \vc{i}_n
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.53)</span>
+</td></tr>
+</table>
+
+其中 $\vc{i}_1, \ldots, \vc{i}_n$ 是标准<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，$\vc{i}_j$ 的第 $j$ 个分量为 $1$，其余分量均为 $0$。
+利用行列式的线性性质（<a href="ch07.html#theo_determinant_properties" ontouchstart="samTouchDownPopup(this,'auto_label_543',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_543',4)" onmouseout="samHidePopup('auto_label_543')"onclick="samTouchClick(event)">定理 7.1</a>中的性质 $(iii)$），可将行列式写成
+
+<a id="auto_label_618"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\det(\mx{A}) = \sum_k a_{kj} \det(\mx{B}_k) ,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.54)</span>
+</td></tr>
+</table>
+
+其中 $\mx{B}_i$ 除第 $j$ 列被替换为 $\vc{i}_i$ 外，与 $\mx{A}$ 完全相同。
+经过 $i-1$ 次行交换和 $j-1$ 次列交换，可得
+$\det(\mx{B}_i) = (-1)^{i+j} \det(\mx{C}_i)$，
+其中
+
+<a id="auto_label_619"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{C}_i =
+\begin{pmatrix}
+1 & 0\\
+0 & D_{ij}
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.55)</span>
+</td></tr>
+</table>
+
+要完成证明，只需说明 $\det(\mx{C}_i) = \det(D_{ij})$。
+根据<a href="ch07.html#theo_determinant_permutations" ontouchstart="samTouchDownPopup(this,'auto_label_546',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_546',4)" onmouseout="samHidePopup('auto_label_546')"onclick="samTouchClick(event)">定理 7.3</a>，有
+
+<a id="auto_label_620"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \det(\mx{C}_i) = \sum_p  c_{p(1),1} c_{p(2),2} \ldots c_{p(n),n} \sigma(p).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.56)</span>
+</td></tr>
+</table>
+
+由于第一列从第 $2$ 行到第 $n$ 行均为零，只有满足 $p(1)=1$ 的排列会对求和产生贡献。因此
+
+<a id="auto_label_621"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ \det(\mx{C}_i) = \sum_{p,p(1)=1} c_{p(1),1} c_{p(2),2} \ldots c_{p(n),n} \sigma(p) =
+ \sum_{p,p(1)=1} c_{p(2),2} \ldots c_{p(n),n} \sigma(p) = 
+  \sum_{q} d_{q(1),1} \ldots d_{q(n-1),n-1} \sigma(q) = \det{(D_{ij})} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.57)</span>
+</td></tr>
+</table>
+
+再由
+$\det(\mx{A}) = \det(\mx{A}^\T)$，即可从按列展开的结论得到按行展开的证明。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_622"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.7：</span>
+    <span class="definition_font_darker"></span>
+    <br>计算
+
+<a id="auto_label_623"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix}
+1 & 2 & 3 \\
+4 & 5 & 6\\
+7 & 8 & 9
+\end{vmatrix} 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.58)</span>
+</td></tr>
+</table>
+
+先按第 $1$ 行展开：
+
+<a id="auto_label_624"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix}
+1 & 2 & 3 \\
+4 & 5 & 6\\
+7 & 8 & 9
+\end{vmatrix} = 
+1
+\begin{vmatrix}
+5 & 6\\
+8 & 9
+\end{vmatrix} 
+- 2
+\begin{vmatrix}
+4 & 6\\
+7 & 9
+\end{vmatrix} 
++3
+\begin{vmatrix}
+4 & 5 \\
+7 & 8 
+\end{vmatrix} 
+= 1 (45-48) - 2 (36-42) + 3 (32-35) = 
+-3 + 12 - 9 = 0
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.59)</span>
+</td></tr>
+</table>
+
+再按第 $2$ 列展开计算同一个行列式：
+
+<a id="auto_label_625"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix}
+1 & 2 & 3 \\
+4 & 5 & 6\\
+7 & 8 & 9
+\end{vmatrix} = 
+-2
+\begin{vmatrix}
+4& 6\\
+7 & 9
+\end{vmatrix} 
++5
+\begin{vmatrix}
+1 & 3\\
+7 & 9
+\end{vmatrix} 
+-8
+\begin{vmatrix}
+1 & 3 \\
+4 & 6 
+\end{vmatrix} 
+= -2 (36-42) +5 (9-21) -8 (6-12) = 
+12 -60 +48 = 0.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.60)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+当某一行或某一列含有许多零时，沿该行或该列展开尤为方便。下面的例子说明了这一点。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_626"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.8：</span>
+    <span class="definition_font_darker"></span>
+    <br>计算
+
+<a id="auto_label_627"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix}
+1 & 2 & 3 & 3 & \pi \\
+4 & 5 & 0 & 4 & -912\\
+0 & 0 & 0 & 0 & 1 \\
+7 & 8 & 0 & 5 & -\pi^2 \\
+0 & 2 & 0 & 0 & 77
+\end{vmatrix}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.61)</span>
+</td></tr>
+</table>
+
+先按第 $3$ 行展开，得到
+
+<a id="auto_label_628"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix}
+1 & 2 & 3 & 3 & \pi \\
+4 & 5 & 0 & 4 & -912\\
+0 & 0 & 0 & 0 & 1 \\
+7 & 8 & 0 & 5 & -\pi^2 \\
+0 & 2 & 0 & 0 & 77
+\end{vmatrix} 
+= 0 + 0 + 0 + 0 + 1 
+\begin{vmatrix}
+1 & 2 & 3 & 3 \\
+4 & 5 & 0 & 4 \\
+7 & 8 & 0 & 5 \\
+0 & 2 & 0 & 0
+\end{vmatrix}. 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.62)</span>
+</td></tr>
+</table>
+
+继续按第 $3$ 列展开：
+
+<a id="auto_label_629"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix}
+1 & 2 & 3 & 3 & \pi \\
+4 & 5 & 0 & 4 & -912\\
+0 & 0 & 0 & 0 & 1 \\
+7 & 8 & 0 & 5 & -\pi^2 \\
+0 & 2 & 0 & 0 & 77
+\end{vmatrix} 
+= 
+\begin{vmatrix}
+1 & 2 & 3 & 3 \\
+4 & 5 & 0 & 4 \\
+7 & 8 & 0 & 5 \\
+0 & 2 & 0 & 0
+\end{vmatrix}
+= 3
+\begin{vmatrix}
+4 & 5 & 4 \\
+7 & 8 & 5 \\
+0 & 2 & 0
+\end{vmatrix}
++ 0 + 0 + 0 . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.63)</span>
+</td></tr>
+</table>
+
+现在再按第 $3$ 行展开：
+
+<a id="auto_label_630"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix}
+1 & 2 & 3 & 3 & \pi \\
+4 & 5 & 0 & 4 & -912\\
+0 & 0 & 0 & 0 & 1 \\
+7 & 8 & 0 & 5 & -\pi^2 \\
+0 & 2 & 0 & 0 & 77
+\end{vmatrix} 
+= 
+3
+\begin{vmatrix}
+4 & 5 & 4 \\
+7 & 8 & 5 \\
+0 & 2 & 0
+\end{vmatrix} = 
+3 \cdot (-2)
+ \begin{vmatrix}
+4 & 4 \\
+7  & 5 \\
+\end{vmatrix} =
+-6 (20-28) = 48
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.64)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_det_triangular_matrix_determinant"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.9：</span>
+    <span class="definition_font_darker">三角矩阵的行列式</span>
+    <br>    
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triangular_matrix',2)" onmouseout="samHidePopup('popupterm_triangular_matrix')" onclick="void(0)">三角矩阵</span>的行列式等于其对角元素的乘积。
+利用按行或按列展开，很容易看出这一点。例如，下面这个行列式等于多少？
+
+<a id="auto_label_631"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ \begin{vmatrix} 
+11 & 0 & 0 \\
+1 & 17  & 0 \\
+1 & 2 & 42
+ \end{vmatrix} ?
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.65)</span>
+</td></tr>
+</table>
+
+反复按第一行展开，得到
+
+<a id="auto_label_632"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ \begin{vmatrix} 
+11 & 0 & 0 \\
+1 & 17  & 0 \\
+1 & 2 & 42
+ \end{vmatrix} = 
+11
+ \begin{vmatrix} 
+17  & 0 \\
+2 & 42
+ \end{vmatrix} = 
+11 \cdot 17 
+ \begin{vmatrix} 
+42
+ \end{vmatrix} = 
+11 \cdot 17  \cdot 42 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.66)</span>
+</td></tr>
+</table>
+
+因此，该行列式就是对角元素的乘积。
+    </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_633"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.10：</span>
+    <span class="definition_font_darker">把一列的倍数加到另一列</span>
+    <br>    
+根据性质 (vi)，把一列的若干倍加到（或从中减去）另一列，不会改变行列式。这一性质有时能大幅简化计算。
+例如：
+
+<a id="auto_label_634"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix} 
+1 & 1 & 1\\
+1 & 2 & 2 \\
+1 & 3 & 9
+ \end{vmatrix} = 
+ \begin{vmatrix} 
+1 & 1 & 0 \\
+1 & 2  & 0 \\
+1 & 3 & 6
+ \end{vmatrix} =
+ \begin{vmatrix} 
+1 & 0 & 0 \\
+1 & 1  & 0 \\
+1 & 2 & 6
+ \end{vmatrix} = 1 \cdot 1 \cdot 6 = 6 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.67)</span>
+</td></tr>
+</table>
+
+第一步用第 $3$ 列减去第 $2$ 列，第二步用新的第 $2$ 列减去第 $1$ 列。最后一步利用了<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_triangular_matrix',2)" onmouseout="samHidePopup('popupterm_triangular_matrix')" onclick="void(0)">三角矩阵</span>的行列式等于对角元素乘积这一事实
+    （见<a href="ch07.html#ex_det_triangular_matrix_determinant">例 7.9</a>）。
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_adjoint" onclick="samToggleClass(this, 'Chapter7_Section7.6')" style="background:#ffffff;">
+7.6 伴随矩阵</a>
+</div>
+<div id="Chapter7_Section7.6" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节将介绍方阵 $\mx{A}$ 的<i>伴随矩阵</i> $\adj( \mx{A} )$。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_adjoint"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 7.9：</span>
+    <span class="definition_font_darker">伴随矩阵</span>
+    <br>
+伴随矩阵 $\adj( \mx{A} )$ 是一个在位置 $(i,j)$ 上的元素为
+$(-1)^{i+j} D_{ji}$ 的矩阵。与上一节相同，$D_{ij}$ 表示从矩阵 $\mx{A}$ 中删去第 $i$ 行和第 $j$ 列后所得矩阵的行列式。
+    </div>
+
+
+注意，定义中使用的是 $D_{ji}$，而不是 $D_{ij}$。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_dt_adjoint2x2"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.11：</span>
+    <span class="definition_font_darker"></span>
+    <br>计算如下 $2 \times 2$ 矩阵的伴随矩阵：
+
+<a id="auto_label_635"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{pmatrix}
+a_{11} & a_{12}\\
+a_{21} & a_{22}
+\end{pmatrix} ,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.68)</span>
+</td></tr>
+</table>
+
+首先需要计算各个余子式 $D_{ij}$。
+$D_{11}$ 是删去第 $1$ 行和第 $1$ 列后所得矩阵的行列式，因此
+$D_{11}=a_{22}$。同理，$D_{12} = a_{21}$、$D_{21} = a_{12}$、$D_{22} = a_{11}$。
+故伴随矩阵为
+
+<a id="auto_label_636"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\adj(\mx{A}) =
+\begin{pmatrix}
+a_{22} & -a_{12}\\
+-a_{21} & a_{11}
+\end{pmatrix} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.69)</span>
+</td></tr>
+</table>
+
+例如，$\adj(\mx{A})_{12} = -D_{21} = -a_{12}$。
+可以看到，主对角线上的两个元素交换了位置，而非主对角线上的两个元素改变了符号。
+    </div>
+
+
+伴随矩阵与逆矩阵有着密切联系，如下定理所示。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_dt_inverse_adjoint"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 7.8：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+若 $\mx{A}$ 为方阵，$\adj(\mx{A})$ 为其伴随矩阵，则
+
+<a id="auto_label_637"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} (\adj(\mx{A})) = (\adj(\mx{A})) \mx{A} = \det(\mx{A}) \mx{I} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.70)</span>
+</td></tr>
+</table>
+
+若 $\det(\mx{A}) \neq 0$，则 $\mx{A}$ 可逆，且其逆矩阵为
+
+<a id="auto_label_638"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A}^{-1} = \frac{1}{\det \mx{A}} \adj \mx{A} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.71)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_639" onclick="samToggleClass(this, 'Proof_no_6')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_6" class="class_section_div_visible">
+<hr class="hr_proof">
+考察乘积 $\mx{B} = (\adj (\mx{A})) \mx{A}$。$\mx{B}$ 的对角元素 $b_{jj}$ 为
+
+<a id="auto_label_640"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+b_{jj} = \sum_i (\adj (\mx{A}))_{ji} a_{ij} =
+\sum_i (-1)^{i+j} D_{ij} a_{ij} = \det \mx{A},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.72)</span>
+</td></tr>
+</table>
+
+其中，$(\adj \mx{A})_{ji}$ 是 $\mx{A}$ 的伴随矩阵在第 $j$ 行、第 $i$ 列的元素（标量），$a_{ij}$
+仍表示 $\mx{A}$ 在第 $i$ 行、第 $j$ 列的元素。
+最后一个等式来自关于行列式展开的<a href="ch07.html#theo_determinant_expansion" ontouchstart="samTouchDownPopup(this,'auto_label_550',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_550',4)" onmouseout="samHidePopup('auto_label_550')"onclick="samTouchClick(event)">定理 7.7</a>。
+对于 $i\neq j$ 的非对角元素 $b_{ij}$，有
+
+<a id="auto_label_641"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+b_{ij} = \sum_k (\adj (\mx{A}))_{ik} a_{kj} =
+\sum_i (-1)^{i+k} D_{ij} a_{ki} a_{kj} = 0.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.73)</span>
+</td></tr>
+</table>
+
+最后一个等号成立，是因为 $\sum_i (-1)^{i+k} D_{ij} a_{ki} a_{kj}$ 正是把矩阵 $\mx{A}$ 的第 $j$ 列替换为第 $i$ 列后计算行列式的表达式。由于 $i \neq j$，修改后的矩阵有两列相同，故其行列式为零。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_642"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.12：</span>
+    <span class="definition_font_darker"></span>
+    <br>利用<a href="ch07.html#theo_dt_inverse_adjoint" ontouchstart="samTouchDownPopup(this,'auto_label_551',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_551',4)" onmouseout="samHidePopup('auto_label_551')"onclick="samTouchClick(event)">定理 7.8</a>，计算 $2 \times 2$ 矩阵的逆矩阵格外方便。
+在<a href="ch07.html#ex_dt_adjoint2x2">例 7.11</a>中，我们看到一般的 $2 \times 2$ 矩阵
+
+<a id="auto_label_643"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ 
+\mx{A} = \begin{pmatrix}
+a_{11} & a_{12}\\
+a_{21} & a_{22}
+\end{pmatrix} ,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.74)</span>
+</td></tr>
+</table>
+
+的伴随矩阵为
+
+<a id="auto_label_644"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\adj(\mx{A}) =
+\begin{pmatrix}
+a_{22} & -a_{12}\\
+-a_{21} & a_{11}
+\end{pmatrix} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.75)</span>
+</td></tr>
+</table>
+
+根据<a href="ch07.html#theo_dt_inverse_adjoint" ontouchstart="samTouchDownPopup(this,'auto_label_551',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_551',4)" onmouseout="samHidePopup('auto_label_551')"onclick="samTouchClick(event)">定理 7.8</a>，有
+
+<a id="auto_label_645"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A}^{-1} = \frac{1}{\det \mx{A}} \adj \mx{A} = 
+\frac{1}{a_{11} a_{22} - a_{12} a_{21}}
+\begin{pmatrix}
+a_{22} & -a_{12}\\
+-a_{21} & a_{11}
+\end{pmatrix},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.76)</span>
+</td></tr>
+</table>
+
+这与上一章<a href="../ch06_matrices/ch06.html#theo_mtx_2x2_inverse" ontouchstart="samTouchDownPopup(this,'auto_label_419',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_419',4)" onmouseout="samHidePopup('auto_label_419')"onclick="samTouchClick(event)">定理 6.3</a>中的结果一致。
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_cramers_rule" onclick="samToggleClass(this, 'Chapter7_Section7.7')" style="background:#ffffff;">
+7.7 克拉默法则</a>
+</div>
+<div id="Chapter7_Section7.7" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节将介绍克拉默法则。当我们想求方程
+$\mx{A}\vc{x}=\vc{y}$ 的解 $\vc{x}$，却不需要知道 $\mx{A}$ 的逆矩阵时，它非常有用。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_cramers_rule"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 7.9：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+若 $\mx{A}$ 为方阵且 $\det \mx{A} \neq 0$，则矩阵方程 $\mx{A}\vc{x} = \vc{y}$ 的解 $\vc{x}$ 满足
+
+<a id="auto_label_646"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+x_i =\frac{ \det
+\begin{pmatrix}
+\vc{a}_1 & \ldots & \vc{a}_{i-1} & \vc{y} & \vc{a}_{i+1} & \ldots & \vc{a}_n
+\end{pmatrix}
+}{\det \mx{A}} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.77)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+换言之，把 $\mx{A}$ 的第 $i$ 列替换为等式右侧的 $\vc{y}$，计算所得矩阵的行列式，再除以 $\mx{A}$ 的行列式，就能直接得到解向量 $\vc{x}$ 的第 $i$ 个坐标。
+这个方法简单得几乎令人难以置信。
+
+<div class="proof_font">
+<a id="auto_label_647" onclick="samToggleClass(this, 'Proof_no_7')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_7" class="class_section_div_visible">
+<hr class="hr_proof">
+考察行列式
+
+<a id="auto_label_648"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det
+\begin{pmatrix}
+\vc{a}_1 & \ldots & \vc{a}_{i-1} & \vc{y} & \vc{a}_{i+1} & \ldots & \vc{a}_n
+\end{pmatrix} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.78)</span>
+</td></tr>
+</table>
+
+由矩阵方程 $\mx{A}\vc{x} = \vc{y}$ 可知，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span> $\vc{y}$ 是 $\mx{A}$ 各列的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_combination',2)" onmouseout="samHidePopup('popupterm_linear_combination')" onclick="void(0)">线性组合</span>，即
+
+<a id="auto_label_649"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{y} = \sum_j x_j \vc{a}_j .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.79)</span>
+</td></tr>
+</table>
+
+由于行列式关于每一列都是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>的，故
+
+<a id="auto_label_650"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det
+\begin{pmatrix}
+\vc{a}_1 & \ldots & \vc{a}_{i-1} & \vc{y} & \vc{a}_{i+1} & \ldots & \vc{a}_n
+\end{pmatrix}  = 
+\sum_j x_j \det
+\begin{pmatrix}
+\vc{a}_1 & \ldots & \vc{a}_{i-1} &  \vc{a}_{j}   & \vc{a}_{i+1} & \ldots & \vc{a}_n
+\end{pmatrix}  = x_i \det \mx{A} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.80)</span>
+</td></tr>
+</table>
+
+在上述求和中，只要 $j \neq i$，相应矩阵便有两列相同，因此其行列式为零；而当 $j=i$ 时，得到 $x_i \det \mx{A}$。证毕。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_651"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.13：</span>
+    <span class="definition_font_darker"></span>
+    <br>考察矩阵方程
+
+<a id="auto_label_652"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{pmatrix}
+a_{11} & a_{12}\\
+a_{21} & a_{22}
+\end{pmatrix} 
+\begin{pmatrix}
+x_1\\
+x_2
+\end{pmatrix} 
+=
+\begin{pmatrix}
+y_1\\
+y_2
+\end{pmatrix} .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.81)</span>
+</td></tr>
+</table>
+
+若 $\det(\mx{A}) = a_{11} a_{22} - a_{12} a_{21} \neq 0$，则解唯一，且
+
+<a id="auto_label_653"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ x_1 = \frac{
+\begin{vmatrix}
+y_1 & a_{12}\\
+y_2 & a_{22}
+\end{vmatrix} 
+}{
+\begin{vmatrix}
+a_{11} & a_{12}\\
+a_{21} & a_{22}
+\end{vmatrix} 
+} = 
+\frac{y_1 a_{22} - y_2 a_{12}}{a_{11} a_{22} - a_{12} a_{21}}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.82)</span>
+</td></tr>
+</table>
+
+以及
+
+<a id="auto_label_654"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+ x_2 = \frac{
+\begin{vmatrix}
+a_{11} & y_1 \\
+a_{21} & y_2 
+\end{vmatrix} 
+}{
+\begin{vmatrix}
+a_{11} & a_{12}\\
+a_{21} & a_{22}
+\end{vmatrix} 
+} = 
+\frac{y_2 a_{11} - y_1 a_{21}}{a_{11} a_{22} - a_{12} a_{21}}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.83)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+在<a href="ch07.html#fig_det_determinant2d_solving">交互式图解 7.6</a>中，我们用克拉默法则求解方程组
+$\mx{A}\vc{z}=\vc{b}$ 中的 $\vc{z}$。
+
+<div class="figurediv">
+<a id="fig_det_determinant2d_solving"></a>
+    <canvas id="determinant2d_solving_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="determinant2d_solving_canvas_caption" class="ii_caption_box_regular">
+        <div id="determinant2d_solving_canvas_caption_steps">
+            <div id="determinant2d_solving_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 7.6：</span>
+            在这个交互式图解中，我们把 $2\times 2$ 矩阵 $\mx{A}$
+             形象地表示为组成它的两个列向量 $\vc{a}_{,1}$ 和 $\vc{a}_{,2}$，即
+             $\mx{A} = \bigl(\textcolor{#aa0000}{\vc{a}_{,1}}\,\, \textcolor{#00aa00}{\vc{a}_{,2}} \bigr)$.
+             我们要解 $\mx{A}\vc{z} = \vc{b}$，即计算 $\vc{z} = \mx{A}^{-1}\vc{b}$。
+             为使图示更清楚，这里写作 $\vc{z}=(x,y)$。
+             图中的列向量可以移动，黑色箭头表示 $\vc{b}$。
+             解 $\vc{z}=(x,y)$ 由克拉默法则求得。
+                <a href="ch07.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 7.6：</span>
+        在这个交互式图解中，我们把 $\hid{2\times 2}$ 矩阵 $\hid{\mx{A}}$
+             形象地表示为组成它的两个列向量 $\hid{\vc{a}_{,1}}$ 和 $\hid{\vc{a}_{,2}}$，即
+             $\hid{\mx{A} = \bigl(\textcolor{#aa0000}{\vc{a}_{,1}}\,\, \textcolor{#00aa00}{\vc{a}_{,2}} \bigr)}$.
+             我们要解 $\hid{\mx{A}\vc{z} = \vc{b}}$，即计算 $\hid{\vc{z} = \mx{A}^{-1}\vc{b}}$。
+             为使图示更清楚，这里写作 $\hid{\vc{z}=(x,y)}$。
+             图中的列向量可以移动，黑色箭头表示 $\hid{\vc{b}}$。
+             解 $\hid{\vc{z}=(x,y)}$ 由克拉默法则求得。
+    
+        </div>
+    </div>
+    </div>
+
+    <div id="determinant2d_solving_canvas_equation_0_" class="equations_each">
+    $\mx{A} = \left(\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right.$
+    </div>
+    <div id="determinant2d_solving_canvas_equation_1_" class="equations_each">
+    $\left.\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right)$
+    </div>
+    <div id="determinant2d_solving_canvas_equation_2_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{a}_{,1}}$
+    </div>
+    <div id="determinant2d_solving_canvas_equation_3_" class="equations_each">
+    $\textcolor{#009000}{\vc{a}_{,2}}$
+    </div>
+    <div id="determinant2d_solving_canvas_equation_4_" class="equations_each">
+    $\det(\mx{A})=$
+    </div>
+    <div id="determinant2d_solving_canvas_equation_5_" class="equations_each">
+    $\left(\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right.$
+    </div>
+    <div id="determinant2d_solving_canvas_equation_6_" class="equations_each">
+    $\left.\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right)\begin{pmatrix}x\\y\end{pmatrix}=\left(\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right.$
+    </div>
+    <div id="determinant2d_solving_canvas_equation_7_" class="equations_each">
+    $\left.\begin{array}{l} \hid{1} \\ \hid{1} \end{array}\right)$
+    </div>
+    <div id="determinant2d_solving_canvas_equation_8_" class="equations_each">
+    $x=$
+    </div>
+    <div id="determinant2d_solving_canvas_equation_9_" class="equations_each">
+    $y=$
+    </div>
+    <div id="determinant2d_solving_canvas_equation_10_" class="equations_each">
+    $\vc{b}$
+    </div>
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_main_theorem" onclick="samToggleClass(this, 'Chapter7_Section7.8')" style="background:#ffffff;">
+7.8 行列式、线性无关与可逆性</a>
+</div>
+<div id="Chapter7_Section7.8" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_dt_main_theorem"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 7.10：</span>
+    <span class="definition_font_darker"></span>
+    <br>
+对任意方阵 $\mx{A}$，下列命题彼此等价：
+    
+<a id="auto_label_655"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \begin{array}{ll}
+        (i)    &  \spc\mx{A}\spc\text{ 的列向量构成一组基}  \\
+        (ii)    &  \spc\mx{A}\spc\text{ 的行向量构成一组基}  \\
+        (iii)    &  \spc\text{矩阵方程} \spc \mx{A} \vc{x} = 0 \spc\text{只有零解} \spc \vc{x}=0 \\
+        (iv)    &  \spc\text{对于任意}\spc \vc{y}\spc\text{，矩阵方程}\spc \mx{A} \vc{x} = \vc{y} \spc\text{都有解} \\
+        (v)    &  \spc\text{矩阵} \spc \mx{A} \spc\text{可逆}  \\
+        (vi)    &  \spc\det \mx{A} \neq 0 \\
+        \end{array}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.84)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_656" onclick="samToggleClass(this, 'Proof_no_8')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_8" class="class_section_div_visible">
+<hr class="hr_proof">
+由<a href="../ch06_matrices/ch06.html#theo_mtx_lots_of_equivalences" ontouchstart="samTouchDownPopup(this,'auto_label_552',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_552',4)" onmouseout="samHidePopup('auto_label_552')"onclick="samTouchClick(event)">定理 6.9</a>可知，$(i)、(ii)、(iii)、(iv)、(v)$ 彼此等价。这里只需证明它们还与 $(vi)$ 等价。
+<br><br>
+若 $\det \mx{A} \neq 0$，则由<a href="ch07.html#theo_dt_inverse_adjoint" ontouchstart="samTouchDownPopup(this,'auto_label_551',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_551',4)" onmouseout="samHidePopup('auto_label_551')"onclick="samTouchClick(event)">定理 7.8</a>可知该矩阵可逆。
+反之，若矩阵 $\mx{A}$ 可逆，则由<a href="ch07.html#theo_dt_inverse_adjoint" ontouchstart="samTouchDownPopup(this,'auto_label_551',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_551',4)" onmouseout="samHidePopup('auto_label_551')"onclick="samTouchClick(event)">定理 7.8</a>有 $\det \mx{A} \det \mx{A}^{-1} = 1$，因此 $\det \mx{A} \neq 0$ 且 $\det \mx{A}^{-1} \neq 0$。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_657"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.14：</span>
+    <span class="definition_font_darker">同一直线上的三个点</span>
+    <br>    
+利用行列式推导一个约束，用来判断三点 $(x_1,y_1)$、$(x_2,y_2)$ 和 $(x_3,y_3)$ 是否<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_collinear',2)" onmouseout="samHidePopup('popupterm_collinear')" onclick="void(0)">共线</span>，也就是是否位于同一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>上。
+<br><br>
+若三点<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_collinear',2)" onmouseout="samHidePopup('popupterm_collinear')" onclick="void(0)">共线</span>，则存在一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>，不妨记为 $ax+by+c = 0$，使三个点均位于该<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>上。换言之，
+
+<a id="auto_label_658"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+a x_1+b y_1+c = 0 \\
+a x_2+b y_2+c = 0 \\
+a x_3+b y_3+c = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.85)</span>
+</td></tr>
+</table>
+
+把它改写成矩阵—向量方程：
+
+<a id="auto_label_659"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{pmatrix}
+x_1 & y_1 & 1 \\
+x_2 & y_2 & 1 \\
+x_3 & y_3 & 1
+\end{pmatrix} 
+\begin{pmatrix}
+a\\
+b\\
+c
+\end{pmatrix} = 0 . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.86)</span>
+</td></tr>
+</table>
+
+ 
+这是一个 $\mx{A}\vc{s}=0$ 型方程，其中 $\vc{s} = (a, b, c)$。
+根据<a href="ch07.html#theo_dt_main_theorem" ontouchstart="samTouchDownPopup(this,'auto_label_553',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_553',4)" onmouseout="samHidePopup('auto_label_553')"onclick="samTouchClick(event)">定理 7.10</a>，若 $\det{\mx{A}} \neq 0$，方程只有 $a=b=c=0$ 这一零解，意味着这些点不在同一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>上。反之，若 $\det{\mx{A}} = 0$，则至少存在一个非零解。每个解 $\vc{s}$ 都对应一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>。不过要注意，解的数乘
+$\lambda \vc{s}$ 与 $\vc{s}$ 对应同一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>。
+<br><br>
+结论：三点<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_collinear',2)" onmouseout="samHidePopup('popupterm_collinear')" onclick="void(0)">共线</span>，当且仅当
+
+<a id="auto_label_660"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{vmatrix}
+x_1 & y_1 & 1 \\
+x_2 & y_2 & 1 \\
+x_3 & y_3 & 1
+\end{vmatrix} = 0 .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.87)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_661"></a>
+<div class="example_box">
+    <span class="definition_font">例 7.15：</span>
+    <span class="definition_font_darker">基础矩阵</span>
+    <br>    
+在<a href="../ch05_gausselim/ch05.html#fig_ge_teaser">交互式图解 5.2</a>中，我们看到第一幅图像中二维点的位置受到另一幅图像中对应二维点位置的约束。这是因为两个二维点都是同一个三维点的投影。
+<br><br>
+把坐标为 $(u_1,u_2,u_3)$ 的三维点<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_projection',2)" onmouseout="samHidePopup('popupterm_projection')" onclick="void(0)">投影</span>为二维图像点 $\vc{v} = (v_1,v_2)$，可以用一个相对简单的模型描述。使用所谓的<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_homogeneous_coordinates',2)" onmouseout="samHidePopup('popupterm_homogeneous_coordinates')" onclick="void(0)">齐次坐标</span></i>后，这个模型会更加简洁。此时，点用额外添加一个取值为 $1$ 的坐标的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>表示。在这种表示下，三维点写成
+
+<a id="auto_label_662"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{u} = \begin{pmatrix}
+u_1\\
+u_2\\
+u_3\\
+1
+\end{pmatrix}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.88)</span>
+</td></tr>
+</table>
+
+ 
+图像点写成
+
+<a id="auto_label_663"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v} = \begin{pmatrix}
+v_1\\
+v_2\\
+1
+\end{pmatrix} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.89)</span>
+</td></tr>
+</table>
+
+ 
+于是，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_projection',2)" onmouseout="samHidePopup('popupterm_projection')" onclick="void(0)">投影</span>模型为
+
+<a id="auto_label_664"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\lambda 
+\begin{pmatrix}
+v_1\\
+v_2\\
+1
+\end{pmatrix}
+ = 
+\lambda \begin{pmatrix}
+p_{11} & p_{12} & p_{13} & p_{14} \\
+p_{21} & p_{22} & p_{23} & p_{24} \\
+p_{31} & p_{32} & p_{33} & p_{34}
+\end{pmatrix} 
+\begin{pmatrix}
+u_1\\
+u_2\\
+u_3\\
+1
+\end{pmatrix}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.90)</span>
+</td></tr>
+</table>
+
+ 
+或者用矩阵和向量记号写成
+
+<a id="auto_label_665"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\lambda \vc{v} = \mx{P} \vc{u}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.91)</span>
+</td></tr>
+</table>
+
+在这个模型方程中，$\mx{P}$ 称为<i>相机矩阵</i>，包含相机<i>位置</i>和<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_camera_orientation',2)" onmouseout="samHidePopup('popupterm_camera_orientation')" onclick="void(0)">朝向</span></i>的参数，$\lambda$ 是标量。由于方程中含有 $\lambda$，这个模型是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nonlinear',2)" onmouseout="samHidePopup('popupterm_nonlinear')" onclick="void(0)">非线性</span>的。尽管如此，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数的方法对分析和理解这个问题至关重要。
+<br><br>
+设有两幅图像，$\mx{P}_L$ 是第一幅图像对应的相机矩阵，$\mx{P}_R$ 是第二幅图像对应的相机矩阵。设<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_homogeneous_coordinates',2)" onmouseout="samHidePopup('popupterm_homogeneous_coordinates')" onclick="void(0)">齐次坐标</span>向量为 $\vc{u}$ 的同一个三维点同时出现在两幅图像中；它在第一幅图像中的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_homogeneous_coordinates',2)" onmouseout="samHidePopup('popupterm_homogeneous_coordinates')" onclick="void(0)">齐次坐标</span>向量为 $\vc{v}_L$，在第二幅图像中为 $\vc{v}_R$。
+两幅图像的相机矩阵方程为
+
+<a id="auto_label_666"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\lambda_L \vc{v}_L = \mx{P}_L \vc{u}\ \ \ \ \text{且} \ \ \ \
+\lambda_R \vc{v}_R = \mx{P}_R \vc{u}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.92)</span>
+</td></tr>
+</table>
+
+这两个矩阵方程可合并写成一个矩阵方程：
+
+<a id="auto_label_667"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{pmatrix}
+\mx{P}_L & \vc{v}_L  & \vc{0} \\ 
+\mx{P}_R & \vc{0} & \vc{v}_R 
+\end{pmatrix}
+\begin{pmatrix}
+\vc{u}\\
+-\lambda_L \\
+-\lambda_R 
+\end{pmatrix}
+ = 
+\begin{pmatrix}
+\vc{0}\\
+\vc{0}
+\end{pmatrix} . 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.93)</span>
+</td></tr>
+</table>
+
+注意，这里的矩阵和向量由其他矩阵或向量的<i>分块</i>组成，通常称为分块矩阵。
+该矩阵方程属于 $\mx{A} \vc{x} = \vc{0}$ 型，其中 $\mx{A}$ 是 $6 \times 6$ 方阵。这个方程有一个并非<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>的解 $\begin{pmatrix}\vc{u}\\-\lambda_L \\-\lambda_R \end{pmatrix}$。根据<a href="ch07.html#theo_dt_main_theorem" ontouchstart="samTouchDownPopup(this,'auto_label_553',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_553',4)" onmouseout="samHidePopup('auto_label_553')"onclick="samTouchClick(event)">定理 7.10</a>，这意味着
+$\det \mx{A} = 0$.
+若先沿第五列、再沿第六列展开该行列式，便得到
+
+<a id="auto_label_668"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{v}_L^\T \mx{F} \vc{v}_R = 0.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(7.94)</span>
+</td></tr>
+</table>
+
+ 
+这里，$\mx{F}$ 的各元素都是由两个相机矩阵的元素构成的 $4\times 4$ 矩阵的行列式。
+</div>
+
+
+</div>
+
+<div id="popupterm_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_basis')">
+<b>术语提示：</b><br>
+    基是向量空间中一组线性无关且张成整个空间的向量。
+    若基为 $\{\vc{e}_1,\vc{e}_2,\vc{e}_3\}$，则空间中的任意向量 $\vc{v}$ 都可由三个数 $(x,y,z)$ 表示，使得 $\vc{v} = x\vc{e}_1 +y\vc{e}_2 +z\vc{e}_3$。基常常省略不写，此时可记作 $\vc{v} = (x,y,z)$。为了区分不同向量的分量，也可记作 $\vc{v}=(v_x,v_y,v_z)$、$\vc{u}=(u_x,u_y,u_z)$。
+</div>
+<div id="popupterm_column_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_column_vector')">
+<b>术语提示：</b><br>
+$n$ 维列向量 $\vc{v}$ 相对于一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>表示，由 $n$ 个标量排成一列。
+向量元素有时记作 $v_1$、$v_2$、……、$v_n$。对于二维和三维向量，有时也用 $v_x$、$v_y$、$v_z$。
+记法为
+
+<a id="auto_label_1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \underbrace{
+    \vc{u} =
+    \begin{pmatrix}
+        u_x
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        u_1
+    \end{pmatrix}}_{\text{一维向量}},
+    \spc\spc
+    \underbrace{
+    \vc{v} =
+    \begin{pmatrix}
+        v_x \\
+        v_y
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        v_1 \\
+        v_2
+    \end{pmatrix}}_{\text{二维向量}},
+            \spc\spc
+    \underbrace{
+    \vc{w} =
+    \begin{pmatrix}
+        w_x \\
+        w_y \\
+        w_z
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        w_1 \\
+        w_2 \\
+        w_3
+    \end{pmatrix}}_{\text{三维向量}},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+其中 $\vc{u} = u_x \vc{e}_1$，$\vc{v} = v_x \vc{e}_1 + v_y \vc{e}_2$，
+$\vc{w} = w_x \vc{e}_1 + w_y \vc{e}_2 + w_z \vc{e}_3$。注意，$\vc{e}_i$ 是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量。
+<br>
+正文中也使用简写 $\vc{w} = \bigl(w_1,w_2,w_3\bigr)$，含义与上式相同（注意各向量元素之间有逗号）。行向量的各元素之间则不加逗号。
+</div>
+<div id="popupterm_homogeneous" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_homogeneous')">
+<b>术语提示：</b><br>
+满足 $\mx{A}\vc{x}=\vc{0}$ 的方程组称为齐次方程组。
+</div>
+<div id="popupterm_line" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_line')">
+<b>术语提示：</b><br>
+    在参数形式下，直线由起点 $S$、方向向量 $\vc{d}$ 和标量参数 $t$ 定义。直线上的任意点都可由直线方程
+    $P(t) = S + t\vc{d}$ 得到。这种表示适用于任意维数。
+    <br>
+    在隐式形式下，直线由一点 $S$ 和法向量 $\vc{n}$ 定义。对直线上的任意点 $P$，都有 $\vc{n}\cdot (P-S) = 0$。这种表示只适用于二维空间。
+</div>
+<div id="popupterm_linear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear')">
+<b>术语提示：</b><br>
+“线性”表示有关对象与运算保持加法和数乘结构。映射 $F$ 是线性的，当且仅当 $F(\vc{u}+\vc{v})=F(\vc{u})+F(\vc{v})$ 且 $F(k\vc{v})=kF(\vc{v})$。线性方程组只含未知量的一次项与常数项。
+</div>
+<div id="popupterm_linear_combination" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear_combination')">
+<b>术语提示：</b><br>
+    若向量 $\vc{u}$ 可表示为 $\vc{u}=k_1\vc{v}_1+k_2\vc{v}_2+\dots+k_n\vc{v}_n$，则称 $\vc{u}$ 是向量 $\vc{v}_1,\dots,\vc{v}_n$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>组合。
+</div>
+<div id="popupterm_collinear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_collinear')">
+<b>术语提示：</b><br>
+若若干点位于同一条直线上，则称这些点共线。二维平面内三点 $(x_i,y_i)$ 共线，当且仅当由三行 $(x_i,y_i,1)$ 构成的矩阵行列式为零。
+</div>
+<div id="popupterm_homogeneous_coordinates" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_homogeneous_coordinates')">
+<b>术语提示：</b><br>
+齐次坐标用一个额外分量表示点。对任意非零标量 $\lambda$，向量 $(\lambda x_1,\ldots,\lambda x_n,\lambda)$ 与 $(x_1,\ldots,x_n,1)$ 表示同一个点。
+</div>
+<div id="popupterm_camera_orientation" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_camera_orientation')">
+<b>术语提示：</b><br>
+相机朝向描述相机坐标轴相对于场景坐标系的旋转关系；它与相机位置共同决定三维点如何投影到图像平面。
+</div>
+<div id="popupterm_triangular_matrix" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_triangular_matrix')">
+<b>术语提示：</b><br>
+主对角线下方元素全为零的矩阵称为上三角矩阵；主对角线上方元素全为零的矩阵称为下三角矩阵。二者统称三角矩阵，其行列式等于对角元素的乘积。
+</div>
+<div id="popupterm_minor" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_minor')">
+<b>术语提示：</b><br>
+     设 $\mx{A}$ 为 $n \times n$ 矩阵。从 $\mx{A}$ 中删去第 $i$ 行和第 $j$ 列后得到一个 $(n-1) \times (n-1)$ 矩阵，其行列式称为余子式，记作 $D_{ij}$。
+</div>
+<div id="popupterm_nonlinear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_nonlinear')">
+<b>术语提示：</b><br>
+    若<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span> $F$ 不满足下面至少一条法则，则称它为非<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>映射：
+    
+<a id="auto_label_6"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \begin{cases}
+        F( \vc{x}' + \vc{x}'') = F(\vc{x}') + F(\vc{x}''), \\
+        F( \lambda \vc{x} ) = \lambda F(\vc{x}). \\
+       \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+</div>
+<div id="popupterm_orientation" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_orientation')">
+<b>术语提示：</b><br>
+在二维空间中，逆时针次序为<i>正</i>定向，顺时针次序为<i>负</i>定向。若沿正方向旋转 $\vc{u}$ 能使最小夹角 $[\vc{u},\vc{v}]$ 变为零，则平面中的 $\vc{u}$ 与 $\vc{v}$ 具有正定向。
+<br>
+对从同一原点出发的三维向量 $\vc{u}$、$\vc{v}$、$\vc{w}$，想象自己位于 $\vc{w}$ 的末端并望向原点；若从该处看 $\vc{u}$、$\vc{v}$ 具有正定向，则称三个向量具有<i>正定向</i>。负定向的定义类似。
+</div>
+<div id="popupterm_parallelepiped" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_parallelepiped')">
+<b>术语提示：</b><br>
+平行六面体是六个面均为平行四边形的三维几何体，可由三个向量确定。其有向体积 $V$ 等于这三个向量的标量三重积，例如 $V_s = (\vc{u} \times \vc{v}) \cdot \vc{w}$。
+</div>
+<div id="popupterm_parallelogram" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_parallelogram')">
+<b>术语提示：</b><br>
+平行四边形是两组对边分别等长的四边形（有四个顶点的多边形）。其两组对角分别相等，两组对边也分别平行。
+</div>
+<div id="popupterm_plane" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_plane')">
+<b>术语提示：</b><br>
+在参数形式（也称显式形式）下，平面方程为 $P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2$，
+其中 $S$ 是平面内一点，$\vc{d}_1$ 和 $\vc{d}_2$ 是平面内两个不平行的非零向量。改变参数 $t_1$ 和 $t_2$，可到达平面上的任意点 $P(t_1,t_2)$。
+<br>
+在隐式形式下，平面方程为 $\vc{n}\cdot(P-S)=0$，其中 $\vc{n}$ 是平面的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>，$S$ 是平面内一点。当且仅当点 $P$ 位于该平面内时，等式左边等于 $0$。
+</div>
+<div id="popupterm_projection" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_projection')">
+<b>术语提示：</b><br>
+投影是把向量空间映到某个子空间、并使该子空间中的向量保持不变的映射，因此连续投影两次与投影一次的结果相同。例如，把三维点正交投影到平面，就是将它映到平面上距它最近的点。
+</div>
+<div id="popupterm_row_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_row_vector')">
+<b>术语提示：</b><br>
+行向量是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>转置后得到的向量，原来的一列变为一行。
+本书默认向量为列向量。因此，对列向量 $\vc{v}$ 作转置，即得行向量 $\vc{v}^\T$。
+所以行向量写作 $\vc{v}^\T = \bigl(v_1\ \ v_2 \ \ v_3\bigr)$，注意各向量元素之间的空格。
+与之相对，列向量写作
+$\vc{w} =    \begin{pmatrix}        w_1 \\        w_2 \\        w_3    \end{pmatrix}$.
+</div>
+<div id="popupterm_triangular" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_triangular')">
+<b>术语提示：</b><br>
+    对含 $n$ 个方程和 $n$ 个未知量 $x_1,\dots,x_n$ 的线性方程组，若第 $i$ 个方程只含 $x_i,\dots,x_n$，则称其为三角形方程组。
+</div>
+<div id="popupterm_length" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_length')">
+<b>术语提示：</b><br>
+    向量 $\vc{v}$ 的长度记作 $\ln{\vc{v}}$。在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，长度的平方为 $\ln{\vc{v}}^2 = \vc{v}\cdot\vc{v}$，即 $\ln{\vc{v}} = \sqrt{\vc{v}\cdot\vc{v}}$。
+    例如，对三维向量可化简为 $\ln{\vc{v}} = \sqrt{v_x^2 + v_y^2 + v_z^2}$。
+</div>
+<div id="popupterm_zero_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_zero_vector')">
+<b>术语提示：</b><br>
+    零向量 $\vc{0}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $0$。给定一点 $P$，可写成 $\vc{0}=\overrightarrow{PP}$。
+ </div>
+
+<br><br>
+<div>
+    <table style="width:100%">
+    <tr>
+        <td align="left">
+            <a href="../ch06_matrices/ch06.html">第 6 章：矩阵（上一章）</a>   <!-- prev chapter -->
+        </td>
+        <td align="right">
+            <a href="../ch08_rank/ch08.html">第 8 章：秩（下一章）</a>   <!-- next chapter -->
+        </td>
+    </tr>
+    </table>
+</div>
+<div class="center"><img border="0" src="../images/endofchapter_gray.png"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,3296 @@
+<html lang="zh-CN"><head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <!--<meta name="viewport"/>-->
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=1"/>-->
+    <title>第 2 章：向量（沉浸式线性代数）</title>
+    <!-- load our own css files -->
+    <link rel="stylesheet" href="../css/la.css" type="text/css" />
+    <!-- set up MathJax -->
+    <script type="text/x-mathjax-config">
+    MathJax.Hub.Config(
+    {
+        menuSettings: { locale: "zh-hans" },
+        tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+        TeX:
+        {
+            Macros:
+            {
+                vc:     ["\\mathbf{#1}",1],
+                pvec:   ["\\overrightarrow{#1}",1],
+                mx:     ["\\mathbf{#1}",1],
+                invmx:  ["\\mathbf{#1}^{-1}",1],
+                inv:    ["{#1}^{-1}",1],
+                det:    ["\\operatorname{det}",0],
+                adj:    ["\\operatorname{adj}",0],
+                rank:   ["\\operatorname{rank}",0],
+                colrank:["\\operatorname{colrank}",0],
+                rowrank:["\\operatorname{rowrank}",0],
+                nullity:   ["\\operatorname{nullity}",0],
+                ln:     ["\\|#1\\|",1],
+                T:      ["\\mathrm{T}",0],
+                R:      ["\\mathbb{R}",0],
+                abs:    ["|#1|",1],
+                proj:   ["\\mathcal{P}_{#1}#2",2],
+                hid:    ["\\class{hidden}{#1}",1],
+                bs:     ["\\!\\!\\!\\!\\!\\!"],
+                bstwo:  ["\\!\\!"],
+                bstre:  ["\\!\\!\\!"],
+                bsfyra: ["\\!\\!\\!\\!"],
+                bsfem:  ["\\!\\!\\!\\!\\!"],
+                bfm:    ["\\!\\!\\!\\!\\!"],
+                spc:    ["\\,\\,\\,\\,"],
+                tr:     ["\\mathrm{tr}"],
+            }
+        }
+    });
+    MathJax.Hub.Config(
+    {
+        "HTML-CSS": {availableFonts: ["TeX"]},
+        MMLorHTML: {prefer: "HTML"},
+        extensions: ["TeX/color.js", "TeX/cancel.js"],
+    });
+    MathJax.Hub.Register.StartupHook("End",function ()
+    {
+        gHasLoaded--;
+        if(gHasLoaded <= 0) document.getElementById("loading_div").style.display = "none";
+        console.log("MathJax has loaded....ok");
+        samResizeAllCanvases(false);
+    });
+    </script>
+    <script type="text/javascript" src="../../mathjax/MathJax.js?config=TeX-AMS-MML_SVG-full"> </script>
+    <script src="../javascript/samtimer.js"></script>
+    <script src="../javascript/samdraw.js"></script>
+    <script src="../javascript/samcamera.js"></script>
+    <script src="../javascript/samillustration3d.js"></script>
+    <script src="../javascript/samillustration3d_helper2d.js"></script>
+    <script src="../javascript/samillustration3d_helper3d.js"></script>
+    <script src="../javascript/samobject.js"></script>
+    <script src="../javascript/samhelper.js"></script>
+    <script src="../javascript/samgame2d.js"></script>
+    <script src="../javascript/samtextwindow.js"></script>
+    <script src="../javascript/vec.js"></script>
+    <script src="ch02_init.js"></script>
+    <script src="breakout.js"></script>
+    <script src="chapter2megainit.js"></script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-67249736-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+<body onload="fChapter2MegaInit()" onresize="samResizeAllCanvases(true)" oncontextmenu="return false;" onmousemove="bodyHTMLMoveMove()" onwheel="bodyHTMLMoveMove()">
+<span class="copyright_style">&copy; 2015-2020 Jacob Str&ouml;m、Kalle &Aring;str&ouml;m 与 Tomas Akenine-M&ouml;ller</span>
+<div style="clear: both;"></div>
+<div id="loading_div" class="loadscreen">
+    <p align="right">正在加载并构建本章……</p>
+</div>
+<div style ="margin-left: 10%; margin-right: 10%"><div id="auto_label_16" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_16')">
+<b>定义 2.3：向量加法</b><br>        两个向量 $\vc{u}$ 和 $\vc{v}$ 的和 $\vc{u}+\vc{v}$ 按如下方法构造：先把 $\vc{u}$ 放在任意位置，再平移 $\vc{v}$，使 $\vc{v}$ 的起点与 $\vc{u}$ 的终点重合。以 $\vc{u}$ 的起点为起点、$\vc{v}$ 的终点为终点的向量，就是 $\vc{u}+\vc{v}$。
+    </div>
+<div id="auto_label_17" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_17')">
+<b>定义 2.4：向量数乘</b><br>        向量 $\vc{v}$ 与标量 $k$ 相乘得到向量 $k\vc{v}$。它与 $\vc{v}$ 平行，长度为 $\abs{k}\,\ln{\vc{v}}$。若 $k$ 为负，$k\vc{v}$ 与 $\vc{v}$ 方向相反；否则两者方向相同。若 $k=0$，则 $k\vc{v}=\vc{0}$。
+    </div>
+<div id="auto_label_18" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_18')">
+<b>定理 2.1：向量运算的性质</b><br>        设 $\vc{u}$、$\vc{v}$ 和 $\vc{w}$ 为同一维数的向量，$k$ 和 $l$ 为标量，则下列法则成立：
+    \begin{gather}
+        \begin{array}{llr}
+        (i)    & \vc{u}+\vc{v} = \vc{v}+\vc{u}                      & \spc\text{（交换律）}  \\ 
+        (ii)   & (\vc{u}+\vc{v})+\vc{w} = \vc{u}+(\vc{v}+\vc{w})    & \spc\text{（结合律）} \\ 
+        (iii)  & \vc{v}+\vc{0} = \vc{v}                             & \spc\text{（零向量的存在性）}  \\ 
+        (iv)   & \vc{v}+ (-\vc{v}) = \vc{0}                         & \spc\text{（负向量的存在性）}  \\ 
+        (v)    & k(l\vc{v}) = (kl)\vc{v}                            & \spc\text{（结合律）}\\ 
+        (vi)   & 1\vc{v} = \vc{v}                                   & \spc\text{（乘法单位元）}  \\ 
+        (vii)  & 0\vc{v} = \vc{0}                                   & \spc\text{（标量零）}  \\ 
+        (viii) & k\vc{0} = \vc{0}                                   & \spc\text{（零向量）}  \\ 
+        (ix)   & k(\vc{u}+\vc{v}) = k\vc{u}+k\vc{v}                 & \spc\text{（分配律 1）}  \\ 
+        (x)    & (k+l)\vc{v} = k\vc{v}+l\vc{v}                      & \spc\text{（分配律 2）}  \\ 
+        \end{array}
+    \end{gather}
+    </div>
+<div id="auto_label_19" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_19')">
+<b>式 (2.7)：</b><br>\begin{align}
+    \ln{k\vc{u}} &= \abs{k}\,\ln{\vc{u}}, \\ 
+    \ln{k\vc{v}} &= \abs{k}\,\ln{\vc{v}},
+    \end{align}
+</div>
+<div id="auto_label_20" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_20')">
+<b>定理 2.2：中点公式</b><br>                                                                如右图所示，设 $M$ 是连接 $A$ 与 $B$ 的线段的中点，$O$ 是另一点。则从 $O$ 指向 $M$ 的向量 $\overrightarrow{OM}$ 可写为
+    \begin{equation}
+    \overrightarrow{OM} = \frac{1}{2}(\overrightarrow{OA} + \overrightarrow{OB}).
+    \end{equation}
+    </div>
+<div id="auto_label_21" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_21')">
+<b>式 (2.16)：</b><br>\begin{equation}
+       \pvec{OM} = \pvec{OA} + \pvec{AM}.
+           \end{equation}
+</div>
+<div id="auto_label_22" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_22')">
+<b>式 (2.18)：</b><br>\begin{equation}
+       \pvec{OM} = \pvec{OA'} -\frac{1}{2}\pvec{AM}.
+           \end{equation}
+</div>
+<div id="auto_label_23" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_23')">
+<b>定理 2.3：一维坐标</b><br>                                        设 $\vc{e}$ 是一条直线上的非零向量。对该直线上的任意向量 $\vc{v}$，存在唯一的数 $x$，使得
+    \begin{equation}
+        \vc{v} = x \vc{e}.
+    \end{equation}
+    （右图中的向量 $\vc{v}$ 可以移动。）
+    </div>
+<div id="auto_label_24" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_24')">
+<b>式 (2.25)：</b><br>\begin{equation}
+    \vc{v} = \vc{u} + \vc{w} = x \vc{e}_1 + y \vc{e}_2.
+    \end{equation}
+</div>
+<div id="auto_label_25" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_25')">
+<b>式 (2.26)：</b><br>\begin{equation}
+    \vc{v} = x' \vc{e}_1 + y' \vc{e}_2.
+    \end{equation}
+</div>
+<div id="auto_label_26" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_26')">
+<b>式 (2.27)：</b><br>\begin{gather}
+     x \vc{e}_1 + y \vc{e}_2= x' \vc{e}_1 + y' \vc{e}_2 \\ 
+     \Longleftrightarrow \\ 
+     (x-x') \vc{e}_1 = (y'-y) \vc{e}_2.
+    \end{gather}
+</div>
+<div id="auto_label_27" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_27')">
+<b>定理 2.4：二维坐标</b><br>                                                                                设 $\vc{e}_1$ 和 $\vc{e}_2$ 是同一平面内两个不平行的向量。对该平面内的任意向量 $\vc{v}$，存在唯一的坐标对 $(x,y)$，使得
+    \begin{equation}
+        \vc{v}  = x\vc{e}_1 + y\vc{e}_2.
+    \end{equation}
+    （图中的向量 $\vc{v}$、$\vc{e}_1$ 和 $\vc{e}_2$ 均可移动。）
+    </div>
+<div id="auto_label_28" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_28')">
+<b>式 (2.31)：</b><br>\begin{equation}
+    \vc{v}  = x \vc{e}_1 + y \vc{e}_2 + z \vc{e}_3.
+    \end{equation}
+</div>
+<div id="auto_label_29" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_29')">
+<b>式 (2.32)：</b><br>\begin{equation}
+    \vc{v}  = x' \vc{e}_1 + y' \vc{e}_2 + z' \vc{e}_3.
+    \end{equation}
+</div>
+<div id="auto_label_30" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_30')">
+<b>定义 2.5：列向量记法</b><br>        给定一组基，$n$ 维列向量 $\vc{v}$（目前只讨论 $n\in [1,2,3]$）是由 $n$ 个标量竖直排列而成的一列。这些标量分量有时也称为向量元素，可以依次编号为 $v_1$、$v_2$、$v_3$；方便时也可用 $x$、$y$、$z$ 作下标。记法如下：
+    \begin{gather}
+        \underbrace{        \vc{u} =
+        \begin{pmatrix}            u_x
+        \end{pmatrix}        =
+        \begin{pmatrix}            u_1
+        \end{pmatrix}}_{\text{一维向量}},
+        \spc\spc
+        \underbrace{        \vc{v} =
+        \begin{pmatrix}            v_x \\
+            v_y
+        \end{pmatrix}        =
+        \begin{pmatrix}            v_1 \\
+            v_2
+        \end{pmatrix}}_{\text{二维向量}},
+                \spc\spc
+                \\ 
+        \underbrace{        \vc{w} =
+        \begin{pmatrix}            w_x \\
+            w_y \\
+            w_z
+        \end{pmatrix}        =
+        \begin{pmatrix}            w_1 \\
+            w_2 \\
+            w_3
+        \end{pmatrix}}_{\text{三维向量}},
+    \end{gather}
+    其中 $\vc{u} = u_x \vc{e}_1$，$\vc{v} = v_x \vc{e}_1 + v_y \vc{e}_2$，
+    $\vc{w} = w_x \vc{e}_1 + w_y \vc{e}_2 + w_z \vc{e}_3$。
+    </div>
+<div id="auto_label_31" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_31')">
+<b>式 (2.49)：</b><br>\begin{equation}
+\vc{u}+\vc{v} = (1,2,3,4,5) + (5,4,3,2,1) = (1+5,2+4,3+3,4+2,5+1) = (6,6,6,6,6)
+    \end{equation}
+</div>
+<div id="auto_label_32" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_32')">
+<b>定义 2.9：实坐标空间</b><br>        向量空间 $\R^n$ 由所有 $n$ 元组 $\vc{u} = (u_1, u_2, \ldots, u_n)$ 构成，其中每个 $u_i$ 都是实数。它是实数域 $\R$ 上的向量空间，其中向量加法定义为 $\vc{u}+\vc{v} = (u_1+v_1, u_2+v_2, \ldots, u_n+v_n)$，向量数乘定义为 $k\vc{v} = (k v_1, k v_2, \ldots, k v_n)$，其中 $k\in \R$。
+ </div>
+
+<a id="ch_vec">
+<h1>第 2 章：向量</h1>
+</a>
+<hr class="hr_big_shadow">
+<br>
+
+<div id="menu_button" class="menu_class">
+    <input type="button" class="roundmenubutton" value="菜单" onclick="samToggleMainMenu('menu', 'menu_button')">
+</div>
+<form action="http://graphics.cs.lth.se/" method="get">
+<div id="menu" style="display:none" class="menu_class">
+        <input type="submit" class="mymenubutton" value="目录" formaction="../tableofcontents.html">
+        <input type="submit" class="mymenubutton" value="上一章" formaction="../ch01_introduction/ch01.html">
+        <input type="submit" class="mymenubutton" value="下一章" formaction="../ch03_dotproduct/ch03.html">
+        <input type="submit" class="mymenubutton" value="报告问题" formaction="mailto:immersivemath@gmail.com?Subject=%E3%80%8A%E6%B2%89%E6%B5%B8%E5%BC%8F%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E3%80%8B%E6%94%B9%E8%BF%9B%E5%BB%BA%E8%AE%AE" target="_top">
+        <input type="button" class="mymenubutton" value="关闭菜单" onclick="samToggleMainMenu('menu_button', 'menu')">
+</div>
+</form>
+<input type="button" onclick="samToggleDivObject(this, 'table_of_contents', '本章目录', '隐藏本章目录');" value="本章目录">
+<br>
+<div id="table_of_contents" class="ii_caption_box" style="display:none">
+
+<a href="ch02.html#auto_label_33">
+<h4>2.1 点与向量</h4>
+</a>
+<a href="ch02.html#sec_vec_addition">
+<h4>2.2 向量加法</h4>
+</a>
+<a href="ch02.html#sec_vec_scalar_mult">
+<h4>2.3 向量数乘</h4>
+</a>
+<a href="ch02.html#sec_vec_arithmetic">
+<h4>2.4 向量运算的性质</h4>
+</a>
+<a href="ch02.html#sec_vec_bases">
+<h4>2.5 向量的基与坐标</h4>
+</a>
+<a href="ch02.html#auto_label_34">
+<h4>2.6 三维以上的向量空间</h4>
+</a>
+<a href="ch02.html#auto_label_35">
+<h4>2.6.1 一般定义</h4>
+</a>
+<a href="ch02.html#auto_label_36">
+<h4>2.7 小结</h4>
+</a>
+</div>
+<br>
+
+向量是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数中最基本、也最重要的概念之一。
+向量无处不在，只是通常看不见。人们介绍向量时，往往从严格的数学定义入手，或先讨论速度、力、加速度等具体实例。
+本章换一种方式：先借助交互演示建立直观认识，再逐步给出数学定义。<a href="ch02.html#fig_vec_breakout">交互式图解 2.1</a>展示小球的速度向量；它同时包含运动方向（小球往哪里运动）和速率（运动得有多快）。
+
+<div class="figurediv">
+<a id="fig_vec_breakout"></a>
+    <canvas id="breakout_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="breakout_canvas_buttons" class="center">        <button onclick="samBreakoutRestartButtonClicked('breakout_canvas')">重新开始</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="breakout_canvas_caption" class="ii_caption_box_regular">
+        <div id="breakout_canvas_caption_steps">
+            <div id="breakout_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.1：</span>
+            这个打砖块小游戏展示了向量的概念。亲自玩一玩，在交互中认识向量。使用左右方向键控制挡板，也可以触摸滑动。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.1：</span>
+        这个打砖块小游戏展示了向量的概念。亲自玩一玩，在交互中认识向量。使用左右方向键控制挡板，也可以触摸滑动。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+
+<div class="section_style">
+<a id="auto_label_33" onclick="samToggleClass(this, 'Chapter2_Section2.1')" style="background:#ffffff;">
+2.1 点与向量</a>
+</div>
+<div id="Chapter2_Section2.1" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本书用斜体大写字母表示点，例如 $A$、$B$ 和 $Q$。前几章的大部分内容会使用二维点和三维点，偶尔也会使用一维点。我们先给出向量的定义。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_vec_vector"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 2.1：</span>
+    <span class="definition_font_darker">向量</span>
+    <br>
+        设 $A$ 和 $B$ 为两点。从 $A$ 指向 $B$ 的有向<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">线</span>段记作：
+    
+<a id="auto_label_37"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \overrightarrow{AB}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.1)</span>
+</td></tr>
+</table>
+
+    这条有向<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">线</span>段构成一个<i>向量</i>。若平移一条有向线段后能与另一条方向和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>均相同的有向线段重合，则二者表示同一个向量。
+    </div>
+
+
+
+<div class="float_right_canvas_div">
+<a id="fig_vec_line_seg_equivalent"></a>    <canvas id="line_seg_equivalent_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="line_seg_equivalent_canvas_buttons" class="center">        <button onclick="samResetButtonClicked('line_seg_equivalent_canvas')">重置</button>        <button onclick="samForwardButtonClicked('line_seg_equivalent_canvas')">前进</button>    </div>
+    <div id="line_seg_equivalent_canvas_equation_0_" class="equations_each">
+    $A$
+    </div>
+    <div id="line_seg_equivalent_canvas_equation_1_" class="equations_each">
+    $B$
+    </div>
+    <div id="line_seg_equivalent_canvas_equation_2_" class="equations_each">
+    $\overrightarrow{AB}$
+    </div>
+    <div id="line_seg_equivalent_canvas_equation_3_" class="equations_each">
+    $C$
+    </div>
+    <div id="line_seg_equivalent_canvas_equation_4_" class="equations_each">
+    $D$
+    </div>
+    <div id="line_seg_equivalent_canvas_equation_5_" class="equations_each">
+    $\overrightarrow{CD} = \vc{v}$
+    </div>
+</div>
+
+例如，<a href="ch02.html#fig_vec_line_seg_equivalent">交互式图解 2.2</a>中的两条有向<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">线</span>段 $\overrightarrow{AB}$ 和 $\overrightarrow{CD}$ 表示同一个向量。单击“前进”按钮即可看出这一点。
+<br><br>
+我们说 $\overrightarrow{AB}$ 是一个向量，并且
+
+<a id="auto_label_38"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \overrightarrow{AB} = \overrightarrow{CD}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.2)</span>
+</td></tr>
+</table>
+
+向量还可以简写为单个黑体字母，例如 $\vc{v}$。如图所示，$\vc{v} = \overrightarrow{AB} = \overrightarrow{CD}$。
+有些教材区分有向线段和向量，把简写 $\vc{v}$ 专用于真正的向量，而用较长的 $\overrightarrow{AB}$ 表示有向线段。这种区分在数学上或许更为严谨，但本书忽略二者的区别，把向量与有向线段视为同一概念。
+<br><br>
+为方便起见，我们还会使用向量的<i>起点</i>和<i>终点</i>这两个术语：箭头所在的一端是终点，另一端是起点。
+<br><br>
+一个向量完全由以下两项确定：
+<ol>
+  <li>方向；</li>
+  <li><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>。</li>
+</ol>
+请注意，其中没有向量的起始位置。只要方向和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>不变，就可以把它平移到任意位置。<a href="ch02.html#fig_vec_translation">交互式图解 2.3</a> 展示了这一点。
+
+<div class="figurediv">
+<a id="fig_vec_translation"></a>
+    <canvas id="vectrans_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="vectrans_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('vectrans_canvas')">后退</button>        <button onclick="samResetButtonClicked('vectrans_canvas')">重置</button>        <button onclick="samForwardButtonClicked('vectrans_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="vectrans_canvas_caption" class="ii_caption_box_regular">
+        <div id="vectrans_canvas_caption_steps">
+            <div id="vectrans_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.3：</span>
+            向量没有固定的起始位置。图中把这个向量画在某处，但即使平移到别处，它仍是同一个向量。单击或点按<b>前进</b>来移动向量。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vectrans_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.3：</span>
+            尽管向量已经移动，它仍是同一个向量。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vectrans_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.3：</span>
+            现在有两个箭头，但二者表示同一个向量。这就像两个体重均为 $80$ 千克的人，其体重都用同一个数（$80$）表示。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vectrans_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.3：</span>
+            所有箭头都表示同一个向量。单击或点按并拖动箭头的起点或端点，即可移动箭头。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.3：</span>
+        向量没有固定的起始位置。图中把这个向量画在某处，但即使平移到别处，它仍是同一个向量。单击或点按<b>前进</b>来移动向量。
+        </div>
+    </div>
+    </div>
+
+    <div id="vectrans_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_1_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_2_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_3_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_4_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_5_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_6_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_7_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_8_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_9_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_10_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_11_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_12_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_13_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vectrans_canvas_equation_14_" class="equations_each">
+    $\vc{u}$
+    </div>
+</div>
+
+
+向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>记作 $\ln{\overrightarrow{AB}}$，也可简写为 $\ln{\vc{v}}$。
+
+<a id="auto_label_39"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \text{向量的长度：}\spc\spc \ln{\vc{v}}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.3)</span>
+</td></tr>
+</table>
+
+向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>是一个<i>标量</i>，也就是像 $7.5$ 这样的普通数。这里使用“标量”一词，是为了强调它只是一个数，而不是向量或点。向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>的具体计算方法将在<a href="../ch03_dotproduct/ch03.html#ch_dp">第 3 章</a>介绍。
+<br><br>
+请注意，点的顺序很重要。也就是说，若交换 $A$ 与 $B$ 的顺序，就会得到另一个向量 $\overrightarrow{BA}$。它的方向相反，但<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>相同，即 $\ln{\overrightarrow{AB}} = \ln{\overrightarrow{BA}}$。
+甚至 $\overrightarrow{AA}$ 也是一个向量，称为<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span></i>，见下面的定义。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_40"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 2.2：</span>
+    <span class="definition_font_darker">零向量</span>
+    <br>
+        <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>记作 $\vc{0}$，可以用起点与终点为同一点的有向<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>段表示，即 $\vc{0}=\overrightarrow{AA}$。注意 $\ln{\vc{0}}=0$，也就是说，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为零。
+</div>
+
+
+
+<div class="float_right_canvas_div">
+<a id="fig_vec_parallel_vectors"></a>    <canvas id="paralel_vectors_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+</div>
+
+若两个向量 $\vc{u}$ 和 $\vc{v}$ 方向相同或相反，则称它们平行；它们的长度不必相同。右侧的<a href="ch02.html#fig_vec_parallel_vectors">图 2.4</a>展示了这一点。你可以改变图中的向量：有些向量可拖动端点改变，有些则可拖动起点改变。
+记号
+
+<a id="auto_label_41"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{u}\, ||\, \vc{v}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.4)</span>
+</td></tr>
+</table>
+
+表示 $\vc{u}$ 与 $\vc{v}$ 平行。
+我们约定<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span> $\vc{0}$ 与其他所有向量都平行。
+接下来，我们先说明如何将两个向量相加得到一个新向量，再在<a href="ch02.html#sec_vec_scalar_mult">第 2.3 节</a>介绍<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span>。
+<p style="clear:both;"></p>
+
+</div>
+
+<div class="section_style">
+<a id="sec_vec_addition" onclick="samToggleClass(this, 'Chapter2_Section2.2')" style="background:#ffffff;">
+2.2 向量加法</a>
+</div>
+<div id="Chapter2_Section2.2" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数中有两种基本的向量运算，即<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span></i>和<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span></i>，后者有时也简称为数乘。
+本书的大部分数学内容都建立在这两种运算之上，即使是最复杂的运算，往往也能归结为加法与数乘。
+<a href="ch02.html#sec_vec_scalar_mult">第 2.3 节</a>将介绍<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span>，本节则先介绍<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>。所幸，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span>都符合我们的直觉。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_vec_vector_addition"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 2.3：</span>
+    <span class="definition_font_darker">向量加法</span>
+    <br>
+        两个向量 $\vc{u}$ 与 $\vc{v}$ 的和 $\vc{u}+\vc{v}$ 可按如下方式构造：先把 $\vc{u}$ 放在任意位置，再平移 $\vc{v}$，使 $\vc{v}$ 的起点与 $\vc{u}$ 的端点重合。于是，从 $\vc{u}$ 的起点指向 $\vc{v}$ 端点的向量就是 $\vc{u}+\vc{v}$。
+    </div>
+
+
+下面的<a href="ch02.html#fig_vec_vector_addition_triangle_rule">交互式图解 2.5</a>展示了向量和的具体构造过程。
+
+<div class="figurediv">
+<a id="fig_vec_vector_addition_triangle_rule"></a>
+    <canvas id="vector_add_tri_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="vector_add_tri_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('vector_add_tri_canvas')">后退</button>        <button onclick="samResetButtonClicked('vector_add_tri_canvas')">重置</button>        <button onclick="samForwardButtonClicked('vector_add_tri_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="vector_add_tri_canvas_caption" class="ii_caption_box_regular">
+        <div id="vector_add_tri_canvas_caption_steps">
+            <div id="vector_add_tri_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.5：</span>
+            图中给出了两个向量 $\vc{u}$ 和 $\vc{v}$，我们将把它们相加，得到向量和 $\vc{u} + \vc{v}$。
+             与往常一样，拖动向量的端点即可改变向量。
+             单击或点按<b>前进</b>，进入插图的下一阶段。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_add_tri_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.5：</span>
+            第一步，平移 $\vc{v}$，使其起点落在 $\vc{u}$ 的端点上。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_add_tri_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.5：</span>
+            从 $\vc{u}$ 的起点指向平移后 $\vc{v}$ 的端点，便得到向量和。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_add_tri_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.5：</span>
+            向量和 $\vc{u} + \vc{v}$ 以蓝色显示。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_add_tri_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.5：</span>
+            也可以改为平移 $\vc{u}$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_add_tri_canvas_caption_step6" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.5：</span>
+            同样，从第一个向量 $\vc{v}$ 的起点指向 $\vc{u}$ 的端点，便得到向量和。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_add_tri_canvas_caption_step7" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.5：</span>
+            如图所示，所得的向量和（蓝色向量）并未改变。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_add_tri_canvas_caption_step8" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.5：</span>
+            注意，$\vc{u}$、$\vc{v}$ 及其平移后的向量构成了一个平行四边形，而 $\vc{u}+\vc{v}$ 正是它的一条对角线。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.5：</span>
+        图中给出了两个向量 $\hid{\vc{u}}$ 和 $\hid{\vc{v}}$，我们将把它们相加，得到向量和 $\hid{\vc{u} + \vc{v}}$。
+             与往常一样，拖动向量的端点即可改变向量。
+             单击或点按<b>前进</b>，进入插图的下一阶段。
+        </div>
+    </div>
+    </div>
+
+    <div id="vector_add_tri_canvas_equation_0_" class="equations_each">
+    $\vc{u}+\vc{v}$
+    </div>
+    <div id="vector_add_tri_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="vector_add_tri_canvas_equation_2_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="vector_add_tri_canvas_equation_3_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="vector_add_tri_canvas_equation_4_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vector_add_tri_canvas_equation_5_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vector_add_tri_canvas_equation_6_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vector_add_tri_canvas_equation_7_" class="equations_each">
+    $\vc{v}$
+    </div>
+</div>
+
+
+<br><br>
+到目前为止，我们只在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>中，也就是二维空间中，展示了<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>。
+三维空间中的向量加法同样可以直观呈现，见下面的<a href="ch02.html#fig_vec_vector_addition_triangle_rule_3D">交互式图解 2.6</a>。按住鼠标右键并移动鼠标，或用双指滑动，即可旋转图形。
+
+<div class="figurediv">
+<a id="fig_vec_vector_addition_triangle_rule_3D"></a>
+    <canvas id="vector_add_tri_3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="vector_add_tri_3D_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('vector_add_tri_3D_canvas')">后退</button>        <button onclick="samResetButtonClicked('vector_add_tri_3D_canvas')">重置</button>        <button onclick="samForwardButtonClicked('vector_add_tri_3D_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="vector_add_tri_3D_canvas_caption" class="ii_caption_box_regular">
+        <div id="vector_add_tri_3D_canvas_caption_steps">
+            <div id="vector_add_tri_3D_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.6：</span>
+            图中给出了两个向量 $\vc{u}$ 和 $\vc{v}$，我们将把它们相加，得到向量和 $\vc{u} + \vc{v}$。
+            与往常一样，拖动向量的端点即可改变向量；此时，端点会在屏幕所在平面内移动。
+             单击或点按<b>前进</b>，进入插图的下一阶段。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_add_tri_3D_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.6：</span>
+            第一步，平移 $\vc{v}$，使其起点落在 $\vc{u}$ 的端点上。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_add_tri_3D_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.6：</span>
+            从 $\vc{u}$ 的起点指向平移后 $\vc{v}$ 的端点，便得到向量和。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_add_tri_3D_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.6：</span>
+            这里显示的就是向量和 $\vc{u} + \vc{v}$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_add_tri_3D_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.6：</span>
+            在最后一个阶段，我们添加了一些虚线辅助线，以便看清空间关系。
+    按住鼠标右键并移动鼠标，可以从另一个视角观察向量加法；在平板电脑上，用双指滑动即可完成相同操作。
+    通过这样改变视角，你可以验证 $\vc{u}$、$\vc{v}$ 和 $\vc{u}+\vc{v}$ 都位于同一平面内。还可以试着移动向量，使各点在屏幕上的投影不再落在同一条直线上。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.6：</span>
+        在最后一个阶段，我们添加了一些虚线辅助线，以便看清空间关系。
+    按住鼠标右键并移动鼠标，可以从另一个视角观察向量加法；在平板电脑上，用双指滑动即可完成相同操作。
+    通过这样改变视角，你可以验证 $\hid{\vc{u}}$、$\hid{\vc{v}}$ 和 $\hid{\vc{u}+\vc{v}}$ 都位于同一平面内。还可以试着移动向量，使各点在屏幕上的投影不再落在同一条直线上。
+        </div>
+    </div>
+    </div>
+
+    <div id="vector_add_tri_3D_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vector_add_tri_3D_canvas_equation_1_" class="equations_each">
+    $\vc{u}+\vc{v}$
+    </div>
+    <div id="vector_add_tri_3D_canvas_equation_2_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="vector_add_tri_3D_canvas_equation_3_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="vector_add_tri_3D_canvas_equation_4_" class="equations_each">
+    $\vc{v}$
+    </div>
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_vec_scalar_mult" onclick="samToggleClass(this, 'Chapter2_Section2.3')" style="background:#ffffff;">
+2.3 向量数乘</a>
+</div>
+<div id="Chapter2_Section2.3" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+在<a href="ch02.html#fig_vec_breakout">打砖块游戏 2.1</a>中，我们看到小球的速度在一段时间后提高了 50%。这就是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span>的一个例子：速度向量乘上了标量 $1.5$。数乘的标量也可以为负数，下面的定义概括了所有情形。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_vec_vector_scaling"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 2.4：</span>
+    <span class="definition_font_darker">向量数乘</span>
+    <br>
+        向量 $\vc{v}$ 乘以标量 $k$，得到向量 $k\vc{v}$。它与 $\vc{v}$ 平行，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $\abs{k}\,\ln{\vc{v}}$。若 $k$ 为负数，$k\vc{v}$ 与 $\vc{v}$ 方向相反；否则二者方向相同。若 $k=0$，则 $k\vc{v}=\vc{0}$。
+    </div>
+
+
+由此可得一个推论：若两个向量 $\vc{u}$ 和 $\vc{v}$ 对某个标量 $k$ 满足 $\vc{u} = k \vc{v}$，则 $\vc{u}$ 与 $\vc{v}$ 平行。
+<br><br>
+下面的<a href="ch02.html#fig_vec_scaling">交互式图解 2.7</a>展示了<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span>。不妨亲自动手试一试。
+
+<div class="figurediv">
+<a id="fig_vec_scaling"></a>
+    <canvas id="vector_scale_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="center">
+    <label>
+        <input id="vector_scale_canvas_slider0" type ="range"  min ="-2" max="2.0" step="any" value="1.0" style="width: 40%;" oninput="samSliderEvent(this, 0, 'vector_scale_canvas')"/>
+    </label>
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="vector_scale_canvas_caption" class="ii_caption_box_regular">
+        <div id="vector_scale_canvas_caption_steps">
+            <div id="vector_scale_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.7：</span>
+            这里展示了向量 $\vc{v}$ 乘以标量 $k$ 得到 $k\vc{v}$ 的过程。你可以移动向量 $\vc{v}$，也可以拖动插图下方的滑块来改变 $k$ 的值。
+    请观察 $k$ 为负数时 $k\vc{v}$ 的变化。作为练习，试着让 $\vc{v}$ 的端点与 $k\vc{v}$ 的端点重合。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.7：</span>
+        这里展示了向量 $\hid{\vc{v}}$ 乘以标量 $\hid{k}$ 得到 $\hid{k\vc{v}}$ 的过程。你可以移动向量 $\hid{\vc{v}}$，也可以拖动插图下方的滑块来改变 $\hid{k}$ 的值。
+    请观察 $\hid{k}$ 为负数时 $\hid{k\vc{v}}$ 的变化。作为练习，试着让 $\hid{\vc{v}}$ 的端点与 $\hid{k\vc{v}}$ 的端点重合。
+        </div>
+    </div>
+    </div>
+
+    <div id="vector_scale_canvas_equation_0_" class="equations_each">
+    $k=$
+    </div>
+    <div id="vector_scale_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="vector_scale_canvas_equation_2_" class="equations_each">
+    $k\vc{v}$
+    </div>
+</div>
+
+
+既然已经会做向量加法，也会用实数对向量进行数乘，那么向量减法也就顺理成章了。下面通过一个例子加以说明。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_vec_subtraction"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.1：</span>
+    <span class="definition_font_darker">向量减法</span>
+    <br>         利用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>（<a href="ch02.html#def_vec_vector_addition" ontouchstart="samTouchDownPopup(this,'auto_label_16',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_16',4)" onmouseout="samHidePopup('auto_label_16')"onclick="samTouchClick(event)">定义 2.3</a>）
+     和乘以 $-1$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span>（<a href="ch02.html#def_vec_vector_scaling" ontouchstart="samTouchDownPopup(this,'auto_label_17',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_17',4)" onmouseout="samHidePopup('auto_label_17')"onclick="samTouchClick(event)">定义 2.4</a>），
+     可以按下式从向量 $\vc{u}$ 中减去向量 $\vc{v}$：
+     
+<a id="auto_label_42"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \underbrace{\vc{u} + (\underbrace{-1\vc{v}}_{\text{数乘}})}_{\text{加法}} = \vc{u}-\vc{v},
+     \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.5)</span>
+</td></tr>
+</table>
+
+    这里引入了简写记号 $\vc{u}-\vc{v}$，表示等号左侧的表达式。下面用插图说明向量减法。
+    
+<div class="figurediv">
+<a id="auto_label_43"></a>
+    <canvas id="vector_subtraction2_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="vector_subtraction2_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('vector_subtraction2_canvas')">后退</button>        <button onclick="samResetButtonClicked('vector_subtraction2_canvas')">重置</button>        <button onclick="samForwardButtonClicked('vector_subtraction2_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="vector_subtraction2_canvas_caption" class="ii_caption_box_regular">
+        <div id="vector_subtraction2_canvas_caption_steps">
+            <div id="vector_subtraction2_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.8：</span>
+            这里展示向量减法 $\vc{u}-\vc{v}$。首先只显示两个向量 $\vc{u}$ 和 $\vc{v}$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_subtraction2_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.8：</span>
+            然后把 $\vc{v}$ 乘以 $-1$，得到 $-\vc{v}$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_subtraction2_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.8：</span>
+            接着平移 $-\vc{v}$，使它的起点与 $\vc{u}$ 的端点重合。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_subtraction2_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.8：</span>
+            把 $-\vc{v}$ 平移到其起点与 $\vc{u}$ 的端点重合，等同于将 $\vc{u}$ 与 $-\vc{v}$ 相加；所得向量和以蓝色显示。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_subtraction2_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.8：</span>
+            由此便得到向量之差 $\vc{u}-\vc{v}$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_subtraction2_canvas_caption_step6" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.8：</span>
+            最后可以看到，$\vc{u}-\vc{v}$ 就是从 $\vc{v}$ 的端点指向 $\vc{u}$ 端点的向量。你可以移动红色向量（$\vc{u}$）和绿色向量（$\vc{v}$）。作为练习，试着将 $\vc{u}$ 或 $\vc{v}$ 设为零向量，再试试令 $\vc{u}=\vc{v}$，观察会发生什么。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.8：</span>
+        最后可以看到，$\hid{\vc{u}-\vc{v}}$ 就是从 $\hid{\vc{v}}$ 的端点指向 $\hid{\vc{u}}$ 端点的向量。你可以移动红色向量（$\hid{\vc{u}}$）和绿色向量（$\hid{\vc{v}}$）。作为练习，试着将 $\hid{\vc{u}}$ 或 $\hid{\vc{v}}$ 设为零向量，再试试令 $\hid{\vc{u}=\vc{v}}$，观察会发生什么。
+        </div>
+    </div>
+    </div>
+
+    <div id="vector_subtraction2_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vector_subtraction2_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="vector_subtraction2_canvas_equation_2_" class="equations_each">
+    $-\vc{v}$
+    </div>
+    <div id="vector_subtraction2_canvas_equation_3_" class="equations_each">
+    $-\vc{v}$
+    </div>
+    <div id="vector_subtraction2_canvas_equation_4_" class="equations_each">
+    $-\vc{v}$
+    </div>
+    <div id="vector_subtraction2_canvas_equation_5_" class="equations_each">
+    $\vc{u}-\vc{v}$
+    </div>
+    <div id="vector_subtraction2_canvas_equation_6_" class="equations_each">
+    $\vc{u}-\vc{v}$
+    </div>
+    <div id="vector_subtraction2_canvas_equation_7_" class="equations_each">
+    $\vc{u}-\vc{v}$
+    </div>
+</div>
+
+
+    </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_vec_box"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.2：</span>
+    <span class="definition_font_darker">盒子</span>
+    <br>        本例将说明如何用三个两两垂直的向量构造一个盒子。
+    
+<div class="figurediv">
+<a id="auto_label_44"></a>
+    <canvas id="box_3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="box_3D_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('box_3D_canvas')">后退</button>        <button onclick="samResetButtonClicked('box_3D_canvas')">重置</button>        <button onclick="samForwardButtonClicked('box_3D_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="box_3D_canvas_caption" class="ii_caption_box_regular">
+        <div id="box_3D_canvas_caption_steps">
+            <div id="box_3D_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.9：</span>
+            本例中有红、绿、蓝三个向量，它们被约束为两两垂直，但长度可以交互调整。下面将展示如何用这些向量构造一个盒子。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="box_3D_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.9：</span>
+            首先，将红色向量与蓝色向量相加。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="box_3D_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.9：</span>
+            接着，从底部的四个点分别加上绿色向量。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="box_3D_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.9：</span>
+            最后，把顶部也连接起来。可以看到，到达盒子某个特定顶点有多种不同路径。试着改变红、绿、蓝三个粗向量的长度。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.9：</span>
+        本例中有红、绿、蓝三个向量，它们被约束为两两垂直，但长度可以交互调整。下面将展示如何用这些向量构造一个盒子。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+    </div>
+
+
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span>遵循若干运算律，这正是下一节的主题。
+</div>
+
+<div class="section_style">
+<a id="sec_vec_arithmetic" onclick="samToggleClass(this, 'Chapter2_Section2.4')" style="background:#ffffff;">
+2.4 向量运算的性质</a>
+</div>
+<div id="Chapter2_Section2.4" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+利用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span>进行运算相当直观，它们的性质也大致符合我们的预期。不过，像 $\vc{u}+(\vc{v}+\vc{w})=(\vc{u}+\vc{v})+\vc{w}$ 这样的等式仍须证明。<a href="ch02.html#theo_vec_arithmetic" ontouchstart="samTouchDownPopup(this,'auto_label_18',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_18',4)" onmouseout="samHidePopup('auto_label_18')"onclick="samTouchClick(event)">定理 2.1</a>概括了这些运算律。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_vec_arithmetic"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 2.1：</span>
+    <span class="definition_font_darker">向量运算的性质</span>
+    <br>
+        设 $\vc{u}$、$\vc{v}$ 和 $\vc{w}$ 是同一向量空间中的向量，$k$ 和 $l$ 是标量，则下列运算律成立：
+    
+<a id="auto_label_45"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+        \begin{array}{llr}
+        (i)    & \vc{u}+\vc{v} = \vc{v}+\vc{u}                      & \spc\text{（交换律）}  \\
+        (ii)   & (\vc{u}+\vc{v})+\vc{w} = \vc{u}+(\vc{v}+\vc{w})    & \spc\text{（结合律）} \\
+        (iii)  & \vc{v}+\vc{0} = \vc{v}                             & \spc\text{（零向量的存在性）}  \\
+        (iv)   & \vc{v}+ (-\vc{v}) = \vc{0}                         & \spc\text{（负向量的存在性）}  \\
+        (v)    & k(l\vc{v}) = (kl)\vc{v}                            & \spc\text{（结合律）}\\
+        (vi)   & 1\vc{v} = \vc{v}                                   & \spc\text{（数乘单位元）}  \\
+        (vii)  & 0\vc{v} = \vc{0}                                   & \spc\text{（标量零）}  \\
+        (viii) & k\vc{0} = \vc{0}                                   & \spc\text{（零向量）}  \\
+        (ix)   & k(\vc{u}+\vc{v}) = k\vc{u}+k\vc{v}                 & \spc\text{（分配律 1）}  \\
+        (x)    & (k+l)\vc{v} = k\vc{v}+l\vc{v}                      & \spc\text{（分配律 2）}  \\
+        \end{array}
+    \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.6)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+尽管上述大多数（乃至全部）运算律都显得自然直观，但仍须加以证明。建议你阅读这些证明，尤其要体验其中的交互式图解，它们有助于培养对这些运算律的直观认识。
+
+<div class="proof_font">
+<a id="auto_label_46" onclick="samToggleClass(this, 'Proof_no_0')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_0" class="class_section_div_visible">
+<hr class="hr_proof">
+$(i)$ 这一运算律（<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_commutativity',2)" onmouseout="samHidePopup('popupterm_commutativity')" onclick="void(0)">交换律</span>）已经在<a href="ch02.html#def_vec_vector_addition" ontouchstart="samTouchDownPopup(this,'auto_label_16',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_16',4)" onmouseout="samHidePopup('auto_label_16')"onclick="samTouchClick(event)">定义 2.3</a>的插图中得到证明。下面的<a href="ch02.html#fig_vec_commutativity_proof">交互式图解 2.10</a>给出了另一种证明方法。
+    
+<div class="figurediv">
+<a id="fig_vec_commutativity_proof"></a>
+    <canvas id="commutativity_addition_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="commutativity_addition_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('commutativity_addition_canvas')">后退</button>        <button onclick="samResetButtonClicked('commutativity_addition_canvas')">重置</button>        <button onclick="samForwardButtonClicked('commutativity_addition_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="commutativity_addition_canvas_caption" class="ii_caption_box_regular">
+        <div id="commutativity_addition_canvas_caption_steps">
+            <div id="commutativity_addition_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.10：</span>
+            本交互式图解展示向量加法的交换律，即
+                 $\vc{u}+\vc{v}=\vc{v}+\vc{u}$。单击或点按<b>前进</b>继续。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="commutativity_addition_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.10：</span>
+            左图中平移 $\vc{v}$，使其起点落在 $\vc{u}$ 的端点上；右图则反过来操作。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="commutativity_addition_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.10：</span>
+            蓝色向量是所得的向量和。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="commutativity_addition_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.10：</span>
+            接着显示两个和 $\vc{u}+\vc{v}$ 与 $\vc{v}+\vc{u}$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="commutativity_addition_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.10：</span>
+            最后，左右两边也都显示另一条平移后的向量。可以看到，无论两个向量按何种顺序相加，所得向量和都相同。别忘了，你可以移动这些向量。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.10：</span>
+        最后，左右两边也都显示另一条平移后的向量。可以看到，无论两个向量按何种顺序相加，所得向量和都相同。别忘了，你可以移动这些向量。
+        </div>
+    </div>
+    </div>
+
+    <div id="commutativity_addition_canvas_equation_0_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{u}}$
+    </div>
+    <div id="commutativity_addition_canvas_equation_1_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{u}}$
+    </div>
+    <div id="commutativity_addition_canvas_equation_2_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{u}}$
+    </div>
+    <div id="commutativity_addition_canvas_equation_3_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{u}}$
+    </div>
+    <div id="commutativity_addition_canvas_equation_4_" class="equations_each">
+    $\textcolor{#00aa00}{\vc{v}}$
+    </div>
+    <div id="commutativity_addition_canvas_equation_5_" class="equations_each">
+    $\textcolor{#00aa00}{\vc{v}}$
+    </div>
+    <div id="commutativity_addition_canvas_equation_6_" class="equations_each">
+    $\textcolor{#00aa00}{\vc{v}}$
+    </div>
+    <div id="commutativity_addition_canvas_equation_7_" class="equations_each">
+    $\textcolor{#00aa00}{\vc{v}}$
+    </div>
+    <div id="commutativity_addition_canvas_equation_8_" class="equations_each">
+    $\textcolor{#0000aa}{\vc{u}+\vc{v}}$
+    </div>
+    <div id="commutativity_addition_canvas_equation_9_" class="equations_each">
+    $\textcolor{#0000aa}{\vc{v}+\vc{u}}$
+    </div>
+</div>
+
+
+$(ii)$ <a href="ch02.html#fig_vec_associativity_proof">交互式图解 2.11</a>给出了这一运算律（<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_associativity',2)" onmouseout="samHidePopup('popupterm_associativity')" onclick="void(0)">结合律</span>）的证明。
+    
+<div class="figurediv">
+<a id="fig_vec_associativity_proof"></a>
+    <canvas id="associativity_addition_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="associativity_addition_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('associativity_addition_canvas')">后退</button>        <button onclick="samResetButtonClicked('associativity_addition_canvas')">重置</button>        <button onclick="samForwardButtonClicked('associativity_addition_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="associativity_addition_canvas_caption" class="ii_caption_box_regular">
+        <div id="associativity_addition_canvas_caption_steps">
+            <div id="associativity_addition_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.11：</span>
+            考虑三个向量 $\vc{u}$、$\vc{v}$ 和 $\vc{w}$。
+                 由于向量没有固定的起点，我们把它们首尾相接：让 $\vc{v}$ 从 $\vc{u}$ 的端点出发，再让 $\vc{w}$ 从 $\vc{v}$ 的端点出发。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="associativity_addition_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.11：</span>
+            用青色向量 $(\vc{v}+\vc{w})$ 代替 $\vc{v}$ 和 $\vc{w}$，所得结果是黑色向量 $\vc{u} + (\vc{v} + \vc{w})$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="associativity_addition_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.11：</span>
+            也可以用黄色向量 $\vc{u}+\vc{v}$ 代替 $\vc{u}$ 和 $\vc{v}$。所得结果是黑色向量 $(\vc{u}+\vc{v})+\vc{w}$。可以看到，它与上一步中的黑色向量完全相同。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="associativity_addition_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.11：</span>
+            因此，加法的结合次序不影响结果，括号可以省略，黑色向量可直接写成 $\vc{u}+\vc{v}+\vc{w}$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.11：</span>
+        考虑三个向量 $\hid{\vc{u}}$、$\hid{\vc{v}}$ 和 $\hid{\vc{w}}$。
+                 由于向量没有固定的起点，我们把它们首尾相接：让 $\hid{\vc{v}}$ 从 $\hid{\vc{u}}$ 的端点出发，再让 $\hid{\vc{w}}$ 从 $\hid{\vc{v}}$ 的端点出发。
+        </div>
+    </div>
+    </div>
+
+    <div id="associativity_addition_canvas_equation_0_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{u}}$
+    </div>
+    <div id="associativity_addition_canvas_equation_1_" class="equations_each">
+    $\textcolor{#00aa00}{\vc{v}}$
+    </div>
+    <div id="associativity_addition_canvas_equation_2_" class="equations_each">
+    $\textcolor{#0000aa}{\vc{w}}$
+    </div>
+    <div id="associativity_addition_canvas_equation_3_" class="equations_each">
+    $\textcolor{#00aaaa}{\vc{v}+\vc{w}}$
+    </div>
+    <div id="associativity_addition_canvas_equation_4_" class="equations_each">
+    $\vc{u}+(\vc{v}+\vc{w})$
+    </div>
+    <div id="associativity_addition_canvas_equation_5_" class="equations_each">
+    $\textcolor{#aaaa00}{\vc{u}+\vc{v}}$
+    </div>
+    <div id="associativity_addition_canvas_equation_6_" class="equations_each">
+    $(\vc{u}+\vc{v})+\vc{w}$
+    </div>
+    <div id="associativity_addition_canvas_equation_7_" class="equations_each">
+    $\vc{u}+\vc{v}+\vc{w}$
+    </div>
+</div>
+
+
+$(iii)$ 由于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为零，根据<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>的定义，$\vc{v}+\vc{0}$ 与 $\vc{v}$ 是同一个向量。
+<br>
+$(iv)$ 由于 $-\vc{v}$ 与 $\vc{v}$ 方向恰好相反，二者之和为零向量。
+<br>
+$(v)$ 证明思路是先从等号左边入手，确定所得向量的方向和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>，再对等号右边作同样的分析。具体细节留作练习。
+<br>
+$(vi)$ 由于 $1$ 是正数，$1\vc{v}$ 与 $\vc{v}$ 方向相同，只需再验证二者<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>相等。等号左边的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $\abs{1}\,\ln{\vc{v}}=\ln{\vc{v}}$，右边的长度也是 $\ln{\vc{v}}$，故该运算律成立。
+<br>
+$(vii)$ 与 $(viii)$ 首先要注意二者的区别。$(vii)$ 是标量零乘以 $\vc{v}$ 等于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>；$(viii)$ 则是标量 $k$ 乘以<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>仍等于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>。$(vii)$ 实际上已包含在<a href="ch02.html#def_vec_vector_scaling" ontouchstart="samTouchDownPopup(this,'auto_label_17',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_17',4)" onmouseout="samHidePopup('auto_label_17')"onclick="samTouchClick(event)">定义 2.4</a>中，因此只需证明 $(viii)$。$k\vc{0}$ 与 $\vc{0}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>均为零，故该运算律成立。
+<br>
+$(ix)$ 请先查看<a href="ch02.html#fig_vec_distributivity_rule1">交互式图解 2.12</a>。
+务必反复按<b>前进</b>，直到插图的最后一个阶段。插图之后将给出<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_distributivity',2)" onmouseout="samHidePopup('popupterm_distributivity')" onclick="void(0)">分配律</span>的形式证明。
+    
+<div class="figurediv">
+<a id="fig_vec_distributivity_rule1"></a>
+    <canvas id="vector_distributivity_3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="center">
+    <label>
+        <input id="vector_distributivity_3D_canvas_slider1" type ="range"  min ="-2" max="2.0" step="any" value="1.0" style="width: 40%;" oninput="samSliderEvent(this, 0, 'vector_distributivity_3D_canvas')"/>
+    </label>
+    </div>
+    <div id="vector_distributivity_3D_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('vector_distributivity_3D_canvas')">后退</button>        <button onclick="samResetButtonClicked('vector_distributivity_3D_canvas')">重置</button>        <button onclick="samForwardButtonClicked('vector_distributivity_3D_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="vector_distributivity_3D_canvas_caption" class="ii_caption_box_regular">
+        <div id="vector_distributivity_3D_canvas_caption_steps">
+            <div id="vector_distributivity_3D_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.12：</span>
+            本插图帮助说明运算律 $k(\vc{u}+\vc{v}) = k\vc{u}+k\vc{v}$。首先只显示两个向量 $\vc{u}$、$\vc{v}$ 及其和 $\vc{u}+\vc{v}$。
+                 按<b>前进</b>继续。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_distributivity_3D_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.12：</span>
+            接下来显示向量 $k\vc{u}$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_distributivity_3D_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.12：</span>
+            这里显示向量 $k\vc{v}$。拖动图下方的滑块可以改变标量 $k$，负值同样适用。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vector_distributivity_3D_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.12：</span>
+            最后也显示向量 $k(\vc{u}+\vc{v})$。
+                小三角形 $\triangle O A_1 B_1$ 与大三角形 $\triangle O A_2 B_2$ 相似：它们在 $A_1$ 与 $A_2$ 处的角相等，且边 $\vc{v}$、$\vc{u}$ 分别与 $k\vc{v}$、$k\vc{u}$ 成比例。因此，$k\vc{u}$ 与 $k\vc{v}$ 相加到达的点为 $k\vc{u}+k\vc{v}$，它与 $k(\vc{u}+\vc{v})$ 相同。
+                按住鼠标右键并移动鼠标，可以从另一个视角观察向量加法；在平板电脑上，用双指滑动即可完成相同操作。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.12：</span>
+        最后也显示向量 $\hid{k(\vc{u}+\vc{v})}$。
+                小三角形 $\hid{\triangle O A_1 B_1}$ 与大三角形 $\hid{\triangle O A_2 B_2}$ 相似：它们在 $\hid{A_1}$ 与 $\hid{A_2}$ 处的角相等，且边 $\hid{\vc{v}}$、$\hid{\vc{u}}$ 分别与 $\hid{k\vc{v}}$、$\hid{k\vc{u}}$ 成比例。因此，$\hid{k\vc{u}}$ 与 $\hid{k\vc{v}}$ 相加到达的点为 $\hid{k\vc{u}+k\vc{v}}$，它与 $\hid{k(\vc{u}+\vc{v})}$ 相同。
+                按住鼠标右键并移动鼠标，可以从另一个视角观察向量加法；在平板电脑上，用双指滑动即可完成相同操作。
+        </div>
+    </div>
+    </div>
+
+    <div id="vector_distributivity_3D_canvas_equation_0_" class="equations_each">
+    $k=$
+    </div>
+    <div id="vector_distributivity_3D_canvas_equation_1_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vector_distributivity_3D_canvas_equation_2_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="vector_distributivity_3D_canvas_equation_3_" class="equations_each">
+    $\vc{u} + \vc{v}$
+    </div>
+    <div id="vector_distributivity_3D_canvas_equation_4_" class="equations_each">
+    $k\vc{u}$
+    </div>
+    <div id="vector_distributivity_3D_canvas_equation_5_" class="equations_each">
+    $k\vc{v}$
+    </div>
+    <div id="vector_distributivity_3D_canvas_equation_6_" class="equations_each">
+    $k(\vc{u} + \vc{v})$
+    </div>
+    <div id="vector_distributivity_3D_canvas_equation_7_" class="equations_each">
+    $O$
+    </div>
+    <div id="vector_distributivity_3D_canvas_equation_8_" class="equations_each">
+    $A_1$
+    </div>
+    <div id="vector_distributivity_3D_canvas_equation_9_" class="equations_each">
+    $A_2$
+    </div>
+    <div id="vector_distributivity_3D_canvas_equation_10_" class="equations_each">
+    $B_1$
+    </div>
+    <div id="vector_distributivity_3D_canvas_equation_11_" class="equations_each">
+    $B_2$
+    </div>
+</div>
+
+
+由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span>（<a href="ch02.html#def_vec_vector_scaling" ontouchstart="samTouchDownPopup(this,'auto_label_17',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_17',4)" onmouseout="samHidePopup('auto_label_17')"onclick="samTouchClick(event)">定义 2.4</a>）
+可知
+
+<a id="eq_vec_distr_proof1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+    \ln{k\vc{u}} &= \abs{k}\,\ln{\vc{u}}, \\
+    \ln{k\vc{v}} &= \abs{k}\,\ln{\vc{v}},
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.7)</span>
+</td></tr>
+</table>
+
+若 $k>0$，则 $\vc{u}$ 与 $k\vc{u}$ 方向相同，$\vc{v}$ 与 $k\vc{v}$ 也方向相同。
+若 $k<0$，则上述两对向量分别方向相反。
+因此，由三个点 $\{O$，$O+\vc{u}$，$O+\vc{u}+\vc{v}\}$ 构成的三角形，与由 $\{O$，$O+k\vc{u}$，$O+k\vc{u}+k\vc{v}\}$ 构成的三角形<i>相似</i>。这两个三角形相似，还意味着 $O$、$O+\vc{u}+\vc{v}$ 与 $O+k\vc{u}+k\vc{v}$ 位于同一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>上。
+此外，根据三角形相似性和<a href="ch02.html#eq_vec_distr_proof1" ontouchstart="samTouchDownPopup(this,'auto_label_19',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_19',3)" onmouseout="samHidePopup('auto_label_19')"onclick="samTouchClick(event)">式 (2.7)</a>，可知
+
+<a id="auto_label_47"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \ln{k(\vc{u}+\vc{v})} = \abs{k}\,\ln{\vc{u}+\vc{v}}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.8)</span>
+</td></tr>
+</table>
+
+若 $k>0$，则 $k(\vc{u}+\vc{v})$ 与 $\vc{u}+\vc{v}$ 方向相同；若 $k<0$，则二者方向相反。因此 $k(\vc{u}+\vc{v}) = k\vc{u}+k\vc{v}$。当 $k=0$ 时该等式显然成立，故这一运算律得证。
+<br>
+$(x)$ 此式与 $(ix)$ 类似但更简单，留作练习。
+<br>
+至此，<a href="ch02.html#theo_vec_arithmetic" ontouchstart="samTouchDownPopup(this,'auto_label_18',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_18',4)" onmouseout="samHidePopup('auto_label_18')"onclick="samTouchClick(event)">定理 2.1</a>的各项均已证明。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_48"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.3：</span>
+    <span class="definition_font_darker">三个向量相加</span>
+    <br>        为了理解两个以上向量的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>，下面的<a href="ch02.html#fig_vec_add_three_vectors">交互式图解 2.13</a>展示三个向量相加。由于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_associativity',2)" onmouseout="samHidePopup('popupterm_associativity')" onclick="void(0)">满足结合律</span>，可以省略括号，直接写成 $\vc{u}+\vc{v}+\vc{w}$。
+    
+<div class="figurediv">
+<a id="fig_vec_add_three_vectors"></a>
+    <canvas id="threevecadd_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="threevecadd_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('threevecadd_canvas')">后退</button>        <button onclick="samResetButtonClicked('threevecadd_canvas')">重置</button>        <button onclick="samForwardButtonClicked('threevecadd_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="threevecadd_canvas_caption" class="ii_caption_box_regular">
+        <div id="threevecadd_canvas_caption_steps">
+            <div id="threevecadd_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.13：</span>
+            本交互式图解展示左侧三个向量的加法。这些向量可以像往常一样移动；单击或点按<b>前进</b>即可推进演示。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="threevecadd_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.13：</span>
+            接下来，先在右侧显示第一个向量，再依次把另外两个向量加到它上面。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="threevecadd_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.13：</span>
+            保持绿色向量的方向和长度不变，将它平移到起点与红色向量的端点重合。平移后绿色向量的端点，就是红、绿两个向量之和的终点。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="threevecadd_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.13：</span>
+            然后平移蓝色向量，使其起点与刚刚平移后的绿色向量的端点重合。蓝色向量的端点就是三个向量之和的终点。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="threevecadd_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.13：</span>
+            最后显示黑色向量，它就是三个向量之和。左侧向量仍可移动：在靠近向量端点处按下鼠标并拖动即可。作为练习，试着让三个向量之和为零，使右侧出现一个三角形。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.13：</span>
+        最后显示黑色向量，它就是三个向量之和。左侧向量仍可移动：在靠近向量端点处按下鼠标并拖动即可。作为练习，试着让三个向量之和为零，使右侧出现一个三角形。
+        </div>
+    </div>
+    </div>
+
+    <div id="threevecadd_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="threevecadd_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="threevecadd_canvas_equation_2_" class="equations_each">
+    $\vc{w}$
+    </div>
+</div>
+
+
+</div>
+
+
+计算两点的中点常常很有用。下面的定理给出了相应公式。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_vec_middle_point"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 2.2：</span>
+    <span class="definition_font_darker">中点公式</span>
+    <br>
+        
+<div class="float_right_canvas_div">
+<a id="fig_vec_middle_point_formula"></a>    <canvas id="middle_point_formula_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="middle_point_formula_canvas_equation_0_" class="equations_each">
+    $A$
+    </div>
+    <div id="middle_point_formula_canvas_equation_1_" class="equations_each">
+    $B$
+    </div>
+    <div id="middle_point_formula_canvas_equation_2_" class="equations_each">
+    $M$
+    </div>
+    <div id="middle_point_formula_canvas_equation_3_" class="equations_each">
+    $O$
+    </div>
+</div>
+
+    如右图所示，设 $M$ 是连接 $A$ 与 $B$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>段的中点，$O$ 是另一点。则从 $O$ 指向 $M$ 的向量 $\overrightarrow{OM}$ 可写为
+    
+<a id="auto_label_49"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \overrightarrow{OM} = \frac{1}{2}(\overrightarrow{OA} + \overrightarrow{OB}).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.9)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_50" onclick="samToggleClass(this, 'Proof_no_1')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_1" class="class_section_div_visible">
+<hr class="hr_proof">
+向量 $\overrightarrow{OM}$ 是 $\overrightarrow{OA}$ 与 $\overrightarrow{AM}$ 之和：
+
+<a id="auto_label_51"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\overrightarrow{OM} = \overrightarrow{OA} + \overrightarrow{AM}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.10)</span>
+</td></tr>
+</table>
+
+换句话说，从 $O$ 到 $M$，既可以先从 $O$ 到 $A$，再从 $A$ 到 $M$（等式右边）；也可以直接从 $O$ 到 $M$（等式左边）。
+<br><br>
+若改为经过 $B$，则有
+
+<a id="auto_label_52"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\overrightarrow{OM} = \overrightarrow{OB} + \overrightarrow{BM}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.11)</span>
+</td></tr>
+</table>
+
+将以上两式相加，得到
+
+<a id="auto_label_53"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+2\overrightarrow{OM} = \overrightarrow{OA} + \overrightarrow{OB} + \overrightarrow{AM} + \overrightarrow{BM}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.12)</span>
+</td></tr>
+</table>
+
+由于 $\overrightarrow{BM}$ 与 $\overrightarrow{AM}$ 长度相等、方向相反，必有 $\overrightarrow{BM} = -\overrightarrow{AM}$。将其代入上式并除以 $2$，得到
+
+<a id="auto_label_54"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\overrightarrow{OM} = \frac{1}{2}(\overrightarrow{OA} + \overrightarrow{OB}).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.13)</span>
+</td></tr>
+</table>
+
+有时也采用更简洁的记法：
+
+<a id="auto_label_55"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+M = \frac{1}{2}(A + B)
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.14)</span>
+</td></tr>
+</table>
+
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_56"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.4：</span>
+    <span class="definition_font_darker">利用中点定理构造谢尔宾斯基三角形</span>
+    <br>        下面说明如何利用中点公式生成一种称为谢尔宾斯基三角形的几何图形。
+    设有一个由三点 $A$、$B$ 和 $C$ 构成的三角形。利用<a href="ch02.html#theo_vec_middle_point" ontouchstart="samTouchDownPopup(this,'auto_label_20',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_20',4)" onmouseout="samHidePopup('auto_label_20')"onclick="samTouchClick(event)">定理 2.2</a>，可以求出每条边的中点。连接这些中点会形成四个新的三角形，其中中央三角形留空。对每个新生成的非空三角形重复此过程，最终便得到谢尔宾斯基三角形。下面的<a href="ch02.html#fig_vec_Sierpinski">交互式图解 2.15</a>展示了这一过程。
+    
+<div class="figurediv">
+<a id="fig_vec_Sierpinski"></a>
+    <canvas id="sierpinski_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="sierpinski_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('sierpinski_canvas')">后退</button>        <button onclick="samResetButtonClicked('sierpinski_canvas')">重置</button>        <button onclick="samForwardButtonClicked('sierpinski_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="sierpinski_canvas_caption" class="ii_caption_box_regular">
+        <div id="sierpinski_canvas_caption_steps">
+            <div id="sierpinski_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.15：</span>
+            本插图展示谢尔宾斯基三角形的构造方法。首先用三个可移动的点 $A$、$B$ 和 $C$ 连接成一个三角形。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="sierpinski_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.15：</span>
+            用中点公式 $M_1 = \frac{1}{2}(A + B)$ 求出 $A$ 与 $B$ 的中点 $M_1$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="sierpinski_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.15：</span>
+            同理，用 $M_2 = \frac{1}{2}(B+C)$ 和 $M_3 = \frac{1}{2}(A + C)$ 求出另外两个中点。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="sierpinski_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.15：</span>
+            找到三条边的中点后，将这三个点相连。中央三角形留空，其余三个三角形填充为绿色。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="sierpinski_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.15：</span>
+            再对三个绿色三角形分别重复这一过程。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="sierpinski_canvas_caption_step6" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.15：</span>
+            再重复一次……            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="sierpinski_canvas_caption_step7" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.15：</span>
+            再重复一次……            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="sierpinski_canvas_caption_step8" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.15：</span>
+            再重复一次。按定义，这一过程应无限重复；为了让各个三角形仍能清晰可见，这里在五步后停止。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.15：</span>
+        本插图展示谢尔宾斯基三角形的构造方法。首先用三个可移动的点 $\hid{A}$、$\hid{B}$ 和 $\hid{C}$ 连接成一个三角形。
+        </div>
+    </div>
+    </div>
+
+    <div id="sierpinski_canvas_equation_0_" class="equations_each">
+    $A$
+    </div>
+    <div id="sierpinski_canvas_equation_1_" class="equations_each">
+    $B$
+    </div>
+    <div id="sierpinski_canvas_equation_2_" class="equations_each">
+    $C$
+    </div>
+    <div id="sierpinski_canvas_equation_3_" class="equations_each">
+    $M_1 = \frac{1}{2}(A + B)$
+    </div>
+    <div id="sierpinski_canvas_equation_4_" class="equations_each">
+    $M_2 = \frac{1}{2}(B + C)$
+    </div>
+    <div id="sierpinski_canvas_equation_5_" class="equations_each">
+    $M_3 = \frac{1}{2}(A + C)$
+    </div>
+</div>
+
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_57"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.5：</span>
+    <span class="definition_font_darker">质心公式</span>
+    <br>        
+<div class="float_right_canvas_div">
+<a id="fig_vec_mass_center_point"></a>    <canvas id="mass_center_point_formula_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="mass_center_point_formula_canvas_buttons" class="center">        <button onclick="samResetButtonClicked('mass_center_point_formula_canvas')">重置</button>        <button onclick="samForwardButtonClicked('mass_center_point_formula_canvas')">前进</button>    </div>
+    <div id="mass_center_point_formula_canvas_equation_0_" class="equations_each">
+    $A$
+    </div>
+    <div id="mass_center_point_formula_canvas_equation_1_" class="equations_each">
+    $B$
+    </div>
+    <div id="mass_center_point_formula_canvas_equation_2_" class="equations_each">
+    $C$
+    </div>
+    <div id="mass_center_point_formula_canvas_equation_3_" class="equations_each">
+    $A'$
+    </div>
+    <div id="mass_center_point_formula_canvas_equation_4_" class="equations_each">
+    $O$
+    </div>
+    <div id="mass_center_point_formula_canvas_equation_5_" class="equations_each">
+    $M$
+    </div>
+    <div id="mass_center_point_formula_canvas_equation_6_" class="equations_each">
+    $2$
+    </div>
+    <div id="mass_center_point_formula_canvas_equation_7_" class="equations_each">
+    $1$
+    </div>
+    <div id="mass_center_point_formula_canvas_equation_8_" class="equations_each">
+    $B'$
+    </div>
+    <div id="mass_center_point_formula_canvas_equation_9_" class="equations_each">
+    $2$
+    </div>
+    <div id="mass_center_point_formula_canvas_equation_10_" class="equations_each">
+    $1$
+    </div>
+    <div id="mass_center_point_formula_canvas_equation_11_" class="equations_each">
+    $M$
+    </div>
+</div>
+
+    在三角形 $ABC$ 中，点 $A'$ 是 $B$ 与 $C$ 的中点。从 $A$ 到 $A'$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>段称为从 $A$ 引出的中线。如右图所示，设点 $M$ 将这条中线按 $2:1$ 分割。
+    <br><br>
+    质心公式为
+    
+<a id="auto_label_58"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \pvec{OM} = \frac{1}{3}(\pvec{OA} + \pvec{OB} + \pvec{OC}).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.15)</span>
+</td></tr>
+</table>
+
+    证明如下。从 $O$ 到 $M$，既可以直接到达，也可以经过 $A$，因此
+    
+<a id="eq_vec_proof_center_of_mass1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \pvec{OM} = \pvec{OA} + \pvec{AM}.
+           \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.16)</span>
+</td></tr>
+</table>
+
+    也可以经过 $A'$ 到达 $M$，于是
+    
+<a id="auto_label_59"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \pvec{OM} = \pvec{OA'} + \pvec{A'M}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.17)</span>
+</td></tr>
+</table>
+
+    根据假设，$\pvec{A'M}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>是 $\pvec{AM}$ 的一半，且方向相反，因此 $\pvec{A'M} = -\frac{1}{2}\pvec{AM}$。代入上式，得到
+    
+<a id="eq_vec_proof_center_of_mass2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \pvec{OM} = \pvec{OA'} -\frac{1}{2}\pvec{AM}.
+           \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.18)</span>
+</td></tr>
+</table>
+
+    将<a href="ch02.html#eq_vec_proof_center_of_mass1" ontouchstart="samTouchDownPopup(this,'auto_label_21',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_21',3)" onmouseout="samHidePopup('auto_label_21')"onclick="samTouchClick(event)">式 (2.16)</a>与<a href="ch02.html#eq_vec_proof_center_of_mass2" ontouchstart="samTouchDownPopup(this,'auto_label_22',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_22',3)" onmouseout="samHidePopup('auto_label_22')"onclick="samTouchClick(event)">式 (2.18)</a>的两倍相加，可以消去 $\pvec{AM}$：
+<a id="eq_vec_proof_center_of_mass3"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \pvec{3OM} = \pvec{OA} + 2\pvec{OA'}.
+           \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.19)</span>
+</td></tr>
+</table>
+
+    由于 $A'$ 是 $B$ 与 $C$ 的中点，根据中点公式有 $\pvec{OA'} = \frac{1}{2}(\pvec{OB} + \pvec{OC})$。代入上式，得到
+    
+<a id="auto_label_60"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \pvec{3OM} = \pvec{OA} + 2\cdot\frac{1}{2}(\pvec{OB} + \pvec{OC}),
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.20)</span>
+</td></tr>
+</table>
+
+    化简得
+    
+<a id="auto_label_61"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \pvec{OM} = \frac{1}{3}(\pvec{OA} + \pvec{OB} + \pvec{OC}).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.21)</span>
+</td></tr>
+</table>
+
+    证毕。
+    <br><br>
+    注意，由于公式具有对称性，它同样适用于从 $B$ 引出的中线。同一个点 $M$ 也会把从 $B$ 到 $B'$ 的中线按 $2:1$ 分割。按插图中的“前进”即可看到这一点。
+    <br><br>
+    这个点也称为质心。若用硬纸板剪出这个三角形，把铅笔尖顶在该点，三角形就能保持平衡，“质心”之名由此而来。若在 $A$、$B$、$C$ 三点放置质量相等的质点，$M$ 同样是整个系统的平衡点。
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="sec_vec_bases" onclick="samToggleClass(this, 'Chapter2_Section2.5')" style="background:#ffffff;">
+2.5 向量的基与坐标</a>
+</div>
+<div id="Chapter2_Section2.5" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+你或许已经熟悉坐标系的概念，例如下面<a href="ch02.html#fig_vec_map_basis">交互式图解 2.17</a>第一阶段中的地图。此时两条坐标轴彼此垂直且<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>相等，但这只是特殊情形；按<b>前进</b>即可看到更一般的情况。本节将介绍一般的坐标系，以及向量、<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>和坐标之间的关系。
+
+<div class="figurediv">
+<a id="fig_vec_map_basis"></a>
+    <canvas id="map_basis_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="map_basis_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('map_basis_canvas')">后退</button>        <button onclick="samResetButtonClicked('map_basis_canvas')">重置</button>        <button onclick="samForwardButtonClicked('map_basis_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="map_basis_canvas_caption" class="ii_caption_box_regular">
+        <div id="map_basis_canvas_caption_steps">
+            <div id="map_basis_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.17：</span>
+            一幅带有普通坐标系的地图。地图中心标为原点，水平箭头表示 $x$ 轴，竖直箭头表示 $y$ 轴。
+        在局部范围内，这两条轴类似经线与纬线；但由于地球并非平面，这种类比在全球尺度上并不成立。
+        单击或点按<b>前进</b>，进入下一阶段。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="map_basis_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.17：</span>
+            如果我们不知不觉把地图拿反了呢？此时 $x$ 轴会指向左方，$y$ 轴会指向下方。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="map_basis_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.17：</span>
+            同样，也没有任何规定要求 $x$ 轴与 $y$ 轴长度相等。这里的 $x$ 轴几乎是 $y$ 轴的四倍长。请特别留意浅蓝色网格的变化。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="map_basis_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.17：</span>
+            坐标系还可以旋转。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="map_basis_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.17：</span>
+            事实上，只要两条轴不平行，它们就可以任意选取。因此，我们也可以把坐标轴看作两个向量 $\vc{e}_1$ 和 $\vc{e}_2$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.17：</span>
+        一幅带有普通坐标系的地图。地图中心标为原点，水平箭头表示 $\hid{x}$ 轴，竖直箭头表示 $\hid{y}$ 轴。
+        在局部范围内，这两条轴类似经线与纬线；但由于地球并非平面，这种类比在全球尺度上并不成立。
+        单击或点按<b>前进</b>，进入下一阶段。
+        </div>
+    </div>
+    </div>
+
+    <div id="map_basis_canvas_equation_0_" class="equations_each">
+    $x$
+    </div>
+    <div id="map_basis_canvas_equation_1_" class="equations_each">
+    $y$
+    </div>
+    <div id="map_basis_canvas_equation_2_" class="equations_each">
+    $x$
+    </div>
+    <div id="map_basis_canvas_equation_3_" class="equations_each">
+    $y$
+    </div>
+    <div id="map_basis_canvas_equation_4_" class="equations_each">
+    $x$
+    </div>
+    <div id="map_basis_canvas_equation_5_" class="equations_each">
+    $y$
+    </div>
+    <div id="map_basis_canvas_equation_6_" class="equations_each">
+    $x$
+    </div>
+    <div id="map_basis_canvas_equation_7_" class="equations_each">
+    $y$
+    </div>
+    <div id="map_basis_canvas_equation_8_" class="equations_each">
+    $\vc{e}_1$
+    </div>
+    <div id="map_basis_canvas_equation_9_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+</div>
+
+
+接下来，我们分别定义一维、二维和三维空间中的坐标，见下面几个定理。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_vec_one_dim_coord"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 2.3：</span>
+    <span class="definition_font_darker">一维坐标</span>
+    <br>
+        
+<div class="float_right_canvas_div">
+<a id="auto_label_62"></a>    <canvas id="one_dim_coord_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="one_dim_coord_canvas_equation_0_" class="equations_each">
+    $\vc{e}$
+    </div>
+    <div id="one_dim_coord_canvas_equation_1_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{v}}$
+    </div>
+</div>
+
+    设 $\vc{e}$ 是一条<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>上的非<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_zero_vector',2)" onmouseout="samHidePopup('popupterm_zero_vector')" onclick="void(0)">零向量</span>。对该直线上的任意向量 $\vc{v}$，存在唯一的数 $x$，使得
+    
+<a id="auto_label_63"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{v} = x \vc{e}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.22)</span>
+</td></tr>
+</table>
+
+    （右图中的向量 $\vc{v}$ 可以移动。）
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_64" onclick="samToggleClass(this, 'Proof_no_2')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_2" class="class_section_div_visible">
+<hr class="hr_proof">
+    若 $\vc{e}$ 与 $\vc{v}$ 方向相同，取 $x=\ln{\vc{v}}/\ln{\vc{e}}$；若方向相反，取 $x=-\ln{\vc{v}}/\ln{\vc{e}}$。最后，若 $\vc{v}=\vc{0}$，则取 $x=0$。
+    由<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span> $x\vc{e}$ 的定义可知，$x$ 是满足 $\vc{v} = x\vc{e}$ 的唯一实数。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+我们称 $\vc{e}$ 为一个<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量</i>，称 $x$ 为 $\vc{v}$ 在基 $\{\vc{e}\}$ 下的<i>坐标</i>。
+<br><br>
+目前看来似乎平平无奇，但推广到下一步后，这一结论就大有用处了。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_vec_two_dim_coord"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 2.4：</span>
+    <span class="definition_font_darker">二维坐标</span>
+    <br>
+        
+<div class="float_right_canvas_div">
+<a id="fig_vec_coord_two_dim"></a>    <canvas id="two_dim_coord_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="two_dim_coord_canvas_equation_0_" class="equations_each">
+    $\vc{e}_1$
+    </div>
+    <div id="two_dim_coord_canvas_equation_1_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{v}}$
+    </div>
+    <div id="two_dim_coord_canvas_equation_2_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+    <div id="two_dim_coord_canvas_equation_3_" class="equations_each">
+    $O$
+    </div>
+    <div id="two_dim_coord_canvas_equation_4_" class="equations_each">
+    $P_1$
+    </div>
+    <div id="two_dim_coord_canvas_equation_5_" class="equations_each">
+    $P_2$
+    </div>
+</div>
+
+    设 $\vc{e}_1$ 和 $\vc{e}_2$ 是同一<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内两个不平行的向量。对该平面内的任意向量 $\vc{v}$，存在唯一的坐标对 $(x,y)$，使得
+    
+<a id="auto_label_65"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{v}  = x\vc{e}_1 + y\vc{e}_2.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.23)</span>
+</td></tr>
+</table>
+
+    （图中的向量 $\vc{v}$、$\vc{e}_1$ 和 $\vc{e}_2$ 均可移动。）
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_66" onclick="samToggleClass(this, 'Proof_no_3')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_3" class="class_section_div_visible">
+<hr class="hr_proof">
+证明将用到<a href="ch02.html#fig_vec_coord_two_dim">交互式图解 2.19</a>。
+如图，从 $\vc{v}$ 的端点作一条平行于 $\vc{e}_2$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>，与 $\vc{e}_1$ 所在直线相交于 $P_1$。同理，从 $\vc{v}$ 的端点作一条平行于 $\vc{e}_1$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>，与 $\vc{e}_2$ 所在直线相交于 $P_2$。显然
+
+<a id="auto_label_67"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{v} = \overrightarrow{O P_1} + \overrightarrow{O P_2}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.24)</span>
+</td></tr>
+</table>
+
+令 $\vc{u} = \overrightarrow{O P_1}$，$\vc{w} = \overrightarrow{O P_2}$。
+以 $\vc{e}_1$ 为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量，对 $\vc{u}$ 应用<a href="ch02.html#theo_vec_one_dim_coord" ontouchstart="samTouchDownPopup(this,'auto_label_23',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_23',4)" onmouseout="samHidePopup('auto_label_23')"onclick="samTouchClick(event)">定理 2.3</a>，可得 $\vc{u} = x \vc{e}_1$。同理，以 $\vc{e}_2$ 为基向量，对 $\vc{w}$ 应用该定理，可得 $\vc{w} = y \vc{e}_2$。
+因此向量 $\vc{v}$ 可表示为
+
+<a id="eq_vec_proof_2D_coords1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{v} = \vc{u} + \vc{w} = x \vc{e}_1 + y \vc{e}_2.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.25)</span>
+</td></tr>
+</table>
+
+还需证明 $\vc{v}$ 的表示中 $x$ 与 $y$ 是唯一的。若表示<i>不唯一</i>，则存在另一个坐标对 $(x',y')$，使得
+
+<a id="eq_vec_proof_2D_coords2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{v} = x' \vc{e}_1 + y' \vc{e}_2.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.26)</span>
+</td></tr>
+</table>
+
+联立<a href="ch02.html#eq_vec_proof_2D_coords1" ontouchstart="samTouchDownPopup(this,'auto_label_24',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_24',3)" onmouseout="samHidePopup('auto_label_24')"onclick="samTouchClick(event)">式 (2.25)</a>与<a href="ch02.html#eq_vec_proof_2D_coords2" ontouchstart="samTouchDownPopup(this,'auto_label_25',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_25',3)" onmouseout="samHidePopup('auto_label_25')"onclick="samTouchClick(event)">式 (2.26)</a>，得到
+
+<a id="eq_vec_proof_2D_coords3"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+     x \vc{e}_1 + y \vc{e}_2= x' \vc{e}_1 + y' \vc{e}_2 \\
+     \Longleftrightarrow \\
+     (x-x') \vc{e}_1 = (y'-y) \vc{e}_2.
+    \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.27)</span>
+</td></tr>
+</table>
+
+由此可知，若存在另一种表示 $(x',y')$，则 $\vc{e}_1$ 与 $\vc{e}_2$ 必须平行（见<a href="ch02.html#eq_vec_proof_2D_coords3" ontouchstart="samTouchDownPopup(this,'auto_label_26',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_26',3)" onmouseout="samHidePopup('auto_label_26')"onclick="samTouchClick(event)">式 (2.27)</a>最后一行）。例如，若 $x'\neq x$，则 $(x-x') \neq 0$，等式两边同除以 $(x-x')$，得到
+
+<a id="eq_vec_proof_2D_coords4"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+     \vc{e}_1 =  \frac{(y'-y)}{(x-x')} \vc{e}_2,
+    \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.28)</span>
+</td></tr>
+</table>
+
+令 $k = \frac{(y'-y)}{(x-x')}$，上式可写为 $\vc{e}_1 = k \vc{e}_2$。但根据<a href="ch02.html#def_vec_vector_scaling" ontouchstart="samTouchDownPopup(this,'auto_label_17',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_17',4)" onmouseout="samHidePopup('auto_label_17')"onclick="samTouchClick(event)">定义 2.4</a>后的推论，这意味着 $\vc{e}_1$ 与 $\vc{e}_2$ 平行，与<a href="ch02.html#theo_vec_two_dim_coord" ontouchstart="samTouchDownPopup(this,'auto_label_27',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_27',4)" onmouseout="samHidePopup('auto_label_27')"onclick="samTouchClick(event)">定理 2.4</a>的假设矛盾。若 $y'-y\neq 0$，同理可得矛盾。
+因此，由反证法可知，对每个向量 $\vc{v}$，坐标对 $(x,y)$ 都是唯一的。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+我们称 $\vc{e}_1$ 和 $\vc{e}_2$ 为<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量</i>，称 $x$ 和 $y$ 为 $\vc{v}$ 在基 $\{\vc{e}_1,\vc{e}_2\}$ 下的<i>坐标</i>。
+<br><br>
+下面将这一结论推广到三维空间。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theo_vec_three_dim_coord"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 2.5：</span>
+    <span class="definition_font_darker">三维坐标</span>
+    <br>
+        设 $\vc{e}_1$、$\vc{e}_2$ 和 $\vc{e}_3$ 是三个非零向量，且不存在一个同时与这三个向量平行的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>。对三维空间中的任意向量 $\vc{v}$，存在唯一的坐标三元组 $(x,y,z)$，使得
+    
+<a id="auto_label_68"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{v}  = x\vc{e}_1 + y\vc{e}_2 + z\vc{e}_3.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.29)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_69" onclick="samToggleClass(this, 'Proof_no_4')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_4" class="class_section_div_visible">
+<hr class="hr_proof">
+如<a href="ch02.html#fig_vec_coord_three_dim">交互式图解 2.20</a>所示，先将 $\vc{v}$、$\vc{e}_1$、$\vc{e}_2$ 和 $\vc{e}_3$ 的起点都置于原点。
+设 $\pi_{12}$ 是经过 $O$ 且包含 $\vc{e}_1$ 与 $\vc{e}_2$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>，$P$ 是 $\vc{v}$ 的端点，即 $\vc{v} = \overrightarrow{OP}$。
+<br><br>
+
+<div class="figurediv">
+<a id="fig_vec_coord_three_dim"></a>
+    <canvas id="three_dim_coord_3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="three_dim_coord_3D_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('three_dim_coord_3D_canvas')">后退</button>        <button onclick="samResetButtonClicked('three_dim_coord_3D_canvas')">重置</button>        <button onclick="samForwardButtonClicked('three_dim_coord_3D_canvas')">前进</button>    </div>
+    <div id="three_dim_coord_3D_canvas_equation_0_" class="equations_each">
+    $O$
+    </div>
+    <div id="three_dim_coord_3D_canvas_equation_1_" class="equations_each">
+    $P_{12}$
+    </div>
+    <div id="three_dim_coord_3D_canvas_equation_2_" class="equations_each">
+    $\vc{e}_1$
+    </div>
+    <div id="three_dim_coord_3D_canvas_equation_3_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+    <div id="three_dim_coord_3D_canvas_equation_4_" class="equations_each">
+    $\vc{e}_3$
+    </div>
+    <div id="three_dim_coord_3D_canvas_equation_5_" class="equations_each">
+    $P$
+    </div>
+    <div id="three_dim_coord_3D_canvas_equation_6_" class="equations_each">
+    $\pi_{12}$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="three_dim_coord_3D_canvas_caption" class="ii_caption_box_regular">
+        <div id="three_dim_coord_3D_canvas_caption_steps">
+            <div id="three_dim_coord_3D_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.20：</span>
+            从三个向量 $\vc{e}_1$、$\vc{e}_2$ 和 $\vc{e}_3$ 开始，将它们的起点都置于点 $O$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="three_dim_coord_3D_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.20：</span>
+            设 $\pi_{12}$ 是经过 $O$ 且与 $\vc{e}_1$、$\vc{e}_2$ 都平行的平面。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="three_dim_coord_3D_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.20：</span>
+            下面说明，从点 $O$ 指向任意点 $P$ 的向量 $\overrightarrow{OP}$，都可以表示为 $\vc{e}_1$、$\vc{e}_2$ 和 $\vc{e}_3$ 各自数乘后的向量之和。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="three_dim_coord_3D_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.20：</span>
+            过 $P$ 作一条平行于 $\vc{e}_3$ 的直线。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="three_dim_coord_3D_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.20：</span>
+            该直线与平面 $\pi_{12}$ 相交，把交点记作 $P_{12}$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="three_dim_coord_3D_canvas_caption_step6" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.20：</span>
+            根据二维坐标定理，从 $O$ 指向 $P_{12}$ 的向量 $\overrightarrow{OP_{12}}$ 可写为 $x\vc{e}_1 + y\vc{e}_2$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="three_dim_coord_3D_canvas_caption_step7" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.20：</span>
+            由于 $\overrightarrow{P_{12}P}$ 与 $\vc{e}_3$ 平行，根据一维坐标定理，它可写为 $z\vc{e}_3$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="three_dim_coord_3D_canvas_caption_step8" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.20：</span>
+            综上，从 $O$ 到 $P$ 可以先经过 $P_{12}$：$\overrightarrow{OP} = \overrightarrow{OP_{12}} + \overrightarrow{P_{12}P}$。再代入 $\overrightarrow{OP_{12}} = x\vc{e}_1 + y \vc{e}_2$ 与 $\overrightarrow{P_{12}P} = z\vc{e}_3$，得到 $\overrightarrow{OP} = \overrightarrow{OP_{12}} + \overrightarrow{P_{12}P} = x\vc{e}_1 + y \vc{e}_2 + z\vc{e}_3$。             <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.20：</span>
+        综上，从 $\hid{O}$ 到 $\hid{P}$ 可以先经过 $\hid{P_{12}}$：$\hid{\overrightarrow{OP} = \overrightarrow{OP_{12}} + \overrightarrow{P_{12}P}}$。再代入 $\hid{\overrightarrow{OP_{12}} = x\vc{e}_1 + y \vc{e}_2}$ 与 $\hid{\overrightarrow{P_{12}P} = z\vc{e}_3}$，得到 $\hid{\overrightarrow{OP} = \overrightarrow{OP_{12}} + \overrightarrow{P_{12}P} = x\vc{e}_1 + y \vc{e}_2 + z\vc{e}_3}$。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+过 $P$ 作一条平行于 $\vc{e}_3$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_line',2)" onmouseout="samHidePopup('popupterm_line')" onclick="void(0)">直线</span>，与<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span> $\pi_{12}$ 相交于 $P_{12}$。于是显然可将 $\vc{v}$ 写成
+
+<a id="auto_label_70"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{v}  = \overrightarrow{OP} = \overrightarrow{OP_{12}} + \overrightarrow{P_{12}P}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.30)</span>
+</td></tr>
+</table>
+
+根据<a href="ch02.html#theo_vec_two_dim_coord" ontouchstart="samTouchDownPopup(this,'auto_label_27',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_27',4)" onmouseout="samHidePopup('auto_label_27')"onclick="samTouchClick(event)">定理 2.4</a>（二维坐标），$\overrightarrow{OP_{12}}$ 可写为 $\overrightarrow{OP_{12}} = x \vc{e}_1 + y \vc{e}_2$；根据<a href="ch02.html#theo_vec_one_dim_coord" ontouchstart="samTouchDownPopup(this,'auto_label_23',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_23',4)" onmouseout="samHidePopup('auto_label_23')" onclick="samTouchClick(event)">定理 2.3</a>（一维坐标），$\overrightarrow{P_{12}P}$ 可写为 $\overrightarrow{P_{12}P} = z \vc{e}_3$。因此存在三个数 $x$、$y$ 和 $z$，使得
+
+<a id="eq_vec_3D_vec_proof1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{v}  = x \vc{e}_1 + y \vc{e}_2 + z \vc{e}_3.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.31)</span>
+</td></tr>
+</table>
+
+现在还须证明 $x$、$y$、$z$ 具有唯一性。假设存在另一组数 $x'$、$y'$、$z'$，也能生成同一向量 $\vc{v}$，即
+
+<a id="eq_vec_3D_vec_proof2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{v}  = x' \vc{e}_1 + y' \vc{e}_2 + z' \vc{e}_3.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.32)</span>
+</td></tr>
+</table>
+
+联立<a href="ch02.html#eq_vec_3D_vec_proof1" ontouchstart="samTouchDownPopup(this,'auto_label_28',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_28',3)" onmouseout="samHidePopup('auto_label_28')"onclick="samTouchClick(event)">式 (2.31)</a>与<a href="ch02.html#eq_vec_3D_vec_proof2" ontouchstart="samTouchDownPopup(this,'auto_label_29',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_29',3)" onmouseout="samHidePopup('auto_label_29')"onclick="samTouchClick(event)">式 (2.32)</a>，得到
+
+<a id="auto_label_71"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   x \vc{e}_1 + y \vc{e}_2 + z \vc{e}_3 = x' \vc{e}_1 + y' \vc{e}_2 + z' \vc{e}_3.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.33)</span>
+</td></tr>
+</table>
+
+移项可得
+
+<a id="auto_label_72"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   (x-x') \vc{e}_1 + (y-y') \vc{e}_2 + (z-z') \vc{e}_3 = 0.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.34)</span>
+</td></tr>
+</table>
+
+若新数组 $(x',y',z')$ 与原数组 $(x,y,z)$ 不同，则上式至少有一个系数不为零。不妨设 $(x-x')\neq 0$（否则可重命名向量与标量，使不为零的是这一项）。等式两边同除以 $(x-x')$，得到
+
+<a id="auto_label_73"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \vc{e}_1  = - \frac{(y-y')}{(x-x')} \vc{e}_2 - \frac{(z-z')}{(x-x')}\vc{e}_3,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.35)</span>
+</td></tr>
+</table>
+
+也可写成
+
+<a id="auto_label_74"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \vc{e}_1  = \alpha \vc{e}_2 + \beta \vc{e}_3,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.36)</span>
+</td></tr>
+</table>
+
+其中 $\alpha = - \frac{(y-y')}{(x-x')}$，$\beta = - \frac{(z-z')}{(x-x')}$。但这意味着 $\vc{e}_1$ 与 $\vc{e}_2$、$\vc{e}_3$ 位于同一<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>内（见<a href="ch02.html#theo_vec_two_dim_coord" ontouchstart="samTouchDownPopup(this,'auto_label_27',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_27',4)" onmouseout="samHidePopup('auto_label_27')"onclick="samTouchClick(event)">定理 2.4</a>），这与不存在同时平行于 $\vc{e}_1$、$\vc{e}_2$ 和 $\vc{e}_3$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_plane',2)" onmouseout="samHidePopup('popupterm_plane')" onclick="void(0)">平面</span>这一假设矛盾。因此，不可能存在另一组满足等式的数 $x'$、$y'$、$z'$，证明完毕。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+与前面类似，我们称 $\vc{e}_1$、$\vc{e}_2$ 和 $\vc{e}_3$ 为<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量</i>，称 $x$、$y$、$z$ 为 $\vc{v}$ 在基 $\{\vc{e}_1,\vc{e}_2,\vc{e}_3\}$ 下的<i>坐标</i>。
+<br><br>
+现在终于可以看出，用坐标表示向量的记法从何而来了。
+若采用基 $\{\vc{e}_1, \vc{e}_2, \vc{e}_3\}$，则三维向量 $\vc{v}$ 可写为
+
+<a id="auto_label_75"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{v} = v_x \vc{e}_1 + v_y \vc{e}_2 + v_z \vc{e}_3=
+    \begin{pmatrix}
+        v_x \\
+        v_y \\
+        v_z
+    \end{pmatrix},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.37)</span>
+</td></tr>
+</table>
+
+这里用 $v_x$、$v_y$、$v_z$ 分别代替 $x$、$y$、$z$，这样在同时处理多个不同向量时，仍能清楚区分每个向量的各个分量。
+注意，等式右端将向量写成由三个数构成的一列：$x$ 坐标在上，$y$ 坐标居中，$z$ 坐标在下。这种记法十分重要，现归纳为如下定义：
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_vec_column_vector"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 2.5：</span>
+    <span class="definition_font_darker">列向量记法</span>
+    <br>
+        给定一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，$n$ 维<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span> $\vc{v}$（目前只讨论 $n\in [1,2,3]$）是由 $n$ 个标量竖直排列而成的一列。这些标量分量有时也称为向量元素，可以依次编号为 $v_1$、$v_2$、$v_3$；方便时也可用 $x$、$y$、$z$ 作下标。记法如下：
+    
+<a id="auto_label_76"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+        \underbrace{
+        \vc{u} =
+        \begin{pmatrix}
+            u_x
+        \end{pmatrix}
+        =
+        \begin{pmatrix}
+            u_1
+        \end{pmatrix}}_{\text{一维向量}},
+        \spc\spc
+        \underbrace{
+        \vc{v} =
+        \begin{pmatrix}
+            v_x \\
+            v_y
+        \end{pmatrix}
+        =
+        \begin{pmatrix}
+            v_1 \\
+            v_2
+        \end{pmatrix}}_{\text{二维向量}},
+                \spc\spc
+                \\
+        \underbrace{
+        \vc{w} =
+        \begin{pmatrix}
+            w_x \\
+            w_y \\
+            w_z
+        \end{pmatrix}
+        =
+        \begin{pmatrix}
+            w_1 \\
+            w_2 \\
+            w_3
+        \end{pmatrix}}_{\text{三维向量}},
+    \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.38)</span>
+</td></tr>
+</table>
+
+    其中 $\vc{u} = u_x \vc{e}_1$，$\vc{v} = v_x \vc{e}_1 + v_y \vc{e}_2$，
+    $\vc{w} = w_x \vc{e}_1 + w_y \vc{e}_2 + w_z \vc{e}_3$。
+    </div>
+
+
+    我们也使用更紧凑的向量写法，便于在正文中行内书写。例如 $\vc{w} = \bigl(w_1,w_2,w_3\bigr)$ 与上式含义相同（注意各向量元素之间有逗号）。
+<br><br>
+本书大多数地方使用上面定义的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>。因此，若只说“向量”，通常就是指“列向量”。
+此外还有另一种向量，称为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_row_vector',2)" onmouseout="samHidePopup('popupterm_row_vector')" onclick="void(0)">行向量</span>。顾名思义，它由一行标量构成，而不是一列。行向量的一个例子是：
+
+<a id="auto_label_77"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \bigl(1\spc 2\spc 5 \bigr).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.39)</span>
+</td></tr>
+</table>
+
+无论行向量还是列向量，都可以做转置运算。转置会把<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_row_vector',2)" onmouseout="samHidePopup('popupterm_row_vector')" onclick="void(0)">行向量</span>变为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>，也会把列向量变为行向量。向量 $\vc{v}$ 的转置记作 $\vc{v}^T$。例如：
+
+<a id="auto_label_78"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{v} =
+    \begin{pmatrix}
+        1\\
+        2\\
+        5
+    \end{pmatrix},
+    \spc\spc\spc
+    \vc{v}^\T =
+    \bigl(1\spc 2\spc 5 \bigr).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.40)</span>
+</td></tr>
+</table>
+
+下面将向量转置归纳为一个定义：
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_vec_transpose_vector"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 2.6：</span>
+    <span class="definition_font_darker">向量的转置</span>
+    <br>
+        向量 $\vc{v}$ 的转置记作 $\vc{v}^\T$。转置将<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>变为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_row_vector',2)" onmouseout="samHidePopup('popupterm_row_vector')" onclick="void(0)">行向量</span>，将行向量变为列向量，并保持各分量的次序不变。
+    </div>
+
+
+根据这个定义，向量连续转置两次会还原为自身，即 $\bigl(\vc{v}^T\bigr)^T = \vc{v}$。
+下面再归纳<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_row_vector',2)" onmouseout="samHidePopup('popupterm_row_vector')" onclick="void(0)">行向量</span>的定义：
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_vec_row_vector"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 2.7：</span>
+    <span class="definition_font_darker">行向量记法</span>
+    <br>
+        <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_row_vector',2)" onmouseout="samHidePopup('popupterm_row_vector')" onclick="void(0)">行向量</span>表示为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>的转置，如下所示：
+    
+<a id="auto_label_79"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \underbrace{
+            \vc{v}^\T = \bigl( v_x \spc v_y \bigr)
+        }_{\text{二维行向量}},
+        \spc \spc
+        \underbrace{
+            \vc{w}^\T = \bigl( w_x \spc w_y \spc w_z \bigr)
+        }_{\text{三维行向量}}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.41)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+注意，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_row_vector',2)" onmouseout="samHidePopup('popupterm_row_vector')" onclick="void(0)">行向量</span>的各个元素之间从不加逗号。逗号只用于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>的紧凑记法（见<a href="ch02.html#def_vec_column_vector" ontouchstart="samTouchDownPopup(this,'auto_label_30',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_30',4)" onmouseout="samHidePopup('auto_label_30')"onclick="samTouchClick(event)">定义 2.5</a>）。
+<br><br>
+现在设两个向量 $\vc{u}$ 和 $\vc{v}$ 在同一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>下表示，即
+
+<a id="auto_label_80"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{u} = u_x \vc{e}_1 + u_y \vc{e}_2 + u_z \vc{e}_3=
+    \begin{pmatrix}
+        u_x \\
+        u_y \\
+        u_z
+    \end{pmatrix}
+    \spc\spc
+    \text{以及}
+    \spc\spc
+    \vc{v} = v_x \vc{e}_1 + v_y \vc{e}_2 + v_z \vc{e}_3=
+    \begin{pmatrix}
+        v_x \\
+        v_y \\
+        v_z
+    \end{pmatrix}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.42)</span>
+</td></tr>
+</table>
+
+向量和 $\vc{u}+\vc{v}$ 为：
+
+<a id="auto_label_81"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+    \vc{u}+\vc{v} &= u_x \vc{e}_1 + u_y \vc{e}_2 + u_z \vc{e}_3 + v_x \vc{e}_1 + v_y \vc{e}_2 + v_z \vc{e}_3 \\
+                  &=(u_x+v_x)\vc{e}_1 + (u_y+v_y)\vc{e}_2 + (u_z+v_z)\vc{e}_3 \\
+                  &=
+        \begin{pmatrix}
+            u_x+v_x \\
+            u_y+v_y \\
+            u_z+v_z
+        \end{pmatrix}.
+\end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.43)</span>
+</td></tr>
+</table>
+
+可以看到，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>归结为对应分量上的标量加法。
+对于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span> $k\vc{v}$，有：
+
+<a id="auto_label_82"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+    k\vc{v} &= k (v_x \vc{e}_1 + v_y \vc{e}_2 + v_z \vc{e}_3) \\
+            &= (k v_x) \vc{e}_1 + (k v_y) \vc{e}_2 + (k v_z) \vc{e}_3\\
+            &=
+        \begin{pmatrix}
+            k v_x \\
+            k v_y \\
+            k v_z
+        \end{pmatrix},
+\end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.44)</span>
+</td></tr>
+</table>
+
+可见，向量的每个分量都乘以 $k$。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_83"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.6：</span>
+    <span class="definition_font_darker">用坐标进行向量加法与数乘</span>
+    <br>        设同一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>下有如下向量：
+    
+<a id="auto_label_84"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u} =
+        \left(
+        \begin{array}{r}
+            3 \\
+            -4 \\
+            7
+        \end{array}
+        \right),
+        \spc \spc
+        \vc{v} =
+        \left(
+        \begin{array}{r}
+            1 \\
+            2 \\
+            5
+        \end{array}
+        \right),
+        \spc \spc \text{以及} \spc \spc
+        \vc{w} =
+        \left(
+        \begin{array}{r}
+            2 \\
+            -1 \\
+            6
+        \end{array}
+        \right),
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.45)</span>
+</td></tr>
+</table>
+
+    现在要求 $\vc{u} + \vc{v} - 2\vc{w}$。如上所示，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>只需将对应的向量元素相加：
+    
+<a id="auto_label_85"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u}+\vc{v} =
+        \left(
+        \begin{array}{r}
+            3 \\
+            -4 \\
+            7
+        \end{array}
+        \right)
+        +
+        \left(
+        \begin{array}{r}
+            1 \\
+            2 \\
+            5
+        \end{array}
+        \right)
+        =
+        \left(
+        \begin{array}{r}
+            3+1 \\
+            -4+2 \\
+            7+5
+        \end{array}
+        \right)
+        =
+        \left(
+        \begin{array}{r}
+            4 \\
+            -2 \\
+            12
+        \end{array}
+        \right).
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.46)</span>
+</td></tr>
+</table>
+
+    也可以用标量对向量作数乘，例如取 $k=2$：
+    
+<a id="auto_label_86"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        2\vc{w} = 2
+        \left(
+        \begin{array}{r}
+            2 \\
+            -1 \\
+            6
+        \end{array}
+        \right)
+        =
+        \left(
+        \begin{array}{c}
+            2\cdot 2 \\
+            2\cdot (-1) \\
+            2\cdot 6
+        \end{array}
+        \right)
+        =
+        \left(
+        \begin{array}{r}
+            4 \\
+            -2 \\
+            12
+        \end{array}
+        \right),
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.47)</span>
+</td></tr>
+</table>
+
+    因此 $\vc{u} + \vc{v} - 2\vc{w} = \vc{0}$。
+</div>
+
+
+许多计算都采用一种简单直观的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，称为<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_standard_basis',2)" onmouseout="samHidePopup('popupterm_standard_basis')" onclick="void(0)">标准基</span></i>，定义如下。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_vec_standard_basis"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 2.8：</span>
+    <span class="definition_font_darker">标准基</span>
+    <br>
+        本书在二维与三维空间中采用的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_standard_basis',2)" onmouseout="samHidePopup('popupterm_standard_basis')" onclick="void(0)">标准基</span>如下：
+    
+<a id="auto_label_87"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+        \underbrace{
+        \vc{e}_1 =
+        \begin{pmatrix}
+            1 \\
+            0
+        \end{pmatrix},\
+        \vc{e}_2 =
+        \begin{pmatrix}
+            0 \\
+            1
+        \end{pmatrix}
+        }_{\mathrm{二维标准基}}
+        \ \ \mathrm{以及} \\ \ \\
+        \underbrace{
+        \vc{e}_1 =
+        \begin{pmatrix}
+            1 \\
+            0 \\
+            0
+        \end{pmatrix},\
+        \vc{e}_2 =
+        \begin{pmatrix}
+            0 \\
+            1 \\
+            0
+        \end{pmatrix},\
+        \vc{e}_3 =
+        \begin{pmatrix}
+            0 \\
+            0 \\
+            1
+        \end{pmatrix}.
+        }_{\mathrm{三维标准基}}
+    \end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.48)</span>
+</td></tr>
+</table>
+
+    一般地，在 $n$ 维<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_standard_basis',2)" onmouseout="samHidePopup('popupterm_standard_basis')" onclick="void(0)">标准基</span>中，基向量 $\vc{e}_i$ 除第 $i$ 个分量为 $1$ 外，其余分量均为 $0$。
+    </div>
+
+
+<a href="../ch03_dotproduct/ch03.html#ch_dp">第 3 章</a>将讨论不同类型的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>，并会看到<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_standard_basis',2)" onmouseout="samHidePopup('popupterm_standard_basis')" onclick="void(0)">标准基</span>实际上是一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>（<a href="../ch03_dotproduct/ch03.html#sec_dp_orthogonal_basis">第 3.3 节</a>）。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_88"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.7：</span>
+    <span class="definition_font_darker">标准基下的加法</span>
+    <br>        本例用图示说明<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_standard_basis',2)" onmouseout="samHidePopup('popupterm_standard_basis')" onclick="void(0)">标准基</span>下的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>，帮助你建立更直观的认识，见<a href="ch02.html#fig_vec_addition_in_ortho_basis">交互式图解 2.21</a>。
+    回顾一下，二维标准基的基向量是 $\vc{e}_1=(1,0)$ 和 $\vc{e}_2=(0,1)$。
+    
+<div class="figurediv">
+<a id="fig_vec_addition_in_ortho_basis"></a>
+    <canvas id="vecadd_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="vecadd_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('vecadd_canvas')">后退</button>        <button onclick="samResetButtonClicked('vecadd_canvas')">重置</button>        <button onclick="samForwardButtonClicked('vecadd_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="vecadd_canvas_caption" class="ii_caption_box_regular">
+        <div id="vecadd_canvas_caption_steps">
+            <div id="vecadd_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.21：</span>
+            这里显示标准基下的两个向量。单击或点按<b>前进</b>继续。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vecadd_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.21：</span>
+            在标准基下，红色向量的 $x$ 坐标，就是其端点在 $x$ 轴上对应的读数。第一基向量为 $\vc{e}_1=(1,0)$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vecadd_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.21：</span>
+            同理，$y$ 坐标由红色向量端点在 $y$ 轴上的投影确定；第二基向量为 $\vc{e}_2=(0,1)$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vecadd_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.21：</span>
+            这里也显示绿色向量的坐标。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vecadd_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.21：</span>
+            回顾向量加法：平移红色向量，使其起点与绿色向量的端点重合。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vecadd_canvas_caption_step6" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.21：</span>
+            也可以平移绿色向量，使其起点与红色向量的端点重合。             <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vecadd_canvas_caption_step7" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.21：</span>
+            所得向量以蓝色箭头显示。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vecadd_canvas_caption_step8" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.21：</span>
+            现在也显示蓝色向量的坐标。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vecadd_canvas_caption_step9" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.21：</span>
+            蓝色向量的各坐标，正是红色向量与绿色向量对应坐标之和。例如，蓝色向量的 $x$ 坐标就是红、绿向量的 $x$ 坐标之和。
+        在红色或绿色向量的端点附近按下鼠标或触屏拖动，即可移动向量。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="vecadd_canvas_caption_step10" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.21：</span>
+            最后，再显示该加法的向量记法。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.21：</span>
+        蓝色向量的各坐标，正是红色向量与绿色向量对应坐标之和。例如，蓝色向量的 $\hid{x}$ 坐标就是红、绿向量的 $\hid{x}$ 坐标之和。
+        在红色或绿色向量的端点附近按下鼠标或触屏拖动，即可移动向量。
+        </div>
+    </div>
+    </div>
+
+    <div id="vecadd_canvas_equation_0_" class="equations_each">
+    $\vc{u}$
+    </div>
+    <div id="vecadd_canvas_equation_1_" class="equations_each">
+    $\vc{v}$
+    </div>
+    <div id="vecadd_canvas_equation_2_" class="equations_each">
+    $\vc{u}+\vc{v}$
+    </div>
+</div>
+
+
+</div>
+
+
+下面用两个直观的例子进一步说明坐标系、<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量、唯一性与坐标。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_89"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.8：</span>
+    <span class="definition_font_darker">同一点在不同基下的表示</span>
+    <br>        采用不同的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量时，同一点会有不同的坐标，见<a href="ch02.html#fig_vec_ortho_coord_system">交互式图解 2.22</a>。请注意：基向量变化时，坐标也随之变化，但点的位置始终不变。
+    
+<div class="figurediv">
+<a id="fig_vec_ortho_coord_system"></a>
+    <canvas id="non_orthogonal_coordinate_system_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="non_orthogonal_coordinate_system_canvas_buttons" class="center">        <button onclick="samResetButtonClicked('non_orthogonal_coordinate_system_canvas')">重置</button>        <button onclick="samForwardButtonClicked('non_orthogonal_coordinate_system_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="non_orthogonal_coordinate_system_canvas_caption" class="ii_caption_box_regular">
+        <div id="non_orthogonal_coordinate_system_canvas_caption_steps">
+            <div id="non_orthogonal_coordinate_system_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.22：</span>
+            这里展示同一点 $P$ 在不同坐标系中的表示。第一阶段采用普通坐标系：第一基向量 $\vc{e}_1$（红色粗箭头）与第二基向量 $\vc{e}_2$（绿色粗箭头）互相垂直且长度相等。
+                 坐标 $(2,1)$ 表示从原点出发，沿 $\vc{e}_1$ 走两步，再沿 $\vc{e}_2$ 走一步，最终到达 $P$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="non_orthogonal_coordinate_system_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.22：</span>
+            这一阶段中，两个基向量不再垂直。显然，将它们相加可得向量 $\overrightarrow{OP} = 1.0 \vc{e}_1 + 1.0 \vc{e}_2$。
+                因此，在<i>这个</i>坐标系中，$P$ 的坐标不是 $(2,1)$，而是 $(1,1)$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="non_orthogonal_coordinate_system_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.22：</span>
+            这是另一个例子，其中 $P$ 的坐标为 $(3,1)$。你可以移动两个基向量和点 $P$，坐标会相应调整。
+                还要注意，若两个基向量几乎平行，坐标值就会急剧增大并变得很不稳定。这并不奇怪：如果两个向量完全平行，就只能表示从原点沿第一基向量（或等价的第二基向量）所在直线上的点。若它们仅有细微差别，就必须用很大的系数放大这种差别，才能到达 $P$。
+                             <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.22：</span>
+        这是另一个例子，其中 $\hid{P}$ 的坐标为 $\hid{(3,1)}$。你可以移动两个基向量和点 $\hid{P}$，坐标会相应调整。
+                还要注意，若两个基向量几乎平行，坐标值就会急剧增大并变得很不稳定。这并不奇怪：如果两个向量完全平行，就只能表示从原点沿第一基向量（或等价的第二基向量）所在直线上的点。若它们仅有细微差别，就必须用很大的系数放大这种差别，才能到达 $\hid{P}$。
+                 
+        </div>
+    </div>
+    </div>
+
+    <div id="non_orthogonal_coordinate_system_canvas_equation_0_" class="equations_each">
+    $O$
+    </div>
+    <div id="non_orthogonal_coordinate_system_canvas_equation_1_" class="equations_each">
+    $P = $
+    </div>
+    <div id="non_orthogonal_coordinate_system_canvas_equation_2_" class="equations_each">
+    $\vc{e}_1$
+    </div>
+    <div id="non_orthogonal_coordinate_system_canvas_equation_3_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+    <div id="non_orthogonal_coordinate_system_canvas_equation_4_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+    <div id="non_orthogonal_coordinate_system_canvas_equation_5_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+</div>
+
+
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_90"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.9：</span>
+    <span class="definition_font_darker">唯一性的直观理解</span>
+    <br>        回到<a href="ch02.html#fig_vec_ortho_coord_system">交互式图解 2.22</a>的第二阶段，两个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量相加恰好得到向量 $\overrightarrow{OP}$，因此必有 $\overrightarrow{OP} = 1.0 \vc{e}_1 + 1.0 \vc{e}_2$。所以 $(1,1)$ 是点 $P$ 的一组有效坐标。
+    但现在基向量不必互相垂直，是否还存在别的坐标也能表示点 $P$？答案是否定的，<a href="ch02.html#theo_vec_two_dim_coord" ontouchstart="samTouchDownPopup(this,'auto_label_27',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_27',4)" onmouseout="samHidePopup('auto_label_27')"onclick="samTouchClick(event)">定理 2.4</a>的证明已经说明了这一点。<a href="ch02.html#fig_vec_uniqueness_of_coordinates">交互式图解 2.23</a>能帮助你进一步建立直观认识。
+    
+<div class="figurediv">
+<a id="fig_vec_uniqueness_of_coordinates"></a>
+    <canvas id="uniqueness_of_coordinates_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="uniqueness_of_coordinates_canvas_buttons" class="center">        <button onclick="samBackwardButtonClicked('uniqueness_of_coordinates_canvas')">后退</button>        <button onclick="samResetButtonClicked('uniqueness_of_coordinates_canvas')">重置</button>        <button onclick="samForwardButtonClicked('uniqueness_of_coordinates_canvas')">前进</button>    </div>
+    <div class="ii_caption_box_container">
+        <div id="uniqueness_of_coordinates_canvas_caption" class="ii_caption_box_regular">
+        <div id="uniqueness_of_coordinates_canvas_caption_steps">
+            <div id="uniqueness_of_coordinates_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 2.23：</span>
+            本交互式图解中，粗箭头表示基向量 $\vc{e}_1$ 和 $\vc{e}_2$。点 $P$ 的坐标为 $(2.5,1.0)$：从原点出发，沿 $\vc{e}_1$ 走 $2.5$ 步（红色细箭头），再沿 $\vc{e}_2$ 走一步（绿色细箭头），就会到达 $P$。其他坐标也可以吗？单击或点按<b>前进</b>推进演示。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="uniqueness_of_coordinates_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.23：</span>
+            例如，若第一坐标取 $1.5$ 而不是 $2.5$，就得到紫色箭头。从这里还能到达 $P$ 吗？            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="uniqueness_of_coordinates_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.23：</span>
+            不能。从紫色箭头的端点出发，只能到达虚线上的点。无论第二坐标取何值，绿色细箭头都无法到达 $P$。不难看出，只要第一坐标不是 $2.5$，都会遇到同样的问题。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+            <div id="uniqueness_of_coordinates_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 2.23：</span>
+            若第一坐标取正确值，是否存在 $1.0$ 之外的第二坐标也能到达 $P$？图中用 $0.5$ 代替 $1.0$，显然无法到达 $P$；同样，若取大于 $1.0$ 的值，又会越过 $P$。            <a href="ch02.html"></a>     <!-- does not make sense, but we need this here, otherwise we cannot have other ahrefs inside, i.e., get weird result -->
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 2.23：</span>
+        本交互式图解中，粗箭头表示基向量 $\hid{\vc{e}_1}$ 和 $\hid{\vc{e}_2}$。点 $\hid{P}$ 的坐标为 $\hid{(2.5, 1.0)}$：从原点出发，沿 $\hid{\vc{e}_1}$ 走 $\hid{2.5}$ 步（红色细箭头），再沿 $\hid{\vc{e}_2}$ 走一步（绿色细箭头），就会到达 $\hid{P}$。其他坐标也可以吗？单击或点按<b>前进</b>推进演示。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="auto_label_34" onclick="samToggleClass(this, 'Chapter2_Section2.6')" style="background:#ffffff;">
+2.6 三维以上的向量空间</a>
+</div>
+<div id="Chapter2_Section2.6" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本章介绍了向量的概念。<a href="ch02.html#sec_vec_bases">第 2.5 节</a>中的向量表示，以及<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>（<a href="ch02.html#def_vec_vector_addition" ontouchstart="samTouchDownPopup(this,'auto_label_16',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_16',4)" onmouseout="samHidePopup('auto_label_16')"onclick="samTouchClick(event)">定义 2.3</a>）
+和向量数乘（<a href="ch02.html#def_vec_vector_scaling" ontouchstart="samTouchDownPopup(this,'auto_label_17',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_17',4)" onmouseout="samHidePopup('auto_label_17')"onclick="samTouchClick(event)">定义 2.4</a>），
+都已从几何角度定义。随后，<a href="ch02.html#theo_vec_arithmetic" ontouchstart="samTouchDownPopup(this,'auto_label_18',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_18',4)" onmouseout="samHidePopup('auto_label_18')"onclick="samTouchClick(event)">定理 2.1</a>说明这两种运算满足若干性质。这些几何定义适用于 $\R^1$、$\R^2$ 和 $\R^3$。
+在更高维空间中，几何定义很难直接使用。二维和三维向量本身很有用，几何向量也为理解一般的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>空间或向量空间奠定了基础。当问题含有三个以上未知参数时，这套更一般的理论对建模和理解问题尤为重要。
+你可以先跳过下一节，待有需要时再回来阅读。
+<br><br>
+本节先定义 $\R^n$。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_real_coordinate_space"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 2.9：</span>
+    <span class="definition_font_darker">实坐标空间</span>
+    <br>
+        向量空间 $\R^n$ 由所有 $n$ 元组 $\vc{u} = (u_1, u_2, \ldots, u_n)$ 构成，其中每个 $u_i$ 都是实数。它是实数域 $\R$ 上的向量空间，其中
+    <span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>定义为 $\vc{u}+\vc{v} = (u_1+v_1, u_2+v_2, \ldots, u_n+v_n)$，向量数乘定义为 $k\vc{v} = (k v_1, k v_2, \ldots, k v_n)$，其中 $k\in \R$。
+ </div>
+
+
+按照上述向量加法和向量数乘的定义，<a href="ch02.html#theo_vec_arithmetic" ontouchstart="samTouchDownPopup(this,'auto_label_18',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_18',4)" onmouseout="samHidePopup('auto_label_18')"onclick="samTouchClick(event)">定理 2.1</a>中的所有性质均成立。
+ 
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_91"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.10：</span>
+    <span class="definition_font_darker"></span>
+    <br>设 $\vc{u}=(1,2,3,4,5)$ 和 $\vc{v}=(5,4,3,2,1)$ 是 $\R^5$ 中的两个向量。求 $\vc{u}+\vc{v}$、$3\vc{u}$ 和 $3\vc{u}+3\vc{v}$。
+
+<a id="eq_vec_highdim_vec_ex1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{u}+\vc{v} = (1,2,3,4,5) + (5,4,3,2,1) = (1+5,2+4,3+3,4+2,5+1) = (6,6,6,6,6)
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.49)</span>
+</td></tr>
+</table>
+
+
+<a id="eq_vec_highdim_vec_ex2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+3\vc{u}= 3(1,2,3,4,5) = (3 \cdot 1,3 \cdot 2,3 \cdot 3,3 \cdot 4,3 \cdot 5) = (3,6,9,12,15)
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.50)</span>
+</td></tr>
+</table>
+
+
+<a id="eq_vec_highdim_vec_ex3"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+3\vc{u}+3\vc{v} = 3 (\vc{u}+\vc{v}) = 3 (6,6,6,6,6) = (18,18,18,18,18)
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.51)</span>
+</td></tr>
+</table>
+
+最后一步使用了<a href="ch02.html#eq_vec_highdim_vec_ex1" ontouchstart="samTouchDownPopup(this,'auto_label_31',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_31',3)" onmouseout="samHidePopup('auto_label_31')"onclick="samTouchClick(event)">式 (2.49)</a>中的结果 $\vc{u}+\vc{v}$。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_basis_rn"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 2.10：</span>
+    <span class="definition_font_darker">$\R^n$ 中的基</span>
+    <br>
+        $\R^n$ 中的一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>是向量集合 $\{\vc{e}_1, \ldots, \vc{e}_m\}$，使得对每个向量 $\vc{u}\in\R^n$，都存在唯一的一组<i>坐标</i> $(u_1, \ldots, u_m)$，满足
+    
+<a id="auto_label_92"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{u} = \sum_{i=1}^m u_i \vc{e}_i.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.52)</span>
+</td></tr>
+</table>
+
+     
+ </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_canonicla_basis_rn"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.11：</span>
+    <span class="definition_font_darker">$\R^n$ 中的标准基</span>
+    <br>        $\R^n$ 中的标准<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>由下列基向量组成：
+    
+<a id="auto_label_93"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+  \begin{cases}
+      \begin{array}{ll}  
+     \vc{e}_1 &= (1, 0, \ldots, 0), \\
+    \vc{e}_2 &= (0, 1, \ldots, 0), \\
+    \vdots & \\
+    \vc{e}_n &= (0, 0, \ldots, 1).
+    \end{array}
+    \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.53)</span>
+</td></tr>
+</table>
+
+     
+     </div>
+
+
+
+<a id="auto_label_35">
+<h4>2.6.1 一般定义</h4>
+</a>
+<hr class="hr_small_shadow">
+<br>
+
+下面给出向量空间的抽象定义，然后说明实数域上的任意有限维向量空间实际上都与<a href="ch02.html#def_real_coordinate_space" ontouchstart="samTouchDownPopup(this,'auto_label_32',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_32',4)" onmouseout="samHidePopup('auto_label_32')"onclick="samTouchClick(event)">定义 2.9</a>中的 $\R^n$“相同”。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_general_vector_space"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 2.11：</span>
+    <span class="definition_font_darker">向量空间</span>
+    <br>
+        向量空间由一组对象构成的集合 $V$（这些对象称为向量）、一个域 $F$，以及向量加法和向量数乘的定义组成，并且这些运算必须满足<a href="ch02.html#theo_vec_arithmetic" ontouchstart="samTouchDownPopup(this,'auto_label_18',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_18',4)" onmouseout="samHidePopup('auto_label_18')"onclick="samTouchClick(event)">定理 2.1</a>中的性质。
+</div>
+
+
+向量空间包含一个由对象组成的集合 $V$。稍后的一个例子中，向量空间是所有 $m \times n$ 像素图像构成的集合；另一个例子中，它是所有次数不超过 $5$ 的多项式构成的集合。
+域 $F$ 中的元素称为标量。域是一个集合，其中的加、减、乘、除运算都有良好定义，并满足通常的运算性质。最常用的域是实数集 $\R$ 或复数集 $\mathbb{C}$，也可以使用更特殊的域，例如模素数的整数域 $\mathbb{Z}_3$。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_polynomial_2_vector_space"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.12：</span>
+    <span class="definition_font_darker">次数不超过 2 的多项式</span>
+    <br>        实系数且次数不超过 2 的 $x$ 的多项式构成 $\R$ 上的向量空间。设 $u = u_0 + u_1 x + u_2 x^2$，$v =  v_0 + v_1 x + v_2 x^2$，其中每个系数 $u_i$ 和 $v_i$ 都是实数。向量加法定义为 $u+v = (u_0+v_0) + (u_1+v_1) x + (u_2+v_2) x^2$，向量数乘定义为 $ku = k u_0 + k u_1 x + k u_2 x^2$。
+ </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_gray_scale_image_vector_space"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.13：</span>
+    <span class="definition_font_darker">灰度图像</span>
+    <br>        每个像素强度均为实数的灰度图像构成 $\R$ 上的向量空间。若图像 $u$ 在位置 $(i,j)$ 处的像素强度为 $u_{i,j}$，图像 $v$ 在同一位置的像素强度为 $v_{i,j}$，则向量加法所得图像 $u+v$ 在位置 $(i,j)$ 处的像素强度为 $u_{i,j}+v_{i,j}$。向量数乘所得图像 $ku$ 在位置 $(i,j)$ 处的像素强度为 $k u_{i,j}$。
+ </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="ex_z3_coordinate_space"></a>
+<div class="example_box">
+    <span class="definition_font">例 2.14：</span>
+    <span class="definition_font_darker">$\mathbb{Z}_3$ 坐标空间</span>
+    <br>         向量空间 $\mathbb{Z}_3^n$ 定义为所有 $n$ 元组 $\vc{u} = (u_1, u_2, \ldots, u_n)$ 的集合，其中每个 $u_i$ 都是整数 $0$、$1$、$2$ 之一。它是标量集合 $\{0,1,2\}$ 上的向量空间。向量加法定义为 $\vc{u}+\vc{v} = (u_1+v_1, u_2+v_2, \ldots, u_n+v_n)$，向量数乘定义为 $k\vc{v} = (k v_1, k v_2, \ldots, k v_n)$。这里两个标量的加法和乘法均按模 $3$ 计算。
+ </div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_basis_vector_space"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 2.12：</span>
+    <span class="definition_font_darker">向量空间中的基</span>
+    <br>
+        域 $F$ 上有限维向量空间 $V$ 的一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>是向量集合 $\{\vc{e}_1, \ldots, \vc{e}_m\}$，使得对每个向量 $\vc{u} \in V$，都存在唯一的一组<i>坐标</i> $(u_1, \ldots, u_m)$（其中 $u_i \in F$），满足
+    
+<a id="auto_label_94"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{u} = \sum_{i=1}^m u_i \vc{e}_i.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(2.54)</span>
+</td></tr>
+</table>
+
+  
+ </div>
+
+
+基向量的个数 $m$ 称为向量空间的维数。稍后将证明，对给定的向量空间，这个数有良好定义。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="theorem_vector_space_is_rn"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 2.6：</span>
+    <span class="definition_font_darker">向量空间中的向量</span>
+    <br>
+        设 $V$ 为 $\R$ 上的向量空间，$\{\vc{e}_1, \ldots, \vc{e}_m\}$ 为一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>。那么每个向量 $\vc{u}$ 都可以与其坐标 $(u_1, \ldots, u_m)$ 对应起来。
+  </div>
+
+
+因此可以不严格地说，$\R$ 上的每个 $m$ 维向量空间都与 $\R^m$“相同”。
+ 
+</div>
+
+<div class="section_style">
+<a id="auto_label_36" onclick="samToggleClass(this, 'Chapter2_Section2.7')" style="background:#ffffff;">
+2.7 小结</a>
+</div>
+<div id="Chapter2_Section2.7" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本章介绍了向量的概念，以及<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_addition',2)" onmouseout="samHidePopup('popupterm_vector_addition')" onclick="void(0)">向量加法</span>和<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_vector_scaling',2)" onmouseout="samHidePopup('popupterm_vector_scaling')" onclick="void(0)">向量数乘</span>。我们看到，这些运算基本符合直觉，与实数运算十分相似。为了让向量更便于实际使用，我们又引入了<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>的概念，并看到相对于给定的基，一个三维向量可以用三个标量表示。最后，本章还简要介绍了高维向量空间 $\R^n$。
+<a href="../ch03_dotproduct/ch03.html#ch_dp">第 3 章</a>将介绍<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_dot_product',2)" onmouseout="samHidePopup('popupterm_dot_product')" onclick="void(0)">点积</span>，它可用于测量向量长度和夹角。
+</div>
+
+<div id="popupterm_associativity" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_associativity')">
+<b>术语提示：</b><br>
+结合律是指在保持操作数次序不变的前提下，改变运算的结合次序不会改变最终结果。
+例如，向量加法满足结合律：$\vc{u}+(\vc{v}+\vc{w}) = (\vc{u}+\vc{v}) + \vc{w}$。
+向量数乘也满足结合律：$k(l\vc{v}) = (kl)\vc{v}$。
+点积的数乘同样满足结合律：$k(\vc{u} \cdot \vc{v}) = (k\vc{u}) \cdot \vc{v}$。
+若干矩阵运算也满足结合律：
+$k(l\mx{A})  = (kl)\mx{A}$，$\mx{A}+(\mx{B}+\mx{C})=(\mx{A}+\mx{B})+\mx{C}$，以及 $(\mx{A}\mx{B})\mx{C}=\mx{A}(\mx{B}\mx{C})$。
+</div>
+<div id="popupterm_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_basis')">
+<b>术语提示：</b><br>
+    基是向量空间中一组线性无关且张成整个空间的向量。
+    若基为 $\{\vc{e}_1,\vc{e}_2,\vc{e}_3\}$，则空间中的任意向量 $\vc{v}$ 都可由三个数 $(x,y,z)$ 表示，使得 $\vc{v} = x\vc{e}_1 +y\vc{e}_2 +z\vc{e}_3$。基常常省略不写，此时可记作 $\vc{v} = (x,y,z)$。为了区分不同向量的分量，也可记作 $\vc{v}=(v_x,v_y,v_z)$、$\vc{u}=(u_x,u_y,u_z)$。
+</div>
+<div id="popupterm_column_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_column_vector')">
+<b>术语提示：</b><br>
+$n$ 维列向量 $\vc{v}$ 相对于一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>表示，由 $n$ 个标量排成一列。
+向量元素有时记作 $v_1$、$v_2$、……、$v_n$。对于二维和三维向量，有时也用 $v_x$、$v_y$、$v_z$。
+记法为
+
+<a id="auto_label_1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \underbrace{
+    \vc{u} =
+    \begin{pmatrix}
+        u_x
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        u_1
+    \end{pmatrix}}_{\text{一维向量}},
+    \spc\spc
+    \underbrace{
+    \vc{v} =
+    \begin{pmatrix}
+        v_x \\
+        v_y
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        v_1 \\
+        v_2
+    \end{pmatrix}}_{\text{二维向量}},
+            \spc\spc
+    \underbrace{
+    \vc{w} =
+    \begin{pmatrix}
+        w_x \\
+        w_y \\
+        w_z
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        w_1 \\
+        w_2 \\
+        w_3
+    \end{pmatrix}}_{\text{三维向量}},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+其中 $\vc{u} = u_x \vc{e}_1$，$\vc{v} = v_x \vc{e}_1 + v_y \vc{e}_2$，
+$\vc{w} = w_x \vc{e}_1 + w_y \vc{e}_2 + w_z \vc{e}_3$。注意，$\vc{e}_i$ 是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量。
+<br>
+正文中也使用简写 $\vc{w} = \bigl(w_1,w_2,w_3\bigr)$，含义与上式相同（注意各向量元素之间有逗号）。行向量的各元素之间则不加逗号。
+</div>
+<div id="popupterm_commutativity" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_commutativity')">
+<b>术语提示：</b><br>
+交换律是指交换运算中两个操作数的次序不会改变结果。
+例如，向量加法满足交换律：$\vc{u}+\vc{v} = \vc{v}+\vc{u}$。
+点积也满足交换律：$\vc{u}\cdot\vc{v} =\vc{v}\cdot\vc{u}$。
+但矩阵乘法一般不满足交换律，即 $\mx{A}\mx{B} \neq \mx{B}\mx{A}$；矩阵加法则满足：$\mx{A}+\mx{B} = \mx{B} + \mx{A}$。
+ </div>
+<div id="popupterm_distributivity" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_distributivity')">
+<b>术语提示：</b><br>
+分配律是指一个操作数与若干操作数之和相乘，可以改写为它分别与各项相乘后再求和。
+<br>
+例如，向量数乘满足分配律：
+$k(\vc{u}+\vc{v}) =  k\vc{u}+k\vc{v}$，且
+$(k+l)\vc{u} =  k\vc{u}+l\vc{u}$.
+<br>
+对于点积，有 $\vc{v}\cdot(\vc{u}+\vc{w}) = \vc{v}\cdot\vc{u} + \vc{v}\cdot\vc{w}$。
+<br>
+对于向量积，有
+$\vc{u} \times (\vc{v} + \vc{w}) = \vc{u} \times \vc{v} + \vc{u} \times \vc{w}$
+以及
+$(\vc{u} + \vc{v}) \times \vc{w} = \vc{u} \times \vc{w} + \vc{v} \times \vc{w}$.
+<br>
+对于矩阵，有下列运算律：
+$(k+l)\mx{A} = k\mx{A} +l\mx{A}$,
+$k(\mx{A}+\mx{B}) = k\mx{A} +k\mx{B}$,
+$\mx{A}(\mx{B}+\mx{C})=\mx{A}\mx{B}+\mx{A}\mx{C}$，以及
+$(\mx{A}+\mx{B})\mx{C}=\mx{A}\mx{C}+\mx{B}\mx{C}$.
+</div>
+<div id="popupterm_dot_product" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_dot_product')">
+<b>术语提示：</b><br>
+    点积又称数量积，是一个标量，记作 $\vc{u}\cdot \vc{v}$：
+    
+<a id="auto_label_2"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+        \vc{u}\cdot \vc{v} = \left\{
+        \begin{array}{ll}
+            \ln{\vc{u}}\ \ln{\vc{v}} \cos[\vc{u},\vc{v}], & \text{若 } \vc{u}\neq \vc{0} \text{ 且 } \vc{v}\neq \vc{0}\\
+            0, & \text{若 } \vc{u}=\vc{0} \text{ 或 } \vc{v}=\vc{0},
+        \end{array}
+        \right.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+    其中 $[\vc{u},\vc{v}]$ 是 $\vc{u}$ 与 $\vc{v}$ 之间的最小夹角。
+    $\vc{u} \cdot \vc{v} = 0$ 当且仅当两向量正交（垂直）。
+    还有 $\vc{u} \cdot \vc{v}>0 \Leftrightarrow 0 < [\vc{u},\vc{v}] < \pi/2$，以及
+    $\vc{u} \cdot \vc{v}<0 \Leftrightarrow \pi/2 < [\vc{u},\vc{v}] \leq \pi$。
+    <br>
+    在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，$\vc{u}\cdot\vc{v} = \sum_{i=1}^{n} u_i v_i$，其中 $n$ 是空间的维数。例如在三维空间中，$\vc{u}\cdot\vc{v} = u_xv_x + u_yv_y +u_zv_z$。
+ </div>
+<div id="popupterm_line" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_line')">
+<b>术语提示：</b><br>
+    在参数形式下，直线由起点 $S$、方向向量 $\vc{d}$ 和标量参数 $t$ 定义。直线上的任意点都可由直线方程
+    $P(t) = S + t\vc{d}$ 得到。这种表示适用于任意维数。
+    <br>
+    在隐式形式下，直线由一点 $S$ 和法向量 $\vc{n}$ 定义。对直线上的任意点 $P$，都有 $\vc{n}\cdot (P-S) = 0$。这种表示只适用于二维空间。
+</div>
+<div id="popupterm_linear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear')">
+<b>术语提示：</b><br>
+“线性”表示有关对象与运算保持加法和数乘结构。映射 $F$ 是线性的，当且仅当 $F(\vc{u}+\vc{v})=F(\vc{u})+F(\vc{v})$ 且 $F(k\vc{v})=kF(\vc{v})$。线性方程组只含未知量的一次项与常数项。
+</div>
+<div id="popupterm_orthonormal_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_orthonormal_basis')">
+<b>术语提示：</b><br>
+    $n$ 维标准正交基由 $n$ 个基向量 $\vc{e}_i$ 构成，并满足：当 $i\neq j$ 时 $\vc{e}_i\cdot \vc{e}_j=0$，当 $i=j$ 时 $\vc{e}_i\cdot \vc{e}_j=1$。标准基就是标准正交基。
+    在二维空间中，$\vc{e}_1\cdot\vc{e}_2=$$(1,0)\cdot(0,1)=0$ 且 $\vc{e}_i\cdot\vc{e}_i=1$，所以这一点显然成立。
+</div>
+<div id="popupterm_plane" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_plane')">
+<b>术语提示：</b><br>
+在参数形式（也称显式形式）下，平面方程为 $P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2$，
+其中 $S$ 是平面内一点，$\vc{d}_1$ 和 $\vc{d}_2$ 是平面内两个不平行的非零向量。改变参数 $t_1$ 和 $t_2$，可到达平面上的任意点 $P(t_1,t_2)$。
+<br>
+在隐式形式下，平面方程为 $\vc{n}\cdot(P-S)=0$，其中 $\vc{n}$ 是平面的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>，$S$ 是平面内一点。当且仅当点 $P$ 位于该平面内时，等式左边等于 $0$。
+</div>
+<div id="popupterm_row_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_row_vector')">
+<b>术语提示：</b><br>
+行向量是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_column_vector',2)" onmouseout="samHidePopup('popupterm_column_vector')" onclick="void(0)">列向量</span>转置后得到的向量，原来的一列变为一行。
+本书默认向量为列向量。因此，对列向量 $\vc{v}$ 作转置，即得行向量 $\vc{v}^\T$。
+所以行向量写作 $\vc{v}^\T = \bigl(v_1\ \ v_2 \ \ v_3\bigr)$，注意各向量元素之间的空格。
+与之相对，列向量写作
+$\vc{w} =    \begin{pmatrix}        w_1 \\        w_2 \\        w_3    \end{pmatrix}$.
+</div>
+<div id="popupterm_standard_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_standard_basis')">
+<b>术语提示：</b><br>
+    $n$ 维标准基的基向量为 $\vc{e}_i$：除第 $i$ 个分量为 $1$ 外，其余分量均为 $0$。例如，当 $n=2$ 时，$\vc{e}_1=(1,0)$、$\vc{e}_2=(0,1)$；当 $n=3$ 时，$\vc{e}_1=(1,0,0)$、$\vc{e}_2=(0,1,0)$、$\vc{e}_3=(0,0,1)$。与往常一样，有时也用 $\vc{e}_x$、$\vc{e}_y$、$\vc{e}_z$ 代替 $\vc{e}_1$、$\vc{e}_2$、$\vc{e}_3$。
+</div>
+<div id="popupterm_vector_addition" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_vector_addition')">
+<b>术语提示：</b><br>
+    两个向量 $\vc{u}$ 与 $\vc{v}$ 相加会形成一个新向量，记作 $\vc{u}+\vc{v}$。
+    可平移 $\vc{u}$，使其起点落在 $\vc{v}$ 的端点上；也可反过来操作，因为向量加法<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_commutativity',2)" onmouseout="samHidePopup('popupterm_commutativity')" onclick="void(0)">满足交换律</span>，即 $\vc{u}+\vc{v} = \vc{v}+\vc{u}$。
+</div>
+<div id="popupterm_length" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_length')">
+<b>术语提示：</b><br>
+    向量 $\vc{v}$ 的长度记作 $\ln{\vc{v}}$。在<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_orthonormal_basis',2)" onmouseout="samHidePopup('popupterm_orthonormal_basis')" onclick="void(0)">标准正交基</span>下，长度的平方为 $\ln{\vc{v}}^2 = \vc{v}\cdot\vc{v}$，即 $\ln{\vc{v}} = \sqrt{\vc{v}\cdot\vc{v}}$。
+    例如，对三维向量可化简为 $\ln{\vc{v}} = \sqrt{v_x^2 + v_y^2 + v_z^2}$。
+</div>
+<div id="popupterm_vector_scaling" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_vector_scaling')">
+<b>术语提示：</b><br>
+    向量数乘是用标量 $k$ 乘以向量 $\vc{v}$，得到记作 $k\vc{v}$ 的向量。该向量与 $\vc{v}$ 平行，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $|k|\,\ln{\vc{v}}$。若 $k<0$，则 $k\vc{v}$ 与 $\vc{v}$ 方向相反；若 $k>0$，则二者方向相同；若 $k=0$，则 $k\vc{v}=\vc{0}$。
+</div>
+<div id="popupterm_zero_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_zero_vector')">
+<b>术语提示：</b><br>
+    零向量 $\vc{0}$ 的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_length',2)" onmouseout="samHidePopup('popupterm_length')" onclick="void(0)">长度</span>为 $0$。给定一点 $P$，可写成 $\vc{0}=\overrightarrow{PP}$。
+ </div>
+
+<br><br>
+<div>
+    <table style="width:100%">
+    <tr>
+        <td align="left">
+            <a href="../ch01_introduction/ch01.html">第 1 章：导论（上一章）</a>   <!-- prev chapter -->
+        </td>
+        <td align="right">
+            <a href="../ch03_dotproduct/ch03.html">第 3 章：点积（下一章）</a>   <!-- next chapter -->
+        </td>
+    </tr>
+    </table>
+</div>
+<div class="center"><img border="0" src="../images/endofchapter_gray.png"></div>
+</div>
+</body>
+</html>

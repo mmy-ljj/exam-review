@@ -1,0 +1,379 @@
+<html lang="zh-CN"><head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <!--<meta name="viewport"/>-->
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=1"/>-->
+    <title>第 1 章：导论（沉浸式线性代数）</title>
+    <!-- load our own css files -->
+    <link rel="stylesheet" href="../css/la.css" type="text/css" />
+    <!-- set up MathJax -->
+    <script type="text/x-mathjax-config">
+    MathJax.Hub.Config(
+    {
+        menuSettings: { locale: "zh-hans" },
+        tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+        TeX:
+        {
+            Macros:
+            {
+                vc:     ["\\mathbf{#1}",1],
+                pvec:   ["\\overrightarrow{#1}",1],
+                mx:     ["\\mathbf{#1}",1],
+                invmx:  ["\\mathbf{#1}^{-1}",1],
+                inv:    ["{#1}^{-1}",1],
+                det:    ["\\operatorname{det}",0],
+                adj:    ["\\operatorname{adj}",0],
+                rank:   ["\\operatorname{rank}",0],
+                colrank:["\\operatorname{colrank}",0],
+                rowrank:["\\operatorname{rowrank}",0],
+                nullity:   ["\\operatorname{nullity}",0],
+                ln:     ["\\|#1\\|",1],
+                T:      ["\\mathrm{T}",0],
+                R:      ["\\mathbb{R}",0],
+                abs:    ["|#1|",1],
+                proj:   ["\\mathcal{P}_{#1}#2",2],
+                hid:    ["\\class{hidden}{#1}",1],
+                bs:     ["\\!\\!\\!\\!\\!\\!"],
+                bstwo:  ["\\!\\!"],
+                bstre:  ["\\!\\!\\!"],
+                bsfyra: ["\\!\\!\\!\\!"],
+                bsfem:  ["\\!\\!\\!\\!\\!"],
+                bfm:    ["\\!\\!\\!\\!\\!"],
+                spc:    ["\\,\\,\\,\\,"],
+                tr:     ["\\mathrm{tr}"],
+            }
+        }
+    });
+    MathJax.Hub.Config(
+    {
+        "HTML-CSS": {availableFonts: ["TeX"]},
+        MMLorHTML: {prefer: "HTML"},
+        extensions: ["TeX/color.js", "TeX/cancel.js"],
+    });
+    MathJax.Hub.Register.StartupHook("End",function ()
+    {
+        gHasLoaded--;
+        if(gHasLoaded <= 0) document.getElementById("loading_div").style.display = "none";
+        console.log("MathJax has loaded....ok");
+        samResizeAllCanvases(false);
+    });
+    </script>
+    <script type="text/javascript" src="../../mathjax/MathJax.js?config=TeX-AMS-MML_SVG-full"> </script>
+    <script src="../javascript/samtimer.js"></script>
+    <script src="../javascript/samdraw.js"></script>
+    <script src="../javascript/samcamera.js"></script>
+    <script src="../javascript/samillustration3d.js"></script>
+    <script src="../javascript/samillustration3d_helper2d.js"></script>
+    <script src="../javascript/samillustration3d_helper3d.js"></script>
+    <script src="../javascript/samobject.js"></script>
+    <script src="../javascript/samhelper.js"></script>
+    <script src="../javascript/samgame2d.js"></script>
+    <script src="../javascript/samtextwindow.js"></script>
+    <script src="../javascript/vec.js"></script>
+    <script src="ch01_init.js"></script>
+    <script src="chapter1megainit.js"></script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-67249736-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+<body onload="fChapter1MegaInit()" onresize="samResizeAllCanvases(true)" oncontextmenu="return false;" onmousemove="bodyHTMLMoveMove()" onwheel="bodyHTMLMoveMove()">
+<span class="copyright_style">&copy; 2015-2020 Jacob Str&ouml;m、Kalle &Aring;str&ouml;m 与 Tomas Akenine-M&ouml;ller</span>
+<div style="clear: both;"></div>
+<div id="loading_div" class="loadscreen">
+    <p align="right">正在加载并构建本章……</p>
+</div>
+<div style ="margin-left: 10%; margin-right: 10%">
+<a id="ch_intro">
+<h1>第 1 章：导论</h1>
+</a>
+<hr class="hr_big_shadow">
+<br>
+
+<div id="menu_button" class="menu_class">
+    <input type="button" class="roundmenubutton" value="菜单" onclick="samToggleMainMenu('menu', 'menu_button')">
+</div>
+<form action="http://graphics.cs.lth.se/" method="get">
+<div id="menu" style="display:none" class="menu_class">
+        <input type="submit" class="mymenubutton" value="目录" formaction="../tableofcontents.html">
+        <input type="submit" class="mymenubutton" value="上一章" formaction="../ch00_preface/preface.html">
+        <input type="submit" class="mymenubutton" value="下一章" formaction="../ch02_vectors/ch02.html">
+        <input type="submit" class="mymenubutton" value="报告问题" formaction="mailto:immersivemath@gmail.com?Subject=%E3%80%8A%E6%B2%89%E6%B5%B8%E5%BC%8F%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E3%80%8B%E6%94%B9%E8%BF%9B%E5%BB%BA%E8%AE%AE" target="_top">
+        <input type="button" class="mymenubutton" value="关闭菜单" onclick="samToggleMainMenu('menu_button', 'menu')">
+</div>
+</form>
+<input type="button" onclick="samToggleDivObject(this, 'table_of_contents', '本章目录', '隐藏目录');" value="本章目录">
+<br>
+<div id="table_of_contents" class="ii_caption_box" style="display:none">
+
+<a href="ch01.html#sec_intro_notation">
+<h4>1.1 记号简述</h4>
+</a>
+<a href="ch01.html#sec_intro_trigo">
+<h4>1.2 三角学基础回顾</h4>
+</a>
+</div>
+<br>
+
+本章有意写得尽可能简短，让你能够迅速进入从<a href="../ch02_vectors/ch02.html#ch_vec">第 2 章</a>开始的正文。
+这里呈现的数学知识只用于帮助你温习继续阅读本书所需的内容，并非一套完整的教学材料。因此，本章不对公式作推导说明；如需了解这些内容，建议查阅三角学教材。
+浏览本书时，你可以使用左上角的菜单按钮，也可以单击章节、节、图等处的链接。
+<br><br>
+下一节将介绍本书采用的一些基本记号，后文将<i>不再</i>专门讲解这些内容。至于<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数特有的记号，例如向量、点和矩阵等，则会在全书各处逐步引入。
+本章最后还会回顾一些三角学知识（<a href="ch01.html#sec_intro_trigo">第 1.2 节</a>）；在继续学习其余章节之前，复习这些内容会很有帮助。
+
+<div class="section_style">
+<a id="sec_intro_notation" onclick="samToggleClass(this, 'Chapter1_Section1.1')" style="background:#ffffff;">
+1.1 记号简述</a>
+</div>
+<div id="Chapter1_Section1.1" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节说明本书使用的记号。你可以暂时跳过，等需要时再回来查阅；不过内容简短易读，最好还是在进入其他章节之前先看一遍。
+<br><br>
+请注意，本书中的各项内容都有编号，便于读者讨论不同的方程、表达式等。例如，你随时可以引用式 (3.12)，它表示第 3 章中的第 12 个方程或表达式。
+<br><br>
+通常所说的数可以为正，也可以为负；可以有小数部分，还可以是有理数或无理数。
+所有这些数构成的集合记作 $\R$，其中的数称为实数。
+本书常用<i>标量</i>或标量值来指代实数，并一律用小写字母表示，例如 $j, s, t, a, m$。
+字母还可以带下标，因此 $k_1$、$k_2$ 和 $k_3$ 表示三个不同的数。要把它们相加，也可以写成 $\sum_{i=1}^3k_i$。
+记号 $k\in \R$ 表示 $k$ 是实数；更准确地说，$k$ 属于全体实数组成的集合。
+<br><br>
+标量 $k$ 的绝对值记作 $\abs{k}$，定义为
+
+<a id="auto_label_12"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \abs{k} = \left\{
+    \begin{matrix}
+         k, & \text{若 } k \geq 0\\
+        -k, & \text{若 } k < 0
+    \end{matrix}
+    \right. ,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(1.1)</span>
+</td></tr>
+</table>
+
+也就是说，若这个数为负，就去掉它的负号。
+<br><br>
+集合是若干对象组成的整体，例如一组整数。由 $1$、$2$ 和 $4$ 构成的集合记作 $\{1,2,4\}$。如果希望变量（例如 $i$）可以取集合中的任一元素，就写作 $i\in\{1,2,4\}$。
+<br><br>
+实数的取值往往限定在某个<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_interval',2)" onmouseout="samHidePopup('popupterm_interval')" onclick="void(0)">区间</span>内。例如，若已知 $x$ 可以取从零到一之间的任意值，且包含零和一，就可写作 $x \in [0, 1]$。圆括号表示不包含相应端点。例如，
+
+<a id="auto_label_13"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{gather}
+x \in [-1, 2) \ \ \ \text{表示} \ \ \ -1 \leq x < 2 \\
+\theta \in (-\frac{\pi}{2}, \frac{\pi}{2}] \ \ \ \text{表示} \ \ \ -\frac{\pi}{2} < \theta \leq \frac{\pi}{2}.
+\end{gather}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(1.2)</span>
+</td></tr>
+</table>
+
+</div>
+
+<div class="section_style">
+<a id="sec_intro_trigo" onclick="samToggleClass(this, 'Chapter1_Section1.2')" style="background:#ffffff;">
+1.2 三角学基础回顾</a>
+</div>
+<div id="Chapter1_Section1.2" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本节概述本书将用到的一些实用三角学概念，但绝不是对三角学的系统讲解。
+<br><br>
+余弦、正弦和正切函数值得随时牢记。参见<a href="ch01.html#fig_intro_right_angle_triangle">图 1.1</a>。
+
+<div class="figurediv">
+<a id="fig_intro_right_angle_triangle"></a>
+    <canvas id="right_angle_formula_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="right_angle_formula_canvas_equation_0_" class="equations_each">
+    $\theta$
+    </div>
+    <div id="right_angle_formula_canvas_equation_1_" class="equations_each">
+    $a$
+    </div>
+    <div id="right_angle_formula_canvas_equation_2_" class="equations_each">
+    $b$
+    </div>
+    <div id="right_angle_formula_canvas_equation_3_" class="equations_each">
+    $c$
+    </div>
+</div>
+
+
+对于直角三角形，有：
+
+<a id="eq_cos_sin_tan"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+    \cos \theta &= \frac{a}{c}, \\
+    \sin \theta &= \frac{b}{c},  \\
+    \tan \theta &= \frac{\sin \theta}{\cos \theta} = \frac{b/c}{a/c} = \frac{b}{a}.
+    \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(1.3)</span>
+</td></tr>
+</table>
+
+对<a href="ch01.html#fig_intro_right_angle_triangle">图 1.1</a>中的三角形，勾股定理给出 $c^2 = a^2 + b^2$。
+<br><br>
+下面给出一组常用的三角恒等式。基本三角恒等式为
+
+<a id="auto_label_14"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \cos^2\theta + \sin^2\theta = 1.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(1.4)</span>
+</td></tr>
+</table>
+
+余弦定理是一个非常实用的公式，其几何关系如<a href="ch01.html#fig_intro_law_of_cosines">图 1.2</a>所示。
+
+<div class="figurediv">
+<a id="fig_intro_law_of_cosines"></a>
+    <canvas id="law_of_cosines_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="law_of_cosines_canvas_equation_0_" class="equations_each">
+    $\gamma$
+    </div>
+    <div id="law_of_cosines_canvas_equation_1_" class="equations_each">
+    $a$
+    </div>
+    <div id="law_of_cosines_canvas_equation_2_" class="equations_each">
+    $b$
+    </div>
+    <div id="law_of_cosines_canvas_equation_3_" class="equations_each">
+    $c$
+    </div>
+</div>
+
+
+由余弦定理可得
+
+<a id="eq_intro_law_of_cosines"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    c^2 = a^2 + b^2 - 2ab\cos \gamma.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(1.5)</span>
+</td></tr>
+</table>
+
+与之相关的正弦定理，其几何关系如<a href="ch01.html#fig_intro_law_of_sines">图 1.3</a>所示。
+
+<div class="figurediv">
+<a id="fig_intro_law_of_sines"></a>
+    <canvas id="law_of_sines_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="law_of_sines_canvas_equation_0_" class="equations_each">
+    $\alpha$
+    </div>
+    <div id="law_of_sines_canvas_equation_1_" class="equations_each">
+    $\beta$
+    </div>
+    <div id="law_of_sines_canvas_equation_2_" class="equations_each">
+    $\gamma$
+    </div>
+    <div id="law_of_sines_canvas_equation_3_" class="equations_each">
+    $a$
+    </div>
+    <div id="law_of_sines_canvas_equation_4_" class="equations_each">
+    $b$
+    </div>
+    <div id="law_of_sines_canvas_equation_5_" class="equations_each">
+    $c$
+    </div>
+</div>
+
+
+正弦定理为
+
+<a id="auto_label_15"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \frac{\sin \alpha}{a} = \frac{\sin \beta}{b} = \frac{\sin \gamma}{c}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(1.6)</span>
+</td></tr>
+</table>
+
+本节略去所有三角学公式的证明，其中一些公式将在后续章节中得到证明。
+<br><br>
+余弦和正弦的反函数也很重要。例如，$\theta  = \arcsin a$ 表示 $\sin \theta = a$。函数 $\arcsin a$ 的值域为 $[-\frac{\pi}{2}, \frac{\pi}{2}]$。同理，$\theta = \arccos a$ 表示 $\cos \theta  = a$，且 $\arccos a \in [0, \pi]$。
+<br><br>
+不过要注意，仅由 $\sin \theta = a$ 不能断定 $\theta = \arcsin a$。例如，$\sin 4\pi = 0$，但 $\arcsin 0 = 0$，而不是 $4\pi$。事实上，$\sin \theta = a$ 有无穷多个解；只有把 $\sin$ 限制在区间 $[-\frac{\pi}{2}, \frac{\pi}{2}]$ 上时，$\arcsin$ 才是它的反函数。全部解可写为 $\theta=\arcsin(a)+2k\pi$ 或 $\theta=\pi-\arcsin(a)+2k\pi$，其中 $k\in\mathbb{Z}$。
+<br><br>
+至此，可以开始学习本书第一个实质性的章节了。
+<a href="../ch02_vectors/ch02.html#ch_vec">单击这里前往第 2 章</a>，也可以使用左上角的菜单进行导航。
+</div>
+
+<div id="popupterm_linear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear')">
+<b>术语提示：</b><br>
+“线性”表示有关对象与运算保持加法和数乘结构。映射 $F$ 是线性的，当且仅当 $F(\vc{u}+\vc{v})=F(\vc{u})+F(\vc{v})$ 且 $F(k\vc{v})=kF(\vc{v})$。线性方程组只含未知量的一次项与常数项。
+</div>
+<div id="popupterm_interval" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_interval')">
+<b>术语提示：</b><br>
+实数区间表示两个端点之间的一组实数。方括号表示包含相应端点，圆括号表示不包含相应端点；例如 $[a,b)$ 表示 $a\leq x&lt;b$。
+</div>
+<div id="popupterm_range" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_range')">
+<b>术语提示：</b><br>
+    映射 $F$ 的<i>值域</i>或<i>像</i>是集合 $V_F$，其中
+    
+<a id="auto_label_10"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+      V_F = \{F(x) | x \in N\}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+</div>
+
+<br><br>
+<div>
+    <table style="width:100%">
+    <tr>
+        <td align="left">
+            <a href="../ch00_preface/preface.html">第 0 章：前言（上一章）</a>   <!-- prev chapter -->
+        </td>
+        <td align="right">
+            <a href="../ch02_vectors/ch02.html">第 2 章：向量（下一章）</a>   <!-- next chapter -->
+        </td>
+    </tr>
+    </table>
+</div>
+<div class="center"><img border="0" src="../images/endofchapter_gray.png"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1991 @@
+<html lang="zh-CN"><head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <!--<meta name="viewport"/>-->
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=1"/>-->
+    <title>第 9 章：线性映射（沉浸式线性代数）</title>
+    <!-- load our own css files -->
+    <link rel="stylesheet" href="../css/la.css" type="text/css" />
+    <!-- set up MathJax -->
+    <script type="text/x-mathjax-config">
+    MathJax.Hub.Config(
+    {
+        menuSettings: { locale: "zh-hans" },
+        tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+        TeX:
+        {
+            Macros:
+            {
+                vc:     ["\\mathbf{#1}",1],
+                pvec:   ["\\overrightarrow{#1}",1],
+                mx:     ["\\mathbf{#1}",1],
+                invmx:  ["\\mathbf{#1}^{-1}",1],
+                inv:    ["{#1}^{-1}",1],
+                det:    ["\\operatorname{det}",0],
+                adj:    ["\\operatorname{adj}",0],
+                rank:   ["\\operatorname{rank}",0],
+                colrank:["\\operatorname{colrank}",0],
+                rowrank:["\\operatorname{rowrank}",0],
+                nullity:   ["\\operatorname{nullity}",0],
+                ln:     ["\\|#1\\|",1],
+                T:      ["\\mathrm{T}",0],
+                R:      ["\\mathbb{R}",0],
+                abs:    ["|#1|",1],
+                proj:   ["\\mathcal{P}_{#1}#2",2],
+                hid:    ["\\class{hidden}{#1}",1],
+                bs:     ["\\!\\!\\!\\!\\!\\!"],
+                bstwo:  ["\\!\\!"],
+                bstre:  ["\\!\\!\\!"],
+                bsfyra: ["\\!\\!\\!\\!"],
+                bsfem:  ["\\!\\!\\!\\!\\!"],
+                bfm:    ["\\!\\!\\!\\!\\!"],
+                spc:    ["\\,\\,\\,\\,"],
+                tr:     ["\\mathrm{tr}"],
+            }
+        }
+    });
+    MathJax.Hub.Config(
+    {
+        "HTML-CSS": {availableFonts: ["TeX"]},
+        MMLorHTML: {prefer: "HTML"},
+        extensions: ["TeX/color.js", "TeX/cancel.js"],
+    });
+    MathJax.Hub.Register.StartupHook("End",function ()
+    {
+        gHasLoaded--;
+        if(gHasLoaded <= 0) document.getElementById("loading_div").style.display = "none";
+        console.log("MathJax has loaded....ok");
+        samResizeAllCanvases(false);
+    });
+    </script>
+    <script type="text/javascript" src="../../mathjax/MathJax.js?config=TeX-AMS-MML_SVG-full"> </script>
+    <script src="../javascript/samtimer.js"></script>
+    <script src="../javascript/samdraw.js"></script>
+    <script src="../javascript/samcamera.js"></script>
+    <script src="../javascript/samillustration3d.js"></script>
+    <script src="../javascript/samillustration3d_helper2d.js"></script>
+    <script src="../javascript/samillustration3d_helper3d.js"></script>
+    <script src="../javascript/samobject.js"></script>
+    <script src="../javascript/samhelper.js"></script>
+    <script src="../javascript/samgame2d.js"></script>
+    <script src="../javascript/samtextwindow.js"></script>
+    <script src="../javascript/vec.js"></script>
+    <script src="ch09_init.js"></script>
+    <script src="realTimeTransform.js"></script>
+    <script src="chapter9megainit.js"></script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-67249736-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+<body onload="fChapter9MegaInit()" onresize="samResizeAllCanvases(true)" oncontextmenu="return false;" onmousemove="bodyHTMLMoveMove()" onwheel="bodyHTMLMoveMove()">
+<span class="copyright_style">&copy; 2015-2020 Jacob Str&ouml;m、Kalle &Aring;str&ouml;m 与 Tomas Akenine-M&ouml;ller</span>
+<div style="clear: both;"></div>
+<div id="loading_div" class="loadscreen">
+    <p align="right">正在加载并构建本章……</p>
+</div>
+<div style ="margin-left: 10%; margin-right: 10%"><div id="auto_label_408" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_408')">
+<b>定义 6.10：二维旋转矩阵</b><br>        $2\times 2$ 旋转矩阵定义为
+    \begin{align}
+        \mx{R}(\phi) = &
+        \left(\begin{array}{rr}
+            \cos \phi &  -\sin \phi \\ 
+            \sin \phi &  \cos \phi
+        \end{array}
+\right),
+    \end{align}
+    其中 $\phi$ 是矩阵逆时针旋转的弧度数。
+    </div>
+<div id="auto_label_755" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_755')">
+<b>式（9.6）：</b><br>\begin{equation}
+\begin{cases}
+   y_1 = \cos(\frac{\pi}{3}) x_1 - \sin(\frac{\pi}{3}) x_2, \\ 
+   y_2 = \sin(\frac{\pi}{3}) x_1 + \cos(\frac{\pi}{3}) x_2.
+\end{cases}
+\end{equation}
+</div>
+<div id="auto_label_756" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_756')">
+<b>式（9.12）：</b><br>\begin{align}
+      \vc{x} & = x_1 \vc{e}_1 + x_2 \vc{e}_2,\\ 
+      \vc{y} & = y_1 \vc{e}_1 + y_2 \vc{e}_2.\\ 
+      \end{align}
+</div>
+<div id="auto_label_414" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_414')">
+<b>定理 6.1：矩阵运算的性质</b><br>        下面假设各矩阵的大小均使相应运算有定义。
+    \begin{equation}
+        \begin{array}{llr}
+        (i)    & k(l\mx{A})  = (kl)\mx{A}                        & \spc\text{（结合律）}  \\ 
+        (ii)   & (k+l)\mx{A} = k\mx{A} +l\mx{A}                  & \spc\text{（分配律）} \\ 
+        (iii)  & k(\mx{A}+\mx{B}) = k\mx{A} +k\mx{B}             & \spc\text{（分配律）} \\ 
+        (iv)   & \mx{A} + \mx{B} = \mx{B} + \mx{A}               & \spc\text{（交换律）}  \\ 
+        (v)    & \mx{A}+(\mx{B}+\mx{C})=(\mx{A}+\mx{B})+\mx{C}   & \spc\text{（结合律）}  \\ 
+        (vi)   & \mx{A}+ (-1)\mx{A} = \mx{O}                     & \spc\text{（加法逆元）}  \\ 
+        (vii)  & \mx{A}(\mx{B}+\mx{C})=\mx{A}\mx{B}+\mx{A}\mx{C} & \spc\text{（分配律）} \\ 
+        (viii) & (\mx{A}+\mx{B})\mx{C}=\mx{A}\mx{C}+\mx{B}\mx{C} & \spc\text{（分配律）} \\ 
+        (ix)   & (\mx{A}\mx{B})\mx{C}=\mx{A}(\mx{B}\mx{C})       & \spc\text{（结合律）} \\ 
+        (x)    & \mx{I}\mx{A}=\mx{A}\mx{I}=\mx{A}                & \spc\text{（乘法单位元）} \\ 
+        (xi)   & (k\mx{A})^\T=k\mx{A}^\T                         & \spc\text{（转置法则 1）} \\ 
+        (xii)  & (\mx{A}+\mx{B})^\T=\mx{A}^\T+\mx{B}^\T          & \spc\text{（转置法则 2）} \\ 
+        (xiii) & (\mx{A}^\T)^\T=\mx{A}                           & \spc\text{（转置法则 3）} \\ 
+        (xiv)  & (\mx{A}\mx{B})^\T=\mx{B}^\T\mx{A}^\T            & \spc\text{（转置法则 4）} \\ 
+        \end{array}
+    \end{equation}
+    此外还有下列直接成立的规则： $1\mx{A}=\mx{A}$, $0\mx{A}=\mx{O}$,
+    $k\mx{O}=\mx{O}$，以及 $\mx{A}+\mx{O}=\mx{A}$。
+    </div>
+<div id="auto_label_757" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_757')">
+<b>定理 9.1：线性映射的矩阵形式</b><br>      映射 $\vc{y}=F(\vc{x})$ 能写成矩阵形式 $\vc{y}=\mx{A}\vc{x}$，当且仅当它是线性的。
+</div>
+<div id="auto_label_552" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_552')">
+<b>定理 6.9： </b><br>    设 $\mx{A}$ 为方阵，则下列命题等价：
+    <ol type="i">
+        <li>矩阵 $\mx{A}$ 的列向量张成 $\R^p$。 </li>
+        <li> 矩阵 $\mx{A}$ 的行向量张成 $\R^p$。 </li>
+        <li> 对每个 $\vc{y}$，方程 $\mx{A}\vc{x}=\vc{y}$ 都有解。 </li>
+        <li> 矩阵 $\mx{A}$ 的列向量线性无关。 </li>
+        <li> 矩阵 $\mx{A}$ 的行向量线性无关。 </li>
+        <li>方程 $\mx{A}\vc{x}=\vc{0}$ 只有零解 $\vc{x}=\vc{0}$。</li>        
+        <li> 矩阵 $\mx{A}$ 可逆。
+    </ol>
+</div>
+<div id="auto_label_758" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_758')">
+<b>定理 9.2：基向量的像</b><br>在线性映射 $\vc{y}=F(\vc{x})$ 的矩阵形式 $\vc{y}=\mx{A}\vc{x}$ 中，若使用基 $\vc{e}_1,\vc{e}_2,\ldots,\vc{e}_n$，则 $\mx{A}$ 的各列就是基向量的像：
+$\vc{a}_{,1}=F(\vc{e}_1),\ \vc{a}_{,2}=F(\vc{e}_2),\ldots,\vc{a}_{,n}=F(\vc{e}_n)$。
+   </div>
+<div id="auto_label_290" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_290')">
+<b>定义 5.2：线性无关与线性相关</b><br>若向量组 $\vc{v}_1,\dots,\vc{v}_n$ 所对应的方程
+    \begin{equation}
+        k_1\vc{v}_1 + k_2 \vc{v}_2 + \dots + k_n \vc{v}_n = \vc{0},
+            \end{equation}
+    只有唯一解
+    \begin{equation}
+        k_1 = k_2 = \dots = k_n =0.
+    \end{equation}
+    若还存在其他解，则这组向量线性相关。
+    </div>
+<div id="auto_label_759" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_759')">
+<b>定理 9.4：逆映射的等价条件</b><br>对于从 $\vc{x}\in\mathbb{R}^n$ 到 $\vc{y}\in\mathbb{R}^n$ 的线性映射 $\vc{y}=F(\vc{x})$，下列三个命题等价：
+<ol type = "i">
+<li>映射 $F$ 是双射。</li>
+<li>$F$ 的变换矩阵可逆。</li>
+<li>基向量 $\vc{e}_1,\ldots,\vc{e}_n$ 的像 $F(\vc{e}_1),\ldots,F(\vc{e}_n)$ 构成 $\mathbb{R}^n$ 的一组基。</li>
+</ol>
+</div>
+<div id="auto_label_553" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_553')">
+<b>定理 7.10： </b><br>对任意方阵 $\mx{A}$，下列命题等价：
+    \begin{equation}
+        \begin{array}{ll}
+        (i)    &  \spc\text{$\mx{A}$ 的列向量构成一组基}  \\ 
+        (ii)    &  \spc\text{$\mx{A}$ 的行向量构成一组基}  \\ 
+        (iii)    &  \spc\text{矩阵方程} \spc \mx{A} \vc{x} = 0 \spc\text{只有零解} \spc \vc{x}=0 \\ 
+        (iv)    &  \spc\text{矩阵方程}\spc \mx{A} \vc{x} = \vc{y} \spc\text{对每个} \spc \vc{y} \spc\text{都有解} \\ 
+        (v)    &  \spc\text{矩阵} \spc \mx{A} \spc\text{可逆}  \\ 
+        (vi)    &  \spc\det \mx{A} \neq 0 \\ 
+        \end{array}
+    \end{equation}
+</div>
+<div id="auto_label_543" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:70%; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('auto_label_543')">
+<b>定理 7.1：行列式的性质</b><br>        
+    \begin{equation}
+        \begin{array}{llr}
+        (iv)    &  \begin{vmatrix} \ldots & \vc{0} & \ldots \end{vmatrix}
+ =  0                  & \spc\text{（有一列为零时行列式为零）}  \\ 
+        (v)    &  \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_j & \ldots  \end{vmatrix}
+ =  - 
+         \begin{vmatrix} \ldots & \vc{a}_j & \ldots & \vc{a}_i & \ldots  \end{vmatrix}
+                    & \spc\text{（交换两列）}  \\ 
+        (vi)    &  \begin{vmatrix} \ldots & \vc{a}_i & \ldots & \vc{a}_j & \ldots  \end{vmatrix}
+ = 
+ \begin{vmatrix} \ldots & \vc{a}_i+\lambda \vc{a}_j & \ldots & \vc{a}_j & \ldots  \end{vmatrix}
+ 
+                    & \spc\text{（一列加上另一列的倍数）}  \\ 
+        (vii)    & \det( \mx{A}) =     \det( \mx{A}^\T)                  & \spc\text{（转置）}  \\ 
+        (viii)    & \det( \mx{A} \mx{B}) =     \det( \mx{A})  \det( \mx{B})                  & \spc\text{（乘积）}  \\ 
+        (ix)    & \det( \mx{A}^{-1}) =     \frac{1}{\det( \mx{A})}              & \spc\text{（逆矩阵）}  \\ 
+        \end{array}
+    \end{equation}
+</div>
+
+<a id="ch_lm">
+<h1>第 9 章：线性映射</h1>
+</a>
+<hr class="hr_big_shadow">
+<br>
+
+<div id="menu_button" class="menu_class">
+    <input type="button" class="roundmenubutton" value="菜单" onclick="samToggleMainMenu('menu', 'menu_button')">
+</div>
+<form action="http://graphics.cs.lth.se/" method="get">
+<div id="menu" style="display:none" class="menu_class">
+        <input type="submit" class="mymenubutton" value="目录" formaction="../tableofcontents.html">
+        <input type="submit" class="mymenubutton" value="上一章" formaction="../ch08_rank/ch08.html">
+        <input type="submit" class="mymenubutton" value="下一章" formaction="../ch10_eigen/ch10.html">
+        <input type="submit" class="mymenubutton" value="提交问题报告" formaction="mailto:immersivemath@gmail.com?Subject=%E3%80%8A%E6%B2%89%E6%B5%B8%E5%BC%8F%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E3%80%8B%E6%94%B9%E8%BF%9B%E5%BB%BA%E8%AE%AE" target="_top">
+        <input type="button" class="mymenubutton" value="关闭菜单" onclick="samToggleMainMenu('menu_button', 'menu')">
+</div>
+</form>
+<input type="button" onclick="samToggleDivObject(this, 'table_of_contents', '本章目录', '隐藏本章目录');" value="本章目录">
+<br>
+<div id="table_of_contents" class="ii_caption_box" style="display:none">
+
+<a href="ch09.html#sec_lm_introduction">
+<h4>9.1 引言</h4>
+</a>
+<a href="ch09.html#auto_label_760">
+<h4>9.2 变换矩阵</h4>
+</a>
+<a href="ch09.html#auto_label_761">
+<h4>9.3 复合线性映射</h4>
+</a>
+<a href="ch09.html#auto_label_762">
+<h4>9.4 逆映射</h4>
+</a>
+</div>
+<br>
+
+本章讨论<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>。<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span>就是以一个向量为输入、以另一个向量为输出的函数。<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>是一类特殊函数：形式简单，却十分强大，因此用途广泛。
+<br><br>
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="lm_example_compression"></a>
+<div class="example_box">
+    <span class="definition_font">例 9.1：</span>
+    <span class="definition_font_darker">图像压缩</span>
+    <br> 
+<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>在实际工程问题中十分常见，图像或视频压缩便是一例。编码时，图像会被划分成若干块，例如<a href="ch09.html#fig_compression_dct">图 9.1</a>所示的 $4 \times 4$ 像素块。
+<br><br>
+我们不直接编码块中每个像素的亮度，而是先对每个块施加一次<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>映射。第一步，把 $4\times 4$ 块的各列依次堆叠起来，得到一个 16 维向量 $\vc{x}$。再让它乘以变换矩阵 $\mx{A}$，得到新的 16 维向量 $\vc{y} =\mx{A}\vc{x}$，随后将其重新排成一个 $4 \times 4$ 图像块。由图可见，变换后的各块彼此相似得多：块中的第一个值变化很大，但其余大多数值都接近零（图中为灰色）。因此，这些值可以忽略（置零），或只用很少的比特来表示。解码器得到的 $\hat{\vc{y}}$ 是 $\vc{y}$ 的近似值，因为其中一些值可能已被置零或作了其他近似。然后，解码器执行逆变换 $\hat{\vc{x}} =\mx{A}^{-1} \hat{\vc{y}}$，恢复像素亮度的近似值。
+<br><br>
+真实的编码器比图中所示更复杂，还包含许多优化。例如，实现<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>时通常不会直接进行矩阵乘法，而会采用数学上等价但速度更快的方法。
+
+<div class="figurediv">
+<a id="fig_compression_dct"></a>
+<div class="center"><img border="0" src="compression_crop.png" width="70%"></div>
+    <div class="ii_caption_box_container">
+        <div id="auto_label_763_caption" class="ii_caption_box_regular">
+        <div id="auto_label_763_caption_steps">
+            <div id="auto_label_763_caption_step1" >
+            <span class="ii_caption_font">图 9.1：</span>
+            图像编码器的简化示意图。图像被划分为若干块，每个块都经过一次线性映射。变换后，块中出现许多接近零的值（图中为灰色），因而更容易压缩。            <a href="ch09.html"></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">图 9.1：</span>
+        图像编码器的简化示意图。图像被划分为若干块，每个块都经过一次线性映射。变换后，块中出现许多接近零的值（图中为灰色），因而更容易压缩。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+<a href="ch09.html#fig_compression_dct2">交互式图解 9.2</a>展示了图像不同区域的变化程度如何改变。
+
+<div class="figurediv">
+<a id="fig_compression_dct2"></a>
+    <canvas id="real_time_transform_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="real_time_transform_canvas_caption" class="ii_caption_box_regular">
+        <div id="real_time_transform_canvas_caption_steps">
+            <div id="real_time_transform_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 9.2：</span>
+            左：原始图像。中：将要变换的 $4 \times 4$ 像素区域。右：变换后的结果。在图像上拖动鼠标（在移动设备上点按并拖动），即可改变所变换的 $4\times 4$ 区域。请注意，与原始像素相比，变换后区域的变化小得多；变化程度降低，意味着压缩后所需的比特更少。            <a href="ch09.html"></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 9.2：</span>
+        左：原始图像。中：将要变换的 $\hid{4 \times 4}$ 像素区域。右：变换后的结果。在图像上拖动鼠标（在移动设备上点按并拖动），即可改变所变换的 $\hid{4\times 4}$ 区域。请注意，与原始像素相比，变换后区域的变化小得多；变化程度降低，意味着压缩后所需的比特更少。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+
+<div class="section_style">
+<a id="sec_lm_introduction" onclick="samToggleClass(this, 'Chapter9_Section9.1')" style="background:#ffffff;">
+9.1 引言</a>
+</div>
+<div id="Chapter9_Section9.1" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+本章先回顾普通实数（标量）的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span>（即函数），再转向向量<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span>。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_764"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 9.1：</span>
+    <span class="definition_font_darker">映射</span>
+    <br>
+    <i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span></i> $F$ 是一条规则：它把集合 $N$ 中的每个元素对应到集合 $M$ 中的一个元素，
+<a id="auto_label_765"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+F: N  \rightarrow M.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.1)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+这看起来或许有些抽象，但其实你早已接触过<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span>，只是当时称它为<i>函数</i>。同一件事还可以写成
+
+<a id="auto_label_766"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+y = F(x).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.2)</span>
+</td></tr>
+</table>
+
+也常使用如下形式：
+
+<a id="auto_label_767"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+F: x \rightarrow y, x \in N.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.3)</span>
+</td></tr>
+</table>
+
+例如，<a href="ch09.html#fig_lm_Xsquared">图 9.3</a>中的函数 $y = x^2$ 是一条规则：它把每个实数 $x$ 对应到实数 $x^2$。因此，本例中 $N$ 和 $M$ 都等于 $\mathbb{R}$。
+
+<div class="figurediv">
+<a id="fig_lm_Xsquared"></a>
+    <canvas id="X_squared_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="X_squared_canvas_equation_0_" class="equations_each">
+    $y = x^2$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="X_squared_canvas_caption" class="ii_caption_box_regular">
+        <div id="X_squared_canvas_caption_steps">
+            <div id="X_squared_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 9.3：</span>
+            函数 $y=x^2$ 是一个从实数集 $N = \mathbb{R}$ 到实数集 $M = \mathbb{R}$ 的映射。            <a href="ch09.html"></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 9.3：</span>
+        函数 $\hid{y=x^2}$ 是一个从实数集 $\hid{N = \mathbb{R}}$ 到实数集 $\hid{M = \mathbb{R}}$ 的映射。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+在线性代数中，传统上使用<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span></i>一词，而不用函数，但两者含义相同：从元素 $x$ 出发，得到元素 $y$。我们称 $x$ <i>映射到</i> $y$。注意，每个 $x$ 只能映射到一个 $y$。因此，<a href="ch09.html#fig_lm_XsquaredSideways">图 9.4</a>中的曲线不可能是函数 $y=f(x)$ 的图像，因为例如 $x=1$ 同时对应 $+1$ 和 $-1$ 两个 $y$ 值。
+
+<div class="figurediv">
+<a id="fig_lm_XsquaredSideways"></a>
+    <canvas id="X_squared_sideways_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div class="ii_caption_box_container">
+        <div id="X_squared_sideways_canvas_caption" class="ii_caption_box_regular">
+        <div id="X_squared_sideways_canvas_caption_steps">
+            <div id="X_squared_sideways_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 9.4：</span>
+            上述曲线不可能是函数 $y=f(x)$ 的图像，因为某些 $x$ 值（例如 $x=1$）对应两个 $y$ 值。            <a href="ch09.html"></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 9.4：</span>
+        上述曲线不可能是函数 $\hid{y=f(x)}$ 的图像，因为某些 $\hid{x}$ 值（例如 $\hid{x=1}$）对应两个 $\hid{y}$ 值。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+集合 $N$ 称为该<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span>的<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_domain',2)" onmouseout="samHidePopup('popupterm_domain')" onclick="void(0)">定义域</span></i>，集合 $M$ 称为<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_codomain',2)" onmouseout="samHidePopup('popupterm_codomain')" onclick="void(0)">陪域</span></i>。陪域中实际能由该映射到达的子集称为映射的<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_range',2)" onmouseout="samHidePopup('popupterm_range')" onclick="void(0)">值域</span></i>，也称为映射的<i>像</i>，记作 $V_F$。下面的定义对此作了归纳。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_codomain"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 9.2：</span>
+    <span class="definition_font_darker">映射的定义域、陪域与值域</span>
+    <br>
+        设有映射 $y = F(x)$，其中 $x \in N$、$y \in M$。则 $N$ 是该映射的<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_domain',2)" onmouseout="samHidePopup('popupterm_domain')" onclick="void(0)">定义域</span></i>，$M$ 是该映射的<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_codomain',2)" onmouseout="samHidePopup('popupterm_codomain')" onclick="void(0)">陪域</span></i>。该映射的<i><span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_range',2)" onmouseout="samHidePopup('popupterm_range')" onclick="void(0)">值域</span></i>（或称<i>像</i>）是集合 $V_F$，其中
+    
+<a id="auto_label_768"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+      V_F = \{F(x) | x \in N\}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.4)</span>
+</td></tr>
+</table>
+
+    </div>
+
+
+竖线应读作“使得”或“具有……性质”。本例中的表达式可读作：“$V_F$ 是所有满足 $x$ 属于集合 $N$ 的元素 $F(x)$ 所成的集合。”对于 $y=x^2$，<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_range',2)" onmouseout="samHidePopup('popupterm_range')" onclick="void(0)">值域</span>是包含零的非负实数集，即 $V_F = \mathbb{R}_{\geq 0}$。因此，本例只能到达陪域的一个子集，也就是 $V_F\subset M$。
+<br><br>
+在线性代数中，函数的输入和输出都是向量，而非标量。设坐标系的基为 $\vc{e}_1,\vc{e}_2$，向量 $\vc{x}$ 的坐标为 $\begin{pmatrix}x_1 \\ x_2 \\\end{pmatrix}$。现在可以定义函数 $\vc{y} = F(\vc{x})$，把每个 $\vc{x}$ 映射到一个新向量 $\vc{y} = \begin{pmatrix}y_1 \\ y_2 \\\end{pmatrix}$。例如，
+
+<a id="auto_label_769"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{cases}
+   y_1 = x_1 \\
+   y_2 = 0
+   \end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.5)</span>
+</td></tr>
+</table>
+
+我们无法为这个映射画出简单的函数图像，因为那需要四个维数（输入占两个，输出占两个）。不过，把输入和输出画在同一幅图中，往往能帮助我们直观理解映射。<a href="ch09.html#fig_lm_simple_vector_mapping">交互式图解 9.5</a>展示了上述映射。你可以移动红色输入箭头 $\vc{x}$，观察蓝色输出箭头 $\vc{y}$ 如何移动。
+
+<div class="figurediv">
+<a id="fig_lm_simple_vector_mapping"></a>
+    <canvas id="simple_vector_mapping" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="simple_vector_mapping_buttons" class="center">        <button onclick="samBackwardButtonClicked('simple_vector_mapping')">后退</button>        <button onclick="samResetButtonClicked('simple_vector_mapping')">重置</button>        <button onclick="samForwardButtonClicked('simple_vector_mapping')">前进</button>    </div>
+    <div id="simple_vector_mapping_equation_0_" class="equations_each">
+    $\vc{x}$
+    </div>
+    <div id="simple_vector_mapping_equation_1_" class="equations_each">
+    $\vc{y}$
+    </div>
+    <div id="simple_vector_mapping_equation_2_" class="equations_each">
+    $\vc{e}_1$
+    </div>
+    <div id="simple_vector_mapping_equation_3_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="simple_vector_mapping_caption" class="ii_caption_box_regular">
+        <div id="simple_vector_mapping_caption_steps">
+            <div id="simple_vector_mapping_caption_step1" >
+            <span class="ii_caption_font">交互式图解 9.5：</span>
+            从 $\vc{x}$（红色向量）到 $\vc{y}$（蓝色向量）的映射示例。可以看到，向量被投影到 $x$ 轴上。            <a href="ch09.html"></a>
+            </div>
+            <div id="simple_vector_mapping_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 9.5：</span>
+            本例中函数 $F$ 的值域（即像）是 $x$ 轴（以绿色标出），因为函数的所有输出都落在 $x$ 轴上。            <a href="ch09.html"></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 9.5：</span>
+        本例中函数 $\hid{F}$ 的值域（即像）是 $x$ 轴（以绿色标出），因为函数的所有输出都落在 $\hid{x}$ 轴上。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+可以看到，这个映射把任意输入向量投影到 $\vc{e}_1$ 轴上。平面内的任何向量都可以作为输入，所以定义域是 $\mathbb{R}^2$。输出是二维向量，因此陪域也是 $\mathbb{R}^2$；但值域（即像）只有 $\vc{e}_1$ 轴。在图示的第二步中，值域以绿色标出。
+<br><br>
+下面来看一个稍有趣些的映射：
+
+<a id="eqn_lm_complex_vector_mapping"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{cases}
+   y_1 = \cos(\frac{\pi}{3}) x_1 - \sin(\frac{\pi}{3}) x_2, \\
+   y_2 = \sin(\frac{\pi}{3}) x_1 + \cos(\frac{\pi}{3}) x_2.
+\end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.6)</span>
+</td></tr>
+</table>
+
+可以看到，$x_1$ 与 $x_2$ 前的系数组成了旋转 $\pi/3$ 弧度的旋转矩阵（参见<a href="../ch06_matrices/ch06.html#def_mtx_rotation_2D" ontouchstart="samTouchDownPopup(this,'auto_label_408',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_408',4)" onmouseout="samHidePopup('auto_label_408')"onclick="samTouchClick(event)">定义 6.10</a>）。<a href="ch09.html#fig_lm_complex_vector_mapping">交互式图解 9.6</a>展示了这个映射；输入向量仍以红色标出，输出向量以蓝色标出。
+
+<div class="figurediv">
+<a id="fig_lm_complex_vector_mapping"></a>
+    <canvas id="complex_vector_mapping" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="complex_vector_mapping_equation_0_" class="equations_each">
+    $\vc{x}$
+    </div>
+    <div id="complex_vector_mapping_equation_1_" class="equations_each">
+    $\vc{y}$
+    </div>
+    <div id="complex_vector_mapping_equation_2_" class="equations_each">
+    $\vc{e}_1$
+    </div>
+    <div id="complex_vector_mapping_equation_3_" class="equations_each">
+    $\vc{e}_2$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="complex_vector_mapping_caption" class="ii_caption_box_regular">
+        <div id="complex_vector_mapping_caption_steps">
+            <div id="complex_vector_mapping_caption_step1" >
+            <span class="ii_caption_font">交互式图解 9.6：</span>
+            从 $\vc{x}$（红色向量）到 $\vc{y}$（蓝色向量）的映射示例。可以看到，向量绕原点旋转了 $\frac{\pi}{3}$。            <a href="ch09.html"></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 9.6：</span>
+        从 $\hid{\vc{x}}$（红色向量）到 $\hid{\vc{y}}$（蓝色向量）的映射示例。可以看到，向量绕原点旋转了 $\hid{\frac{\pi}{3}}$。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+我们已经知道，向量映射就是以一个向量为输入、以另一个向量为输出的函数。接下来将研究何时可以用矩阵来表示这类映射。
+</div>
+
+<div class="section_style">
+<a id="auto_label_760" onclick="samToggleClass(this, 'Chapter9_Section9.2')" style="background:#ffffff;">
+9.2 变换矩阵</a>
+</div>
+<div id="Chapter9_Section9.2" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+试用<a href="ch09.html#fig_lm_complex_vector_mapping">交互式图解 9.6</a>可以看到，输出向量就是输入向量旋转 $\frac{\pi}{3}$ 后的副本。事实上，可以把
+<a href="ch09.html#eqn_lm_complex_vector_mapping" ontouchstart="samTouchDownPopup(this,'auto_label_755',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_755',3)" onmouseout="samHidePopup('auto_label_755')"onclick="samTouchClick(event)">式（9.6）</a>写成矩阵形式：
+
+<a id="auto_label_770"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{pmatrix}
+   y_1 \\
+   y_2
+   \end{pmatrix}
+   =  \left(\begin{array}{rr}
+            \cos \frac{\pi}{3} &  -\sin \frac{\pi}{3} \\
+            \sin \frac{\pi}{3} &   \cos \frac{\pi}{3}
+            \end{array}\right)
+   \begin{pmatrix}
+   x_1 \\
+   x_2
+   \end{pmatrix}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.7)</span>
+</td></tr>
+</table>
+
+也可简写为
+
+<a id="auto_label_771"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{y} = \mx{A} \vc{x}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.8)</span>
+</td></tr>
+</table>
+
+不难看出，矩阵 $\mx{A}$ 正是
+<a href="../ch06_matrices/ch06.html#def_mtx_rotation_2D" ontouchstart="samTouchDownPopup(this,'auto_label_408',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_408',4)" onmouseout="samHidePopup('auto_label_408')"onclick="samTouchClick(event)">定义 6.10</a>所定义的二维旋转矩阵。当映射能写成矩阵形式 $\vc{y}=\mx{A}\vc{x}$ 时，称 $\mx{A}$ 为该映射的<i>变换矩阵</i>。
+<br><br>
+<a href="ch09.html#fig_lm_Xsquared">交互式图解 9.3</a>中的例子也能写成矩阵形式：
+
+<a id="auto_label_772"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{pmatrix}
+   y_1 \\
+   y_2
+   \end{pmatrix}
+   =  \left(\begin{array}{rr}
+            1 &  0  \\
+            0 &  0
+            \end{array}\right)
+   \begin{pmatrix}
+   x_1 \\
+   x_2
+   \end{pmatrix},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.9)</span>
+</td></tr>
+</table>
+
+本例的变换矩阵为 $\left(\begin{array}{rr} 1 & 0 \\ 0 & 0 \end{array}\right)$。于是自然会问：是否每个向量映射都能写成 $\vc{y} = \mx{A} \vc{x}$，其中 $\mx{A}$ 的系数都是常数？答案是否定的。例如，映射
+
+<a id="auto_label_773"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\begin{cases}
+   y_1 = x_1 x_2  + x_2\\
+   y_2 = x_1 + e^{x_2}
+\end{cases}
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.10)</span>
+</td></tr>
+</table>
+
+不能写成 $\vc{y} = \mx{A}\vc{x}$。当然，我们可以写成
+$\begin{pmatrix}   y_1 \\   y_2   \end{pmatrix}   =  \left(\begin{array}{rr}            x_2 &  1  \\            1 &  \frac{e^{x_2}}{x_2}            \end{array}\right)   \begin{pmatrix}   x_1 \\   x_2   \end{pmatrix}$,
+但这违反了 $\mx{A}$ 的系数必须为常数、即不得依赖 $\vc{x}$ 的要求。为了研究哪些映射能写成这种形式，我们先引入<i>线性映射</i>的概念。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="def_lm_linear_mapping"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 9.3：</span>
+    <span class="definition_font_darker">线性映射</span>
+    <br>
+        若映射 $F$ 满足
+    
+<a id="auto_label_774"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \begin{cases}
+        F( \vc{x}' + \vc{x}'') = F(\vc{x}') + F(\vc{x}''), \\
+        F( \lambda \vc{x} ) = \lambda F(\vc{x}). \\
+       \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.11)</span>
+</td></tr>
+</table>
+
+则称 $F$ 为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear_mapping',2)" onmouseout="samHidePopup('popupterm_linear_mapping')" onclick="void(0)">线性映射</span>。
+    </div>
+
+
+直观地说，第一条条件表示“先求和再映射”与“先分别映射再求和”的结果相同。第二条条件表示，把输入放大某个倍数，与把输出放大同样倍数，结果相同。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_775"></a>
+<div class="example_box">
+    <span class="definition_font">例 9.2：</span>
+    <span class="definition_font_darker">从购物车到价格</span>
+    <br>假设一家商店只出售袋装通心粉、罐装阿拉比亚塔酱和巧克力。购物车中的内容可以建模为一个向量空间：两个购物车相加，就是把二者的商品放入同一个购物车；购物车乘以标量，就是把其中各类商品的数量都乘以该标量。当然，让购物车乘以非整数或负数在现实中会遇到问题，这也限制了模型的实际用途。
+我们再引入一组“基购物车”：令 $\vc{e}_1$ 表示装有一袋通心粉的购物车，$\vc{e}_2$ 表示装有一罐阿拉比亚塔酱的购物车，$\vc{e}_3$ 表示装有一块巧克力的购物车。那么，每辆购物车 $\vc{x}$ 都可用三个坐标 $(x_1,x_2,x_3)$ 描述，使得
+$\vc{x} = x_1 \vc{e}_1 + x_2 \vc{e}_2 + x_3 \vc{e}_3$。
+<br><br>
+从购物车 $\vc{x}$ 到价格 $y\in\R$ 存在一个映射。引入矩阵 $\vc{A} = \begin{pmatrix}a_{11} & a_{12} & a_{13} \end{pmatrix}$，其中 $a_{11}$、$a_{12}$、$a_{13}$ 分别是一袋通心粉、一罐阿拉比亚塔酱和一块巧克力的价格。于是总价可写成 $y=\mx{A}\vc{x}$。
+<br><br>
+现实中的这个映射往往是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_nonlinear',2)" onmouseout="samHidePopup('popupterm_nonlinear')" onclick="void(0)">非线性的</span>，例如商店可能推出“买三付二”的促销。不过，把它建模为线性映射通常仍然合理而有用。这里再次体现了数学模型与现实之间的差异——这在数学建模中十分常见。运用数学分析的结论时，必须始终保持理性与批判性思考。即使一袋通心粉的购物车价格是 10，也不意味着你总能按每袋 10 的价格把通心粉卖回商店。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="th_matrix_form"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 9.1：</span>
+    <span class="definition_font_darker">线性映射的矩阵形式</span>
+    <br>
+      映射 $\vc{y}=F(\vc{x})$ 能写成 $\vc{y}=\mx{A}\vc{x}$ 的矩阵形式，当且仅当它是线性的。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_776" onclick="samToggleClass(this, 'Proof_no_0')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_0" class="class_section_div_visible">
+<hr class="hr_proof">
+   要证明该定理，需要证明两个方向：每个线性映射都能写成 $\vc{y}=\mx{A}\vc{x}$；每个形如 $\vc{y}=\mx{A}\vc{x}$ 的映射都是线性的。下面只证明 $\vc{x}$ 和 $\vc{y}$ 都是二维向量的情形；任意维数的证明完全类似。
+   <br><br>
+   设 $N$ 与 $M$ 中使用基 $\vc{e}_1,\vc{e}_2$。输入 $\vc{x}$ 与输出 $\vc{y}$ 可在此基下写成
+   
+<a id="eq_lm_expressed_in_basis"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{align}
+      \vc{x} & = x_1 \vc{e}_1 + x_2 \vc{e}_2,\\
+      \vc{y} & = y_1 \vc{e}_1 + y_2 \vc{e}_2.\\
+      \end{align}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.12)</span>
+</td></tr>
+</table>
+
+   把 $\vc{x}$ 的表达式代入 $\vc{y}=F(\vc{x})$，得到
+   
+<a id="auto_label_777"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \vc{y} = F(\vc{x}) = F(x_1 \vc{e}_1 + x_2 \vc{e}_2), 
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.13)</span>
+</td></tr>
+</table>
+
+   由于 $F$ 是线性的，可以依次使用线性的两条条件：
+   
+<a id="auto_label_778"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \vc{y} = F(x_1 \vc{e}_1) + F(x_2 \vc{e}_2) = x_1F(\vc{e}_1) + x_2F(\vc{e}_2).
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.14)</span>
+</td></tr>
+</table>
+
+   $F$ 把一个向量映射为另一个向量，因此 $F(\vc{e}_1)$ 也可以在该基下表示。设它在基 $\vc{e}_1,\vc{e}_2$ 下的坐标为 $\begin{pmatrix}a_{11} \\ a_{21} \end{pmatrix}$，则
+   
+<a id="auto_label_779"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   F(\vc{e}_1) = a_{11}\vc{e}_1 + a_{21}\vc{e}_2.
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.15)</span>
+</td></tr>
+</table>
+
+   同理，设
+   
+<a id="auto_label_780"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   F(\vc{e}_2) = a_{12}\vc{e}_1 + a_{22}\vc{e}_2.
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.16)</span>
+</td></tr>
+</table>
+
+   于是可继续展开 $F(\vc{x})$：
+   
+<a id="auto_label_781"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \vc{y} = x_1(a_{11}\vc{e}_1 + a_{21}\vc{e}_2) + x_2(a_{12}\vc{e}_1 + a_{22}\vc{e}_2) = \\
+    (x_1 a_{11} + x_2 a_{12})\vc{e}_1  + (x_1 a_{21} + x_2 a_{22})\vc{e}_2 \\
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.17)</span>
+</td></tr>
+</table>
+
+   与<a href="ch09.html#eq_lm_expressed_in_basis" ontouchstart="samTouchDownPopup(this,'auto_label_756',3)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_756',3)" onmouseout="samHidePopup('auto_label_756')"onclick="samTouchClick(event)">式（9.12）</a>第二行比较可知，$y_1=a_{11}x_1+a_{12}x_2$，$y_2=a_{21}x_1+a_{22}x_2$。因此
+   
+<a id="auto_label_782"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{pmatrix} y_1 \\ y_2 \end{pmatrix}
+   =  \left(\begin{array}{rr}
+            a_{11} &  a_{12}  \\
+            a_{21} &  a_{22}
+            \end{array}\right)
+   \begin{pmatrix} x_1 \\ x_2 \end{pmatrix}
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.18)</span>
+</td></tr>
+</table>
+
+   即
+   
+<a id="auto_label_783"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \vc{y} = \mx{A}\vc{x}.
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.19)</span>
+</td></tr>
+</table>
+
+   下面证明逆命题：若 $\vc{y}=\mx{A}\vc{x}$，则该映射是线性的。设输入 $\vc{x}'=x_1'\vc{e}_1+x_2'\vc{e}_2=\begin{pmatrix}x'_1\\x'_2\end{pmatrix}$，另有输入 $\vc{x}''=\begin{pmatrix}x''_1\\x''_2\end{pmatrix}$。由<a href="../ch06_matrices/ch06.html#theo_mtx_mtx_properties" ontouchstart="samTouchDownPopup(this,'auto_label_414',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_414',4)" onmouseout="samHidePopup('auto_label_414')"onclick="samTouchClick(event)">定理 6.1</a>中矩阵运算性质 $(vii)$，第一条线性条件直接成立：
+   
+<a id="auto_label_784"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   F(\vc{x}' + \vc{x}'') = \mx{A}(\vc{x}' + \vc{x}'') = \mx{A}\vc{x}' + \mx{A}\vc{x}'' = F(\vc{x}') + F(\vc{x}'').
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.20)</span>
+</td></tr>
+</table>
+
+ 
+   第二条条件同样由矩阵代数得到：
+   
+<a id="auto_label_785"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   F(\lambda \vc{x'}) = \mx{A}(\lambda \vc{x}') = \lambda \mx{A} \vc{x}'  = \lambda F(\vc{x'})
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.21)</span>
+</td></tr>
+</table>
+
+ 
+   因为标量 $\lambda$ 可置于矩阵任一侧（$\mx{A}\lambda=\lambda\mx{A}$）。证毕。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+我们经常需要求出某个线性映射的矩阵 $\mx{A}$。下面的定理对此非常有用。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="th_mapping_of_basis_vectors"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 9.2：</span>
+    <span class="definition_font_darker">基向量的像</span>
+    <br>
+      对于在基 $\vc{e}_1,\vc{e}_2,\ldots,\vc{e}_n$ 下写成 $\vc{y}=\mx{A}\vc{x}$ 的线性映射 $\vc{y}=F(\vc{x})$，矩阵 $\mx{A}$ 的各列就是各基向量的像：
+   $\vc{a}_{,1}=F(\vc{e}_1),\ \vc{a}_{,2}=F(\vc{e}_2),\ldots,\vc{a}_{,n}=F(\vc{e}_n)$。
+   </div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_786" onclick="samToggleClass(this, 'Proof_no_1')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_1" class="class_section_div_visible">
+<hr class="hr_proof">
+   这里只证明 $N=M=3$ 的情形；其他 $M$、$N$ 的证明类似。
+   <br><br>
+   第一个基向量 $\vc{e}_1=1\vc{e}_1+0\vc{e}_2+0\vc{e}_3$，因而坐标为 $(1,0,0)$。在 $\vc{y}=\mx{A}\vc{x}$ 中代入 $\vc{x}=\begin{pmatrix}1\\0\\0\end{pmatrix}$，得到
+   
+<a id="auto_label_787"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{pmatrix} y_1 \\ y_2 \\ y_3\end{pmatrix}
+   =  \left(\begin{array}{rrr}
+            a_{11} &  a_{12}  & a_{13}\\
+            a_{21} &  a_{22}  & a_{23}\\
+            a_{31} &  a_{32}  & a_{33}\\
+            \end{array}\right)
+   \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}
+   =  \left(\begin{array}{r}
+            1 a_{11} +  0 a_{12}  + 0 a_{13}\\
+            1 a_{21} +  0 a_{22}  + 0 a_{23}\\
+            1 a_{31} +  0 a_{32}  + 0 a_{33}\\
+            \end{array}\right)
+    = \begin{pmatrix} a_{11} \\ a_{21} \\ a_{31} \end{pmatrix}, 
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.22)</span>
+</td></tr>
+</table>
+
+   这正是 $\mx{A}$ 的第一列。因此，基向量 $\vc{e}_1$ 的像 $F(\vc{e}_1)$ 就是 $\mx{A}$ 的第一列，记作 $\vc{a}_{,1}$。同理，第二个基向量 $\vc{e}_2=0\vc{e}_1+1\vc{e}_2+0\vc{e}_3$ 的坐标为 $(0,1,0)$，其像为
+   
+<a id="auto_label_788"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \left(\begin{array}{rrr}
+            a_{11} &  a_{12}  & a_{13}\\
+            a_{21} &  a_{22}  & a_{23}\\
+            a_{31} &  a_{32}  & a_{33}\\
+            \end{array}\right)
+   \begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix}
+   =  \left(\begin{array}{r}
+            0 a_{11} +  1 a_{12}  + 0 a_{13}\\
+            0 a_{21} +  1 a_{22}  + 0 a_{23}\\
+            0 a_{31} +  1 a_{32}  + 0 a_{33}\\
+            \end{array}\right)
+    = \begin{pmatrix} a_{12} \\ a_{22} \\ a_{32} \end{pmatrix}, 
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.23)</span>
+</td></tr>
+</table>
+
+   这就是矩阵 $\mx{A}$ 的第二列 $\vc{a}_{,2}$。对第三个基向量同样可得
+   
+<a id="auto_label_789"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \left(\begin{array}{rrr}
+            a_{11} &  a_{12}  & a_{13}\\
+            a_{21} &  a_{22}  & a_{23}\\
+            a_{31} &  a_{32}  & a_{33}\\
+            \end{array}\right)
+   \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}
+   =  \left(\begin{array}{r}
+            0 a_{11} +  0 a_{12}  + 1 a_{13}\\
+            0 a_{21} +  0 a_{22}  + 1 a_{23}\\
+            0 a_{31} +  0 a_{32}  + 1 a_{33}\\
+            \end{array}\right)
+    = \begin{pmatrix} a_{13} \\ a_{23} \\ a_{33} \end{pmatrix}, 
+   \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.24)</span>
+</td></tr>
+</table>
+
+   这就是 $\mx{A}$ 的第三列。上述论证可推广到任意的 $M$ 和 $N$。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+利用这一事实，只需观察各基向量在映射下如何变化，就能轻松求出线性映射的矩阵 $\mx{A}$。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_790"></a>
+<div class="example_box">
+    <span class="definition_font">例 9.3：</span>
+    <span class="definition_font_darker">求线性映射的矩阵</span>
+    <br>线性映射 $\vc{y}=F(\vc{x})$ 将二维向量 $\vc{x}$ 逆时针旋转 $90$ 度。在标准正交基 $\vc{e}_1=(1,0)$、$\vc{e}_2=(0,1)$ 下，求矩阵形式 $\vc{y}=\mx{A}\vc{x}$ 的变换矩阵 $\mx{A}$。
+<br><br>
+矩阵 $\mx{A}$ 的第一列是第一个基向量 $\vc{e}_1$ 的像。$\vc{e}_1$ 沿 $x$ 轴方向，逆时针旋转 $90$ 度后与 $y$ 轴同向，坐标为 $(0,1)$。因此第一列为 $\vc{a}_{,1}=\begin{pmatrix}0\\1\end{pmatrix}$。
+<br><br>
+第二列是第二个基向量的像。$\vc{e}_2$ 沿 $y$ 轴方向，逆时针旋转 $90$ 度后坐标为 $(-1,0)$。因此第二列为 $\vc{a}_{,2}=\begin{pmatrix}-1\\0\end{pmatrix}$，从而
+
+<a id="auto_label_791"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \mx{A} =  \left(\begin{array}{rr}
+            0 &  -1  \\
+            1 &  0  \\
+            \end{array}\right) .
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.25)</span>
+</td></tr>
+</table>
+
+这一过程见<a href="ch09.html#fig_lm_columns_are_images">交互式图解 9.7</a>。
+
+<div class="figurediv">
+<a id="fig_lm_columns_are_images"></a>
+    <canvas id="columns_are_images_of_basis_vectors" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="columns_are_images_of_basis_vectors_buttons" class="center">        <button onclick="samBackwardButtonClicked('columns_are_images_of_basis_vectors')">后退</button>        <button onclick="samResetButtonClicked('columns_are_images_of_basis_vectors')">重置</button>        <button onclick="samForwardButtonClicked('columns_are_images_of_basis_vectors')">前进</button>    </div>
+    <div id="columns_are_images_of_basis_vectors_equation_0_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{e}_1 = \left(\begin{array}{c} 1 \\ 0\\ \end{array}\right)}$
+    </div>
+    <div id="columns_are_images_of_basis_vectors_equation_1_" class="equations_each">
+    $\textcolor{#0000aa}{\vc{F}(\vc{e}_1) = \left(\begin{array}{c} 0 \\ 1\\ \end{array}\right)}$
+    </div>
+    <div id="columns_are_images_of_basis_vectors_equation_2_" class="equations_each">
+    $\begin{array}{rr}            \textcolor{#0000aa}{0} &  \hid{-1}  \\            \textcolor{#0000aa}{1} &  \hid{0}  \\            \end{array}$
+    </div>
+    <div id="columns_are_images_of_basis_vectors_equation_3_" class="equations_each">
+    $\begin{array}{rr}            \textcolor{#0000aa}{0} &  \hid{-1}  \\            \textcolor{#0000aa}{1} &  \hid{0}  \\            \end{array}$
+    </div>
+    <div id="columns_are_images_of_basis_vectors_equation_4_" class="equations_each">
+    $\begin{array}{rr}            \hid{0} &  \textcolor{#00aa00}{-1}  \\            \hid{1} &  \textcolor{#00aa00}{0}  \\            \end{array}$
+    </div>
+    <div id="columns_are_images_of_basis_vectors_equation_5_" class="equations_each">
+    $\textcolor{#aa0000}{\vc{e}_2 = \left(\begin{array}{c} 0 \\ 1\\ \end{array}\right)}$
+    </div>
+    <div id="columns_are_images_of_basis_vectors_equation_6_" class="equations_each">
+    $\textcolor{#00aa00}{\vc{F}(\vc{e}_2) = \left(\begin{array}{r} -1 \\ 0\\ \end{array}\right)}$
+    </div>
+    <div id="columns_are_images_of_basis_vectors_equation_7_" class="equations_each">
+    $\vc{y} =  \left(\begin{array}{rr}            \hid{0} &  \hid{-1}  \\            \hid{1} &  \hid{0}  \\            \end{array}\right) \vc{x}$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="columns_are_images_of_basis_vectors_caption" class="ii_caption_box_regular">
+        <div id="columns_are_images_of_basis_vectors_caption_steps">
+            <div id="columns_are_images_of_basis_vectors_caption_step1" >
+            <span class="ii_caption_font">交互式图解 9.7：</span>
+            为求逆时针旋转 $90$ 度的变换矩阵 $\mx{A}$，先考察红色标出的第一个基向量 $\vc{e}_1=\left(\begin{array}{c}1\\0\\\end{array}\right)$。            <a href="ch09.html"></a>
+            </div>
+            <div id="columns_are_images_of_basis_vectors_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 9.7：</span>
+            对该向量施加映射，得到旋转 $90$ 度后的蓝色向量 $\vc{F}(\vc{e}_1)=\left(\begin{array}{c}0\\1\\\end{array}\right)$。            <a href="ch09.html"></a>
+            </div>
+            <div id="columns_are_images_of_basis_vectors_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 9.7：</span>
+            它是第一个基向量的像，因而也是矩阵 $\mx{A}$ 的第一列。            <a href="ch09.html"></a>
+            </div>
+            <div id="columns_are_images_of_basis_vectors_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 9.7：</span>
+            接着考察红色标出的第二个基向量 $\vc{e}_2=\left(\begin{array}{c}0\\1\\\end{array}\right)$。            <a href="ch09.html"></a>
+            </div>
+            <div id="columns_are_images_of_basis_vectors_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 9.7：</span>
+            第二个基向量的像为 $\vc{F}(\vc{e}_2)=\left(\begin{array}{c}-1\\0\\\end{array}\right)$（以绿色标出）。            <a href="ch09.html"></a>
+            </div>
+            <div id="columns_are_images_of_basis_vectors_caption_step6" style='display: none'>
+            <span class="ii_caption_font">交互式图解 9.7：</span>
+            因而它就是矩阵 $\mx{A}$ 的第二列。至此，整个矩阵 $\mx{A}$ 已求出。            <a href="ch09.html"></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 9.7：</span>
+        为求逆时针旋转 $\hid{90}$ 度的变换矩阵 $\hid{\mx{A}}$，先考察红色标出的第一个基向量 $\hid{\vc{e}_1=\left(\begin{array}{c}1\\0\\\end{array}\right)}$。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="auto_label_761" onclick="samToggleClass(this, 'Chapter9_Section9.3')" style="background:#ffffff;">
+9.3 复合线性映射</a>
+</div>
+<div id="Chapter9_Section9.3" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+设有线性映射 $\vc{y}=F(\vc{x})$，并把输出向量 $\vc{y}$ 输入另一个线性映射 $\vc{z}=G(\vc{y})$。要使这一步可行，$G$ 的定义域必须等于 $F$ 的陪域。例如，若 $G(\vc{y})$ 接受二维向量，即 $G$ 的定义域为 $\mathbb{R}^2$，则 $F$ 的输出也必须是二维向量，也就是说 $F$ 的陪域也必须是 $\mathbb{R}^2$。此时称映射
+
+<a id="auto_label_792"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{z} = G(F(\vc{x}))
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.26)</span>
+</td></tr>
+</table>
+
+为复合映射。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_793"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 9.3：</span>
+    <span class="definition_font_darker">线性映射的复合</span>
+    <br>
+    若 $\vc{y}=F(\vc{x})$ 与 $\vc{z}=G(\vc{y})$ 都是线性映射，则复合映射 $\vc{z}=G(F(\vc{x}))$ 也是线性的。
+</div>
+
+
+ 
+
+<div class="proof_font">
+<a id="auto_label_794" onclick="samToggleClass(this, 'Proof_no_2')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_2" class="class_section_div_visible">
+<hr class="hr_proof">
+由于 $\vc{y}=F(\vc{x})$ 是线性映射，可写成矩阵形式 $\vc{y}=\mx{A}\vc{x}$；同理，$\vc{z}=G(\vc{y})$ 可写成 $\vc{z}=\mx{B}\vc{y}$。于是
+
+<a id="auto_label_795"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{z} = \mx{B}\vc{y} = \mx{B}(\mx{A}\vc{x}) = (\mx{B}\mx{A})\vc{x} = \mx{C}\vc{x},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.27)</span>
+</td></tr>
+</table>
+
+其中新矩阵 $\mx{C}=\mx{B}\mx{A}$。这正是形如 $\vc{z}=\mx{C}\vc{x}$ 的矩阵方程。根据<a href="ch09.html#th_matrix_form" ontouchstart="samTouchDownPopup(this,'auto_label_757',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_757',4)" onmouseout="samHidePopup('auto_label_757')"onclick="samTouchClick(event)">定理 9.1</a>，从 $\vc{x}$ 到 $\vc{z}$ 的映射也必为线性映射。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_796"></a>
+<div class="example_box">
+    <span class="definition_font">例 9.4：</span>
+    <span class="definition_font_darker">线性映射的复合</span>
+    <br>求一个映射 $F$：先将二维向量旋转 $30$ 度，再把 $x$ 坐标乘以 2。
+<br><br>
+把问题分成两部分。先求将向量旋转 $30$ 度的映射 $\vc{y}=G(\vc{x})$，再求把 $x$ 坐标加倍的映射 $\vc{z}=H(\vc{y})$。
+<br><br>
+设 $\mx{A}$ 为 $G$ 的变换矩阵。由
+<a href="../ch06_matrices/ch06.html#def_mtx_rotation_2D" ontouchstart="samTouchDownPopup(this,'auto_label_408',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_408',4)" onmouseout="samHidePopup('auto_label_408')"onclick="samTouchClick(event)">定义 6.10</a>，旋转 $\phi$ 的矩阵为
+$   \left(\begin{array}{rr}         \cos \phi &  -\sin \phi \\         \sin \phi &  \cos \phi     \end{array}\right).$
+令 $\phi=\frac{\pi}{6}$，得到
+
+<a id="auto_label_797"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \mx{A} =
+   \left(\begin{array}{rr}
+         \frac{\sqrt{3}}{2} &  -\frac{1}{2} \\
+         \frac{1}{2} &  \frac{\sqrt{3}}{2}
+     \end{array}\right).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.28)</span>
+</td></tr>
+</table>
+
+设 $\mx{B}$ 为 $H$ 的变换矩阵。它要把 $x$ 坐标加倍，同时保持 $y$ 坐标不变，因此取
+
+<a id="auto_label_798"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{B} = \left(\begin{array}{rr}
+         2 &  0 \\
+         0 &  1
+     \end{array}\right).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.29)</span>
+</td></tr>
+</table>
+
+最后，复合映射 $\vc{z}=H(G(\mx{x}))$ 的变换矩阵 $\mx{C}$ 为
+
+<a id="auto_label_799"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{C} = \mx{B}\mx{A} =\left(\begin{array}{rr}
+         2 &  0 \\
+         0 &  1
+     \end{array}\right)
+   \left(\begin{array}{rr}
+         \frac{\sqrt{3}}{2} &  -\frac{1}{2} \\
+         \frac{1}{2} &  \frac{\sqrt{3}}{2}
+     \end{array}\right) = 
+   \left(\begin{array}{rr}
+         \sqrt{3} &  -1 \\
+         \frac{1}{2} &  \frac{\sqrt{3}}{2}
+     \end{array}\right).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.30)</span>
+</td></tr>
+</table>
+
+</div>
+
+
+</div>
+
+<div class="section_style">
+<a id="auto_label_762" onclick="samToggleClass(this, 'Chapter9_Section9.4')" style="background:#ffffff;">
+9.4 逆映射</a>
+</div>
+<div id="Chapter9_Section9.4" class="class_section_div_visible">
+<!-- <div id="dollartecken x 3" style="display:''"> -->
+<hr class="hr_big_shadow">
+<br>
+
+某些映射会把多个输入 $\vc{x}$ 映射到同一个值 $F(\vc{x})$。例如，在<a href="ch09.html#fig_lm_simple_vector_mapping">交互式图解 9.5</a>中，我们把点的 $y$ 坐标置零，从而将其投影到 $x$ 轴。于是 $\vc{x}_1=(1,5)$ 和 $\vc{x}_2=(1,2)$ 都映射到同一点 $(1,0)=F(\vc{x}_1)=F(\vc{x}_2)$。但有些映射的结果具有唯一性：若 $\vc{x}_1\neq\vc{x}_2$，则必有 $F(\vc{x}_1)\neq F(\vc{x}_2)$。这样的映射称为<i>单射</i>。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_800"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 9.4：</span>
+    <span class="definition_font_darker">单射</span>
+    <br>
+若任意两个不同的向量 $\vc{x}_1\neq\vc{x}_2$ 总会产生两个不同的像 $F(\vc{x}_1)\neq F(\vc{x}_2)$，则称映射 $y=F(x)$ 是<i>单射</i>。
+</div>
+
+
+等价地说，若单射的两个像 $F(\vc{x}_1)$ 与 $F(\vc{x}_2)$ 相等，则必有 $\vc{x}_1=\vc{x}_2$。
+<br><br>
+对于某些映射 $\vc{y}=F(\vc{x})$，只要适当选择 $\vc{x}$，就能到达陪域中的每个 $\vc{y}$。当映射的值域覆盖整个陪域时，称该映射为<i>满射</i>。既是单射又是满射的映射称为<i>双射</i>。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_801"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 9.5：</span>
+    <span class="definition_font_darker">满射</span>
+    <br>
+ 设映射 $\vc{y}=F(\vc{x})$，其中 $\vc{x}\in N$、$\vc{y}\in M$。若值域 $V_F$ 等于陪域 $M$，即 $V_F=M$，则该映射是满射。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_802"></a>
+<div class="definition_box">
+    <span class="definition_font">定义 9.6：</span>
+    <span class="definition_font_darker">双射</span>
+    <br>
+ 若一个映射既是单射又是满射，则称它为双射。
+</div>
+
+
+下面通过几个例子判断映射是单射、满射还是双射。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_803"></a>
+<div class="example_box">
+    <span class="definition_font">例 9.5：</span>
+    <span class="definition_font_darker">映射的类型（一）</span>
+    <br>考察映射 $\vc{y}=F(\vc{x})$：
+
+<a id="auto_label_804"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{pmatrix}
+   y_1 \\ 
+   y_2 
+   \end{pmatrix}
+   = F\left(\begin{pmatrix}
+   x_1 \\ 
+   x_2 
+   \end{pmatrix}\right)
+   =  \left(\begin{array}{r}
+            e^{x_1} \\
+            e^{x_2}
+            \end{array}\right) ,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.31)</span>
+</td></tr>
+</table>
+
+其中 $\vc{x}$ 属于定义域 $N=\mathbb{R}^2$，输出 $\vc{y}$ 属于陪域 $M=\mathbb{R}^2$。该映射是单射，因为对于不同输入 $\vc{a}$ 与 $\vc{b}$，除非 $\vc{a}=\vc{b}$，否则输出 $\begin{pmatrix}e^{a_1}\\e^{a_2}\end{pmatrix}$ 与 $\begin{pmatrix}e^{b_1}\\e^{b_2}\end{pmatrix}$ 不同。但它不是满射，因为 $e^x>0$ 对所有实数 $x$ 都成立，所以 $y_1$ 与 $y_2$ 不可能取负值。其值域 $V_F$ 仅为象限 $y_1>0,\ y_2>0$，并不等于陪域 $M=\mathbb{R}^2$。既然不是满射，它也不是双射。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_805"></a>
+<div class="example_box">
+    <span class="definition_font">例 9.6：</span>
+    <span class="definition_font_darker">映射的类型（二）</span>
+    <br>判断映射 $\vc{y}=F(\vc{x})$
+
+<a id="auto_label_806"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+   \begin{pmatrix}
+   y_1 \\ 
+   y_2 
+   \end{pmatrix}
+   = F\left(\begin{pmatrix}
+   x_1 \\ 
+   x_2 
+   \end{pmatrix}\right)
+   =  \left(\begin{array}{r}
+            2 x_1 \\
+            3 x_2
+            \end{array}\right)
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.32)</span>
+</td></tr>
+</table>
+
+是否为双射。本例的定义域 $N$ 和陪域 $M$ 都是实数平面 $\mathbb{R}^2$。
+<br><br>
+先判断它是否为单射。答案显然是肯定的，因为除非 $\vc{a}=\vc{b}$，否则两个不同的输入 $\vc{a}$、$\vc{b}$ 会产生不同的输出 $\begin{pmatrix}2a_1\\3a_2\end{pmatrix}\neq\begin{pmatrix}2b_1\\3b_2\end{pmatrix}$。
+<br><br>
+对任意输出向量 $\begin{pmatrix}y_1\\y_2\end{pmatrix}$，取输入 $\begin{pmatrix}x_1\\x_2\end{pmatrix}=\begin{pmatrix}\frac{y_1}{2}\\\frac{y_2}{3}\end{pmatrix}$ 即可到达。因此，整个陪域 $M=\mathbb{R}^2$ 都可到达，该映射也是满射。它既是单射又是满射，故为双射。
+</div>
+
+
+双射线性映射具有许多有用的性质。例如，它的逆映射很容易求出，下面的定理将说明这一点。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="lm_theorem_bijective_linear_mapping"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 9.4：</span>
+    <span class="definition_font_darker">逆映射的等价条件</span>
+    <br>
+    对于从 $\vc{x}\in\mathbb{R}^n$ 到 $\vc{y}\in\mathbb{R}^n$ 的线性映射 $\vc{y}=F(\vc{x})$，下列三个命题等价：
+<ol type = "i">
+<li>映射 $F$ 是双射。</li>
+<li>$F$ 的变换矩阵可逆。</li>
+<li>基向量 $\vc{e}_1,\ldots,\vc{e}_n$ 的像 $F(\vc{e}_1),\ldots,F(\vc{e}_n)$ 构成 $\mathbb{R}^n$ 的一组基。</li>
+</ol>
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_807" onclick="samToggleClass(this, 'Proof_no_3')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_3" class="class_section_div_visible">
+<hr class="hr_proof">
+$(i)\Rightarrow(ii)$：若 $F$ 是双射，则对每个 $\vc{y}$，方程 $F(\vc{x})=\vc{y}$ 都有唯一解 $\vc{x}$。具体来说，$F$ 是单射，所以 $F(\vc{u})=F(\vc{v})$ 时必有 $\vc{u}=\vc{v}$；$F$ 又是满射，所以每个 $\vc{y}$ 都能由适当的 $\vc{x}$ 到达。$F$ 的矩阵形式为 $\vc{y}=\mx{A}\vc{x}$。根据
+<a href="../ch06_matrices/ch06.html#theo_mtx_lots_of_equivalences" ontouchstart="samTouchDownPopup(this,'auto_label_552',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_552',4)" onmouseout="samHidePopup('auto_label_552')"onclick="samTouchClick(event)">定理 6.9</a>，该方程对每个 $\vc{y}$ 都有唯一解，等价于 $\mx{A}$ 可逆。
+<br><br>
+$(ii)\Rightarrow(iii)$：根据
+<a href="ch09.html#th_mapping_of_basis_vectors" ontouchstart="samTouchDownPopup(this,'auto_label_758',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_758',4)" onmouseout="samHidePopup('auto_label_758')" onclick="samTouchClick(event)">定理 9.2</a>，$F(\vc{e}_1)$ 正是 $\mx{A}$ 的第一列，$F(\vc{e}_2)$ 是第二列，依此类推。<a href="../ch06_matrices/ch06.html#theo_mtx_lots_of_equivalences" ontouchstart="samTouchDownPopup(this,'auto_label_552',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_552',4)" onmouseout="samHidePopup('auto_label_552')" onclick="samTouchClick(event)">定理 6.9</a>说明，若 $\mx{A}$ 可逆，则其各列张成 $\mathbb{R}^n$，即构成 $\mathbb{R}^n$ 的一组基。
+<br><br>
+$(iii)\Rightarrow(i)$：先证明 $(iii)$ 蕴含 $F$ 为单射，即若 $F(\vc{u})=F(\vc{v})$，则必有 $\vc{u}=\vc{v}$。
+<br><br>
+写成 $\vc{u}=u_1\vc{e}_1+\cdots+u_n\vc{e}_n$、$\vc{v}=v_1\vc{e}_1+\cdots+v_n\vc{e}_n$。已知 $F(\vc{u})=F(\vc{v})$，故 $F(\vc{u})-F(\vc{v})=\vc{0}$，等价于
+
+<a id="auto_label_808"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+F(u_1 \vc{e}_1 + u_2 \vc{e}_2 + \ldots + u_n\vc{e}_n) - F(v_1 \vc{e}_1 + v_2 \vc{e}_2 + \ldots + v_n\vc{e}_n) = \vc{0}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.33)</span>
+</td></tr>
+</table>
+
+由于 $F$ 是线性的，可写成
+
+<a id="auto_label_809"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+u_1 F(\vc{e}_1) + u_2 F(\vc{e}_2) + \ldots + u_nF(\vc{e}_n) - \Big( v_1 F(\vc{e}_1) + v_2 F(\vc{e}_2) + \ldots + v_nF(\vc{e}_n)\Big) = \vc{0}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.34)</span>
+</td></tr>
+</table>
+
+合并同类项，得到
+
+<a id="auto_label_810"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+(u_1-v_1) F(\vc{e}_1) + (u_2 - v_2) F(\vc{e}_2) + \ldots + (u_n - v_n) F(\vc{e}_n) = \vc{0}, 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.35)</span>
+</td></tr>
+</table>
+
+但 $F(\vc{e}_1),F(\vc{e}_2),\ldots,F(\vc{e}_n)$ 线性无关，根据
+<a href="../ch05_gausselim/ch05.html#def_linear_independence_and_dependence" ontouchstart="samTouchDownPopup(this,'auto_label_290',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_290',4)" onmouseout="samHidePopup('auto_label_290')"onclick="samTouchClick(event)">定理 5.2</a>，此式只有解 $(u_1-v_1)=\cdots=(u_n-v_n)=0$。因此 $\vc{u}=\vc{v}$，$F$ 是单射。
+<br><br>
+再证明 $\vc{y}=F(\vc{x})$ 是满射，即可通过适当选择 $\vc{x}$ 到达每个 $\vc{y}$。
+<br><br>
+将 $\vc{x}$ 写成 $\vc{x}=x_1\vc{e}_1+\cdots+x_n\vc{e}_n$，则 $\vc{y}=F(\vc{x})$ 可写成
+
+<a id="auto_label_811"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{y} = F(\vc{x}) = F(x_1\vc{e}_1 + x_2\vc{e}_2 + \ldots + x_n\vc{e}_n).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.36)</span>
+</td></tr>
+</table>
+
+由 $F$ 的线性性，上式等于
+
+<a id="auto_label_812"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{y} = x_1F(\vc{e}_1) + x_2F(\vc{e}_2) + \ldots x_n F(\vc{e}_n),
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.37)</span>
+</td></tr>
+</table>
+
+由于 $F(\vc{e}_1),\ldots,F(\vc{e}_n)$ 构成 $\mathbb{R}^n$ 的一组基，它们张成整个 $\mathbb{R}^n$，所以能到达任意 $\vc{y}\in\mathbb{R}^n$。故 $F$ 是满射。$F$ 同时为单射与满射，因此是双射。证毕。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+由上述证明立即得到下面的定理。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_813"></a>
+<div class="definition_box">
+    <span class="definition_font">定理 9.5：</span>
+    <span class="definition_font_darker">逆映射矩阵</span>
+    <br>
+    设双射线性映射 $\vc{y}=F(\vc{x})$ 的变换矩阵为 $\mx{A}$，则逆映射 $\vc{x}=F^{-1}(\vc{y})$ 也是线性的，其变换矩阵为 $\inv{\mx{A}}$。
+</div>
+
+
+
+<div class="proof_font">
+<a id="auto_label_814" onclick="samToggleClass(this, 'Proof_no_4')" style="background:#ffffff;">证明：</a>
+</div>
+<div id="Proof_no_4" class="class_section_div_visible">
+<hr class="hr_proof">
+我们要寻找满足 $\inv{F}(F(\vc{x}))=\vc{x}$ 的映射 $\inv{F}$。
+<br><br>
+将 $\vc{y}=F(\vc{x})$ 写成矩阵形式：
+
+<a id="auto_label_815"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{y} = \mx{A}\vc{x}. 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.38)</span>
+</td></tr>
+</table>
+
+两边左乘 $\inv{\mx{A}}$，得到
+
+<a id="auto_label_816"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\inv{\mx{A}}\vc{y} = \inv{\mx{A}}\mx{A}\vc{x} = \mx{I} \vc{x} = \vc{x}, 
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.39)</span>
+</td></tr>
+</table>
+
+即
+
+<a id="auto_label_817"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\vc{x} = \inv{\mx{A}} \vc{y}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.40)</span>
+</td></tr>
+</table>
+
+这正是所求映射：输入 $\vc{y}=\mx{A}\vc{x}$，输出便是 $\vc{x}$。因此 $\inv{\mx{A}}$ 必为 $\inv{F}$ 的变换矩阵；而 $\inv{F}$ 能写成这种矩阵形式，所以它是线性的。
+<div style="text-align:right;">$\square$</div>
+</div>
+<hr class="hr_proof">
+<br>
+
+
+<a href="ch09.html#fig_lm_cubeshadow">交互式图解 9.8</a>展示了如何利用线性映射生成阴影效果。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="lm_example_cube"></a>
+<div class="example_box">
+    <span class="definition_font">例 9.7：</span>
+    <span class="definition_font_darker">阴影</span>
+    <br>设有一个过原点的平面，其法向量为 $\vc{n}=(0,1,0)$。再设太阳距原点无穷远，光线方向为 $\vc{r}=(0.5,1.0,0.25)$。平面上方有许多点，我们想求它们在平面上的阴影。已知这种阴影投影可以表示为线性映射。
+<br><br>
+我们当然可以逐点计算阴影，但若能构造线性映射 $\vc{y}=\mx{A}\vc{x}$，只需让点 $\vc{x}$ 乘以矩阵 $\mx{A}$，就能直接得到投影点 $\vc{y}$，会方便得多。由于问题是线性的，这样的构造应当可行。
+<br><br>
+这里利用
+<a href="ch09.html#th_mapping_of_basis_vectors" ontouchstart="samTouchDownPopup(this,'auto_label_758',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_758',4)" onmouseout="samHidePopup('auto_label_758')"onclick="samTouchClick(event)">定理 9.2</a>：为求 $\mx{A}$，只需考察三个单位向量如何变化。变换矩阵 $\mx{A}$ 的第一列就是第一个单位向量 $\vc{e}_1=(1,0,0)$ 的像，其余各列同理。因此，只要求出点 $(1,0,0)$ 的阴影落在平面何处，就得到了 $\mx{A}$ 的第一列。
+<br><br>
+平面可写成 $ax+by+cz+d=0$。已知法向量为 $(0,1,0)$，故方程化为 $y+d=0$；又因原点 $(0,0,0)$ 在平面上，进一步化为 $y=0$。现在，从点 $(p_x,p_y,p_z)$ 出发，沿太阳光方向 $(r_x,r_y,r_z)$ 作直线：
+
+<a id="auto_label_818"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+  \begin{pmatrix}
+    x \\
+    y \\
+    z
+  \end{pmatrix}= 
+  \begin{pmatrix}
+    p_x \\
+    p_y \\
+    p_z
+  \end{pmatrix}+ 
+  \lambda \begin{pmatrix}
+    r_x \\
+    r_y \\
+    r_z
+  \end{pmatrix} = 
+  \begin{pmatrix}
+    p_x \\
+    p_y \\
+    p_z
+  \end{pmatrix}+ 
+  \lambda \begin{pmatrix}
+    0.5 \\
+    1.0 \\
+    0.25
+  \end{pmatrix}.
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.41)</span>
+</td></tr>
+</table>
+
+将直线方程代入平面方程，可求得从 $P$ 到交点所需的参数 $\lambda$。代入 $y=0$ 得 $p_y+1.0\lambda=0$。对第一个单位向量 $\vc{e}_1=(1,0,0)$，有 $p_y=0$，故 $\lambda=0$，交点为 $(1,0,0)+0\vc{r}=(1,0,0)$，这就是 $\mx{A}$ 的第一列。对第二个单位向量 $\vc{e}_2=(0,1,0)$，有 $p_y=1$，从而 $1+\lambda=0$，即 $\lambda=-1$。因此第二列为 $(0,1,0)+(-1)(0.5,1.0,0.25)=(-0.5,0,-0.25)$。第三个单位向量 $\vc{e}_3=(0,0,1)$ 对应 $\lambda=0$，故最后一列为 $(0,0,1)-0\vc{r}=(0,0,1)$。
+<br><br>
+综上，我们构造了线性映射 $\vc{y}=\mx{A}\vc{x}$，将点 $\vc{x}$ 映射到它的阴影 $\vc{y}$。其中
+
+<a id="auto_label_819"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\mx{A} =  \left(\begin{array}{ccc}
+            1 &  -0.5  & 0\\
+            0 &  0     & 0\\
+            0 &  -0.25 & 1\\
+            \end{array}\right).
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.42)</span>
+</td></tr>
+</table>
+
+下图使用了这一矩阵。立方体的每个点都通过 $\vc{y}=\mx{A}\vc{x}$ 投影到平面上。用投影后的坐标而非原坐标绘制立方体各个面，就能画出立方体的阴影。
+    
+<div class="figurediv">
+<a id="fig_lm_cubeshadow"></a>
+    <canvas id="cube_shadow_3D_canvas" width="512" height="256" style="background-color:#ffffff;"></canvas>
+    <div id="cube_shadow_3D_canvas_buttons" class="center">        <button onclick="samBackwardButtonClickedRotateLast('cube_shadow_3D_canvas')">后退</button>        <button onclick="samResetButtonClicked('cube_shadow_3D_canvas')">重置</button>        <button onclick="samForwardButtonClickedRotateLast('cube_shadow_3D_canvas')">前进</button>    </div>
+    <div id="cube_shadow_3D_canvas_equation_0_" class="equations_each">
+    $O$
+    </div>
+    <div id="cube_shadow_3D_canvas_equation_1_" class="equations_each">
+    $\vc{n}$
+    </div>
+    <div id="cube_shadow_3D_canvas_equation_2_" class="equations_each">
+    $\vc{r}$
+    </div>
+    <div id="cube_shadow_3D_canvas_equation_3_" class="equations_each">
+    $P$
+    </div>
+    <div id="cube_shadow_3D_canvas_equation_4_" class="equations_each">
+    $P'$
+    </div>
+    <div id="cube_shadow_3D_canvas_equation_5_" class="equations_each">
+    $\vc{x}$
+    </div>
+    <div id="cube_shadow_3D_canvas_equation_6_" class="equations_each">
+    $\vc{y}=\mx{A}\vc{x}$
+    </div>
+    <div class="ii_caption_box_container">
+        <div id="cube_shadow_3D_canvas_caption" class="ii_caption_box_regular">
+        <div id="cube_shadow_3D_canvas_caption_steps">
+            <div id="cube_shadow_3D_canvas_caption_step1" >
+            <span class="ii_caption_font">交互式图解 9.8：</span>
+            本图展示如何利用线性映射生成阴影。首先构造一个线性映射，将点 $P$ 沿向量 $\vc{r}$ 投影到平面上的点 $P'$。            <a href="ch09.html"></a>
+            </div>
+            <div id="cube_shadow_3D_canvas_caption_step2" style='display: none'>
+            <span class="ii_caption_font">交互式图解 9.8：</span>
+            按例中方法构造线性映射 $\vc{y}=\mx{A}\vc{x}$，再把向量 $\overrightarrow{OP}$ 作为 $\vc{x}$ 输入该映射。            <a href="ch09.html"></a>
+            </div>
+            <div id="cube_shadow_3D_canvas_caption_step3" style='display: none'>
+            <span class="ii_caption_font">交互式图解 9.8：</span>
+            所得 $\vc{y}$ 等于指向投影点 $P'$ 的向量 $\overrightarrow{OP'}$。            <a href="ch09.html"></a>
+            </div>
+            <div id="cube_shadow_3D_canvas_caption_step4" style='display: none'>
+            <span class="ii_caption_font">交互式图解 9.8：</span>
+            这样便能方便地将任意点 $P$ 沿 $\vc{r}$ 投影到平面上。            <a href="ch09.html"></a>
+            </div>
+            <div id="cube_shadow_3D_canvas_caption_step5" style='display: none'>
+            <span class="ii_caption_font">交互式图解 9.8：</span>
+            设有一个由四个点构成的多边形。绘制多边形之前先对四个点施加线性映射，就能画出多边形的阴影。            <a href="ch09.html"></a>
+            </div>
+            <div id="cube_shadow_3D_canvas_caption_step6" style='display: none'>
+            <span class="ii_caption_font">交互式图解 9.8：</span>
+            这一方法适用于任何三维物体。只要物体可由一组多边形绘制，就能在绘制前应用该线性映射，从而画出它的阴影。            <a href="ch09.html"></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="ii_longest_caption_box">
+        <div>
+        <span class="ii_longest_caption_font">交互式图解 9.8：</span>
+        本图展示如何利用线性映射生成阴影。首先构造一个线性映射，将点 $\hid{P}$ 沿向量 $\hid{\vc{r}}$ 投影到平面上的点 $\hid{P}'$。
+        </div>
+    </div>
+    </div>
+
+</div>
+
+
+</div>
+
+
+有了这个阴影例子，下面可以判断该映射是否为双射。
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="lm_example_cube_bijective"></a>
+<div class="example_box">
+    <span class="definition_font">例 9.8：</span>
+    <span class="definition_font_darker">阴影映射的双射性</span>
+    <br>判断<a href="ch09.html#lm_example_cube">例 9.7</a>中的映射是否为双射。
+<br><br>
+根据<a href="ch09.html#lm_theorem_bijective_linear_mapping" ontouchstart="samTouchDownPopup(this,'auto_label_759',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_759',4)" onmouseout="samHidePopup('auto_label_759')"onclick="samTouchClick(event)">定理 9.4</a>，映射 $\vc{y}=\mx{A}\vc{x}$ 为双射，当且仅当变换矩阵 $\mx{A}$ 可逆。行列式章节的<a href="../ch07_determinants/ch07.html#theo_dt_main_theorem" ontouchstart="samTouchDownPopup(this,'auto_label_553',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_553',4)" onmouseout="samHidePopup('auto_label_553')"onclick="samTouchClick(event)">定理 7.10</a>告诉我们，矩阵可逆必须以行列式非零为前提。然而这里的行列式
+
+<a id="auto_label_820"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+\det(\mx{A}) =  \left|\begin{array}{ccc}
+            1 &  -0.5  & 0\\
+            0 &  0     & 0\\
+            0 &  -0.25 & 1\\
+            \end{array}\right|
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font">(9.43)</span>
+</td></tr>
+</table>
+
+必为零，因为第二行全为零（参见<a href="../ch07_determinants/ch07.html#theo_determinant_properties" ontouchstart="samTouchDownPopup(this,'auto_label_543',4)" ontouchend="samTouchUpPopup()" ontouchcancel="samTouchUpPopup()"
+onmouseover="samShowPopup(event,this,'auto_label_543',4)" onmouseout="samHidePopup('auto_label_543')"onclick="samTouchClick(event)">定理 7.1</a>的 $(iv)$ 与 $(vii)$）。因此该映射不可能是双射。
+<br><br>
+这也符合直觉。已知一组点和太阳光方向，可以计算各点的阴影；但只知道阴影和太阳光方向时，无法恢复原点的位置，因为只知道原点所在的方向，不知道沿该方向的距离。因此，这个操作不可逆；用严格术语说，它不是双射。
+</div>
+
+
+
+<p style="clear:both;"></p> <!-- makes the floating stuff stop -->
+<a id="auto_label_821"></a>
+<div class="example_box">
+    <span class="definition_font">例 9.9：</span>
+    <span class="definition_font_darker">再论图像压缩</span>
+    <br> 
+在<a href="ch09.html#lm_example_compression">例 9.1</a>中，映射 $\vc{y}=\mx{A}\vc{x}$ 是压缩过程的一部分。这个映射是否很可能为双射？
+<br><br>
+答案是肯定的。为了让压缩有用，只要分配足够多的比特，解码后的图像就应与原图相同。若映射不是双射，信息会在变换步骤 $\vc{y}=\mx{A}\vc{x}$ 中丢失。无论把 $\vc{y}$ 保存得多精确、用多少比特描述它，都无法恢复 $\vc{x}$。反之，若映射是双射，只需用 $\vc{x}=\inv{\mx{A}}\vc{y}$ 即可恢复 $\vc{x}$。
+</div>
+
+
+</div>
+
+<div id="popupterm_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_basis')">
+<b>术语提示：</b><br>
+    基是向量空间中一组线性无关且张成整个空间的向量。
+    若基为 $\{\vc{e}_1,\vc{e}_2,\vc{e}_3\}$，则空间中的任意向量 $\vc{v}$ 都可由三个数 $(x,y,z)$ 表示，使得 $\vc{v} = x\vc{e}_1 +y\vc{e}_2 +z\vc{e}_3$。基常常省略不写，此时可记作 $\vc{v} = (x,y,z)$。为了区分不同向量的分量，也可记作 $\vc{v}=(v_x,v_y,v_z)$、$\vc{u}=(u_x,u_y,u_z)$。
+</div>
+<div id="popupterm_bijective" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_bijective')">
+<b>术语提示：</b><br>若映射 $\vc{y}=F(\vc{x})$ 既是单射又是满射，则称它为双射。满射保证陪域中的每个 $\vc{y}$ 都能到达，单射保证从 $\vc{y}$ 返回 $\vc{x}$ 的对应关系是唯一确定的。<br><br>若线性映射 $\vc{y}=\mx{A}\vc{x}$ 是双射，则变换矩阵 $\mx{A}$ 可逆，且 $\mx{A}$ 的各列构成陪域的一组基。
+</div>
+<div id="popupterm_codomain" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_codomain')">
+<b>术语提示：</b><br>映射 $F:N\rightarrow M$ 把集合 $N$ 中的每个元素对应到集合 $M$ 中的一个元素。这里 $M$ 称为陪域。
+</div>
+<div id="popupterm_column_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_column_vector')">
+<b>术语提示：</b><br>
+$n$ 维列向量 $\vc{v}$ 相对于一组<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>表示，由 $n$ 个标量排成一列。
+向量元素有时记作 $v_1$、$v_2$、……、$v_n$。对于二维和三维向量，有时也用 $v_x$、$v_y$、$v_z$。
+记法为
+
+<a id="auto_label_1"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \underbrace{
+    \vc{u} =
+    \begin{pmatrix}
+        u_x
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        u_1
+    \end{pmatrix}}_{\text{一维向量}},
+    \spc\spc
+    \underbrace{
+    \vc{v} =
+    \begin{pmatrix}
+        v_x \\
+        v_y
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        v_1 \\
+        v_2
+    \end{pmatrix}}_{\text{二维向量}},
+            \spc\spc
+    \underbrace{
+    \vc{w} =
+    \begin{pmatrix}
+        w_x \\
+        w_y \\
+        w_z
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        w_1 \\
+        w_2 \\
+        w_3
+    \end{pmatrix}}_{\text{三维向量}},
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+其中 $\vc{u} = u_x \vc{e}_1$，$\vc{v} = v_x \vc{e}_1 + v_y \vc{e}_2$，
+$\vc{w} = w_x \vc{e}_1 + w_y \vc{e}_2 + w_z \vc{e}_3$。注意，$\vc{e}_i$ 是<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_basis',2)" onmouseout="samHidePopup('popupterm_basis')" onclick="void(0)">基</span>向量。
+<br>
+正文中也使用简写 $\vc{w} = \bigl(w_1,w_2,w_3\bigr)$，含义与上式相同（注意各向量元素之间有逗号）。行向量的各元素之间则不加逗号。
+</div>
+<div id="popupterm_domain" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_domain')">
+<b>术语提示：</b><br>
+    映射 $F$ 是记作 $F: N  \rightarrow M$ 的规则，它把集合 $N$ 中的每个元素对应到集合 $M$ 中的一个元素。这里 $N$ 称为<i>定义域</i>。
+</div>
+<div id="popupterm_injective" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_injective')">
+<b>术语提示：</b><br>若映射 $\vc{y}=F(\vc{x})$ 是单射，则由 $\vc{y}$ 返回 $\vc{x}$ 的对应关系是唯一确定的。严格地说，不同的 $\vc{x}_1\neq\vc{x}_2$ 必产生不同的像 $F(\vc{x}_1)\neq F(\vc{x}_2)$；等价地，若 $F(\vc{x}_1)=F(\vc{x}_2)$，则必有 $\vc{x}_1=\vc{x}_2$。
+</div>
+<div id="popupterm_line" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_line')">
+<b>术语提示：</b><br>
+    在参数形式下，直线由起点 $S$、方向向量 $\vc{d}$ 和标量参数 $t$ 定义。直线上的任意点都可由直线方程
+    $P(t) = S + t\vc{d}$ 得到。这种表示适用于任意维数。
+    <br>
+    在隐式形式下，直线由一点 $S$ 和法向量 $\vc{n}$ 定义。对直线上的任意点 $P$，都有 $\vc{n}\cdot (P-S) = 0$。这种表示只适用于二维空间。
+</div>
+<div id="popupterm_linear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear')">
+<b>术语提示：</b><br>
+“线性”表示有关对象与运算保持加法和数乘结构。映射 $F$ 是线性的，当且仅当 $F(\vc{u}+\vc{v})=F(\vc{u})+F(\vc{v})$ 且 $F(k\vc{v})=kF(\vc{v})$。线性方程组只含未知量的一次项与常数项。
+</div>
+<div id="popupterm_linear_mapping" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear_mapping')">
+<b>术语提示：</b><br>
+    若映射 $F$ 满足下列条件，则称其为线性映射：
+    
+<a id="auto_label_5"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \begin{cases}
+        F( \vc{x}' + \vc{x}'') = F(\vc{x}') + F(\vc{x}''), \\
+        F( \lambda \vc{x} ) = \lambda F(\vc{x}). \\
+       \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+</div>
+<div id="popupterm_mapping" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_mapping')">
+<b>术语提示：</b><br>映射 $F$ 是一条写作 $F:N\rightarrow M$ 的规则：对于集合 $N$ 中的每个元素，函数 $F$ 都在集合 $M$ 中给出一个元素。
+</div>
+<div id="popupterm_nonlinear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_nonlinear')">
+<b>术语提示：</b><br>
+    若<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_mapping',2)" onmouseout="samHidePopup('popupterm_mapping')" onclick="void(0)">映射</span> $F$ 不满足下面至少一条法则，则称它为非<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>映射：
+    
+<a id="auto_label_6"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+       \begin{cases}
+        F( \vc{x}' + \vc{x}'') = F(\vc{x}') + F(\vc{x}''), \\
+        F( \lambda \vc{x} ) = \lambda F(\vc{x}). \\
+       \end{cases}
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+</div>
+<div id="popupterm_normal" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_normal')">
+<b>术语提示：</b><br>
+法向量 $\vc{n}$ 是二维直线和三维平面隐式形式的一部分。平面方程为
+
+<a id="auto_label_8"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+    \vc{n}\cdot (P-S)=0,
+\end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+其中 $\vc{n}$ 与平面正交，$P$ 是平面上任意一点，$S$ 是平面上的已知点。
+类似地，直线可写成 $\vc{n}\cdot (P-S)=0$，其中 $\vc{n}$ 与直线正交，$P$ 是直线上任意一点，$S$ 是直线上的一个特定点。平面也可写成 $ax+by+cz+d=0$，直线则可写成 $ax+by+c=0$。
+</div>
+<div id="popupterm_orthonormal_basis" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_orthonormal_basis')">
+<b>术语提示：</b><br>
+    $n$ 维标准正交基由 $n$ 个基向量 $\vc{e}_i$ 构成，并满足：当 $i\neq j$ 时 $\vc{e}_i\cdot \vc{e}_j=0$，当 $i=j$ 时 $\vc{e}_i\cdot \vc{e}_j=1$。标准基就是标准正交基。
+    在二维空间中，$\vc{e}_1\cdot\vc{e}_2=$$(1,0)\cdot(0,1)=0$ 且 $\vc{e}_i\cdot\vc{e}_i=1$，所以这一点显然成立。
+</div>
+<div id="popupterm_plane" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_plane')">
+<b>术语提示：</b><br>
+在参数形式（也称显式形式）下，平面方程为 $P(t_1, t_2)  = S + t_1 \vc{d}_1 + t_2\vc{d}_2$，
+其中 $S$ 是平面内一点，$\vc{d}_1$ 和 $\vc{d}_2$ 是平面内两个不平行的非零向量。改变参数 $t_1$ 和 $t_2$，可到达平面上的任意点 $P(t_1,t_2)$。
+<br>
+在隐式形式下，平面方程为 $\vc{n}\cdot(P-S)=0$，其中 $\vc{n}$ 是平面的<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normal',2)" onmouseout="samHidePopup('popupterm_normal')" onclick="void(0)">法向量</span>，$S$ 是平面内一点。当且仅当点 $P$ 位于该平面内时，等式左边等于 $0$。
+</div>
+<div id="popupterm_projection" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_projection')">
+<b>术语提示：</b><br>
+投影是把向量空间映到某个子空间、并使该子空间中的向量保持不变的映射，因此连续投影两次与投影一次的结果相同。例如，把三维点正交投影到平面，就是将它映到平面上距它最近的点。
+</div>
+<div id="popupterm_range" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_range')">
+<b>术语提示：</b><br>
+    映射 $F$ 的<i>值域</i>或<i>像</i>是集合 $V_F$，其中
+    
+<a id="auto_label_10"></a>
+<table style="width: auto;">
+<tr><td style="text-align:center;">
+\begin{equation}
+      V_F = \{F(x) | x \in N\}.
+    \end{equation}
+</td>
+<td style="text-align:right;width:1%;">
+<span class="definition_font"></span>
+</td></tr>
+</table>
+
+</div>
+<div id="popupterm_surjective" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_surjective')">
+<b>术语提示：</b><br>若映射 $\vc{y}=F(\vc{x})$ 的值域 $V_F$ 等于陪域 $M$，即陪域中的每个 $\vc{y}$ 都可由某个 $\vc{x}$ 到达，则称该映射为满射。
+</div>
+<div id="popupterm_unit_vector" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_unit_vector')">
+<b>术语提示：</b><br>
+单位向量 $\vc{u}$ 是长度为 $1$ 的向量，即 $||\vc{u}||=1$。由一个向量生成单位向量的过程称为<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_normalize',2)" onmouseout="samHidePopup('popupterm_normalize')" onclick="void(0)">归一化</span>，因此单位向量也常称为归一化向量。
+要由任意非零向量 $\vc{v}$ 得到单位向量，只需除以其长度：$\vc{u} = \frac{1}{\ln{\vc{v}}}\vc{v}$。
+</div>
+
+<br><br>
+<div>
+    <table style="width:100%">
+    <tr>
+        <td align="left">
+            <a href="../ch08_rank/ch08.html">第 8 章：秩（上一章）</a>   <!-- prev chapter -->
+        </td>
+        <td align="right">
+            <a href="../ch10_eigen/ch10.html">第 10 章：特征值与特征向量（下一章）</a>   <!-- next chapter -->
+        </td>
+    </tr>
+    </table>
+</div>
+<div class="center"><img border="0" src="../images/endofchapter_gray.png"></div>
+</div>
+</body>
+</html>

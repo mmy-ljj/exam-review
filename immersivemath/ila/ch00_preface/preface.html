@@ -1,0 +1,241 @@
+<html lang="zh-CN"><head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+    <!--<meta name="viewport"/>-->
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=1"/>-->
+    <title>第 0 章：前言（沉浸式线性代数）</title>
+    <!-- load our own css files -->
+    <link rel="stylesheet" href="../css/la.css" type="text/css" />
+    <!-- set up MathJax -->
+    <script type="text/x-mathjax-config">
+    MathJax.Hub.Config(
+    {
+        menuSettings: { locale: "zh-hans" },
+        tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']]},
+        TeX:
+        {
+            Macros:
+            {
+                vc:     ["\\mathbf{#1}",1],
+                pvec:   ["\\overrightarrow{#1}",1],
+                mx:     ["\\mathbf{#1}",1],
+                invmx:  ["\\mathbf{#1}^{-1}",1],
+                inv:    ["{#1}^{-1}",1],
+                det:    ["\\operatorname{det}",0],
+                adj:    ["\\operatorname{adj}",0],
+                rank:   ["\\operatorname{rank}",0],
+                colrank:["\\operatorname{colrank}",0],
+                rowrank:["\\operatorname{rowrank}",0],
+                nullity:   ["\\operatorname{nullity}",0],
+                ln:     ["\\|#1\\|",1],
+                T:      ["\\mathrm{T}",0],
+                R:      ["\\mathbb{R}",0],
+                abs:    ["|#1|",1],
+                proj:   ["\\mathcal{P}_{#1}#2",2],
+                hid:    ["\\class{hidden}{#1}",1],
+                bs:     ["\\!\\!\\!\\!\\!\\!"],
+                bstwo:  ["\\!\\!"],
+                bstre:  ["\\!\\!\\!"],
+                bsfyra: ["\\!\\!\\!\\!"],
+                bsfem:  ["\\!\\!\\!\\!\\!"],
+                bfm:    ["\\!\\!\\!\\!\\!"],
+                spc:    ["\\,\\,\\,\\,"],
+                tr:     ["\\mathrm{tr}"],
+            }
+        }
+    });
+    MathJax.Hub.Config(
+    {
+        "HTML-CSS": {availableFonts: ["TeX"]},
+        MMLorHTML: {prefer: "HTML"},
+        extensions: ["TeX/color.js", "TeX/cancel.js"],
+    });
+    MathJax.Hub.Register.StartupHook("End",function ()
+    {
+        gHasLoaded--;
+        if(gHasLoaded <= 0) document.getElementById("loading_div").style.display = "none";
+        console.log("MathJax has loaded....ok");
+        samResizeAllCanvases(false);
+    });
+    </script>
+    <script type="text/javascript" src="../../mathjax/MathJax.js?config=TeX-AMS-MML_SVG-full"> </script>
+    <script src="../javascript/samtimer.js"></script>
+    <script src="../javascript/samdraw.js"></script>
+    <script src="../javascript/samcamera.js"></script>
+    <script src="../javascript/samillustration3d.js"></script>
+    <script src="../javascript/samillustration3d_helper2d.js"></script>
+    <script src="../javascript/samillustration3d_helper3d.js"></script>
+    <script src="../javascript/samobject.js"></script>
+    <script src="../javascript/samhelper.js"></script>
+    <script src="../javascript/samgame2d.js"></script>
+    <script src="../javascript/samtextwindow.js"></script>
+    <script src="../javascript/vec.js"></script>
+    <script src="chapter0megainit.js"></script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+  ga('create', 'UA-67249736-1', 'auto');
+  ga('send', 'pageview');
+</script>
+</head>
+<body onload="fChapter0MegaInit()" onresize="samResizeAllCanvases(true)" oncontextmenu="return false;" onmousemove="bodyHTMLMoveMove()" onwheel="bodyHTMLMoveMove()">
+<span class="copyright_style">&copy; 2015-2020 Jacob Str&ouml;m、Kalle &Aring;str&ouml;m 与 Tomas Akenine-M&ouml;ller</span>
+<div style="clear: both;"></div>
+<div id="loading_div" class="loadscreen">
+    <p align="right">正在加载并构建本章……</p>
+</div>
+<div style ="margin-left: 10%; margin-right: 10%">
+<a id="ch_pf">
+<h1>前言</h1>
+</a>
+<hr class="hr_big_shadow">
+<br>
+
+<div id="menu_button" class="menu_class">
+    <input type="button" class="roundmenubutton" value="菜单" onclick="samToggleMainMenu('menu', 'menu_button')">
+</div>
+<form action="http://graphics.cs.lth.se/" method="get">
+<div id="menu" style="display:none" class="menu_class">
+        <input type="submit" class="mymenubutton" value="目录" formaction="../tableofcontents.html">
+        <input type="submit" class="mymenubutton" value="上一章" formaction="../ch10_eigen/ch10.html">
+        <input type="submit" class="mymenubutton" value="下一章" formaction="../ch01_introduction/ch01.html">
+        <input type="submit" class="mymenubutton" value="报告问题" formaction="mailto:immersivemath@gmail.com?Subject=%E3%80%8A%E6%B2%89%E6%B5%B8%E5%BC%8F%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E3%80%8B%E6%94%B9%E8%BF%9B%E5%BB%BA%E8%AE%AE" target="_top">
+        <input type="button" class="mymenubutton" value="关闭菜单" onclick="samToggleMainMenu('menu_button', 'menu')">
+</div>
+</form>
+“一图胜千言”是一句常见的格言。对教科书而言，一幅图或一张插图往往也能省去大量文字。
+不过，我们相信，<i>交互式图解</i>能够传达更多内容，这正是我们决定以此类插图为核心编写这本<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数教材的原因。
+我们相信，这些插图能让读者更轻松、更迅速地理解和学习<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数（其实许多其他数学教材亦是如此）。此外，我们还为本书加入了一些功能，例如常见<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数术语的弹出式说明。我们相信，这些功能同样会让阅读和理解变得更加轻松高效。
+<br>
+<br>
+我们三人各自使用<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数二十年之后，已经做好准备写一本能显著降低<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数教与学难度的教材。与此同时，移动设备和浏览器技术的发展也跨过了某个门槛，使我们得以用一种颇为新颖而富有创意的方式（至少我们是这样认为的）来编写本书。
+我们的构想是：每章都先从一个直观而具体的例子入手，借助交互式图解实际展示其中的数学原理；随后再引入更形式化的数学内容，并把概念推广，有时也会进一步抽象。我们相信，若每章开头都先让一个简单具体的例子牢牢印在读者脑海中，理解<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数的完整知识体系会更加容易。
+<br>
+<br>
+如果你发现错误、认为某处有待改进，或对更好的习题等有任何想法，请联系我们。我们真诚期待你的来信，也会持续完善本书，并把贡献者加入致谢名单。
+<br><br>
+<a href="mailto:immersivemath@gmail.com" target="_top">单击此处联系我们！</a>
+<br><br>
+<h4>致谢</h4>
+感谢 Gunnar Sparr 撰写了我们学习<span class="popupterm_class" onmouseover="samShowPopup(event,this,'popupterm_linear',2)" onmouseout="samHidePopup('popupterm_linear')" onclick="void(0)">线性</span>代数时使用的教材，并在本项目启动之初给予我们许多有益的启发。
+<br><br>
+此外，还要衷心感谢以下各位：
+<br><br>
+Felix Akenine，报告程序缺陷。<br>
+Maryam Azimi，指出拼写错误。<br>
+Tzanetos Balitsaris，报告程序缺陷。<br>
+Roland Bosa，报告错误。<br>
+Axel Brisse，指出拼写错误和程序缺陷。<br>
+Sven Busse，提出建议。<br>
+Johan Andersson，协助制作第 3 章的游戏截图。<br>
+Alex Clayton，报告第 4 章的程序缺陷。<br>
+Eren Colak，报告错误。<br>
+Carlos Gabriel Hasbun Comandari，修订第 2 章的语言表述。<br>
+Song Dawei，报告错误。<br>
+Owen Densmore，修复第 5 章的程序缺陷。<br>
+Jan-Harald Fredriksen，报告多章中的程序缺陷。<br>
+Sebastian Haner，校对全文。<br>
+Helwig Hauser，报告第 6 章的程序缺陷。<br>
+Quinn Jarrell，报告错误。<br>
+Mara Kim，报告第 1 章的程序缺陷。<br>
+Ilias Kapouranis，校对全文。<br>
+Andrey Lagoda，报告第 5 章和第 7 章中的错误。<br>
+Peter Lieblang，报告错误。<br>
+Martin Lindell，协助制作第 3 章的游戏截图。<br>
+Sheri Liu，校对并查找错误。<br> 
+Onkar M. Mahajan，报告第 2 章的程序缺陷。<br>
+Ravi Mandliya，修订第 2 章的语言表述。<br>
+Sergiu Manoliu，校对全文。<br>
+Jarno Mielikainen，报告错误。<br>
+Chen Movic，报告错误。<br>
+Jacob Munkberg，两次校对全文。<br>
+Jim Nilsson，校对全文。<br>
+Samuel Odeberg，报告程序缺陷。<br>
+Carl Olsson，协助准备第 5 章第一幅图的数据。<br>
+Ola Olsson，报告程序缺陷。<br>
+Magnus Oskarsson，校对全文。<br>
+Niels Christian Overgaard，校对全文。<br>
+Max Perepelitsyn，报告多处错误。<br>
+Edward Richardson，报告第 3 章的程序缺陷。<br>
+Lauri Savioja，报告程序缺陷。<br>
+Marcus Seeböck，校对多个章节。<br>
+Adnan Selimovic，校对全文。<br>
+Mihai Simion，报告错误。<br>
+Mikael Sylvander，报告程序缺陷。<br>
+Spiros Thanasoulas，报告错误。<br>
+Andy Tang，校对全文。<br>
+Kevin Wang，报告第 6 章的程序缺陷。<br>
+Hunt Zhan，校对全文。<br>
+Cay Zhang，报告错误。<br>
+Yunkai Zhou，报告错误。<br>
+<br><br>
+愿你乐在其中！
+<br><br>
+<i>Jacob Ström、Kalle Åström 与 Tomas Akenine-Möller</i>
+<br>
+<br>
+<b>版本历史：</b>
+<ul>
+    <li> <span class="history_version">2020-04-10, v1.1</span>:
+         修正拼写错误并修复程序缺陷。</li>
+    <li> <span class="history_version">2019-05-03, v1.0</span>:
+         完成最终章（第 10 章）。</li>
+    <li> <span class="history_version">2018-03-04, v0.82.2</span>:
+         澄清第 3 章中的部分表述。</li>
+    <li> <span class="history_version">2017-03-20, v0.82.1</span>:
+         根据 Eren Colak 的建议作出修正。</li>
+    <li> <span class="history_version">2017-03-20, v0.82</span>:
+         发布第 9 章。</li>
+    <li> <span class="history_version">2016-06-16, v0.73</span>:
+         发布第 8 章。</li>
+    <li> <span class="history_version">2016-04-29, v0.6</span>:
+         发布第 7 章。</li>
+    <li> <span class="history_version">2015-11-25, v0.5</span>:
+         发布第 6 章，其中包含四段新视频。</li>
+    <li> <span class="history_version">2015-10-20, v0.41</span>:
+         发布第 5 章！首页可以动起来了！新增更多视频；加载时可显示预览；改善手机和平板电脑上的使用体验。</li>
+    <li> <span class="history_version">2015-09-10, v0.33.6</span>:
+         根据 Sebastian Haner 和 Magnus Oskarsson 的建议作出修正。</li>
+    <li> <span class="history_version">2015-09-14, v0.33.5</span>:
+         修复 iPad 上双指滑动旋转的问题，并为图 2.2—2.4 添加视频。</li>
+    <li> <span class="history_version">2015-09-10, v0.33.4</span>:
+         根据 Adnan Selimovic 的建议作出修正。</li>
+    <li> <span class="history_version">2015-09-10, v0.33.3</span>:
+         根据 Niels Christian Overgaard 的建议作出修正。</li>
+    <li> <span class="history_version">2015-09-09, v0.33.2</span>:
+         根据 Sergiu Manoliu 和 Adnan Selimovic 的建议作出修正，并修复视频片段的错误链接。</li>
+    <li> <span class="history_version">2015-09-08, v0.33.1</span>:
+         修复少量程序缺陷。</li>
+    <li> <span class="history_version">2015-09-07, v0.33</span>:
+         本书首次发布！十二章中的前四章率先问世，因此版本号为 v0.33。</li>
+</ul>
+
+<div id="popupterm_linear" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_linear')">
+<b>术语提示：</b><br>
+“线性”表示有关对象与运算保持加法和数乘结构。映射 $F$ 是线性的，当且仅当 $F(\vc{u}+\vc{v})=F(\vc{u})+F(\vc{v})$ 且 $F(k\vc{v})=kF(\vc{v})$。线性方程组只含未知量的一次项与常数项。
+</div>
+<div id="popupterm_minor" style="position:absolute; top:0; right:0; display:none; background:#f0f0f0; width:200px; border:2px solid;
+border-radius: 6px; box-shadow: 5px 5px 2px #a0a0a0;" onclick="samHidePopup('popupterm_minor')">
+<b>术语提示：</b><br>
+     设 $\mx{A}$ 为 $n \times n$ 矩阵。从 $\mx{A}$ 中删去第 $i$ 行和第 $j$ 列后得到一个 $(n-1) \times (n-1)$ 矩阵，其行列式称为余子式，记作 $D_{ij}$。
+</div>
+
+<br><br>
+<div>
+    <table style="width:100%">
+    <tr>
+        <td align="left">
+            <a href="../tableofcontents.html">返回目录</a>   <!-- prev chapter -->
+        </td>
+        <td align="right">
+            <a href="../ch01_introduction/ch01.html">第 1 章：导论（下一章）</a>   <!-- next chapter -->
+        </td>
+    </tr>
+    </table>
+</div>
+<div class="center"><img border="0" src="../images/endofchapter_gray.png"></div>
+</div>
+</body>
+</html>

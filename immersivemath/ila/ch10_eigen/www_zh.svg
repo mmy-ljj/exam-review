@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 924" role="img" aria-labelledby="title desc">
+  <title id="title">四个网页之间的链接关系</title>
+  <desc id="desc">沉浸式数学、线性代数、布尔代数和无聊代数四个网页之间的链接示意图。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#000"/>
+    </marker>
+    <style>
+      .page { fill: #fff; stroke: #000; stroke-width: 9; stroke-linejoin: round; }
+      .link { fill: none; stroke: #000; stroke-width: 13; }
+      .number { font: 700 112px Arial, sans-serif; }
+      .label { font: 700 48px "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1216" height="924" fill="#fff"/>
+
+  <path class="link" d="M499 207 H797" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="link" d="M303 340 V670" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="link" d="M489 681 L865 338" marker-end="url(#arrow)"/>
+  <path class="link" d="M874 681 L455 335" marker-end="url(#arrow)"/>
+
+  <g transform="translate(110 91)">
+    <rect class="page" x="25" y="18" width="365" height="226" rx="6"/>
+    <rect class="page" x="13" y="9" width="365" height="226" rx="6"/>
+    <rect class="page" width="365" height="226" rx="6"/>
+    <text class="label" x="182.5" y="105">沉浸式</text>
+    <text class="label" x="182.5" y="169">数学</text>
+  </g>
+
+  <g transform="translate(819 91)">
+    <rect class="page" x="25" y="18" width="365" height="226" rx="6"/>
+    <rect class="page" x="13" y="9" width="365" height="226" rx="6"/>
+    <rect class="page" width="365" height="226" rx="6"/>
+    <text class="label" x="182.5" y="105">线性</text>
+    <text class="label" x="182.5" y="169">代数</text>
+  </g>
+
+  <g transform="translate(110 682)">
+    <rect class="page" x="25" y="18" width="365" height="226" rx="6"/>
+    <rect class="page" x="13" y="9" width="365" height="226" rx="6"/>
+    <rect class="page" width="365" height="226" rx="6"/>
+    <text class="label" x="182.5" y="105">布尔</text>
+    <text class="label" x="182.5" y="169">代数</text>
+  </g>
+
+  <g transform="translate(819 682)">
+    <rect class="page" x="25" y="18" width="365" height="226" rx="6"/>
+    <rect class="page" x="13" y="9" width="365" height="226" rx="6"/>
+    <rect class="page" width="365" height="226" rx="6"/>
+    <text class="label" x="182.5" y="105">无聊</text>
+    <text class="label" x="182.5" y="169">代数</text>
+  </g>
+
+  <text class="number" x="18" y="143">1</text>
+  <text class="number" x="724" y="143">2</text>
+  <text class="number" x="18" y="734">3</text>
+  <text class="number" x="724" y="734">4</text>
+</svg>
