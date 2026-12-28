@@ -259,6 +259,7 @@
           <span class="chip" data-type="undone" onclick="setType('undone')">未做</span>
           <span class="chip" data-type="wrong" onclick="setType('wrong')">错题本</span>
           <span class="chip" data-type="star" onclick="setType('star')">收藏夹</span>
+          <span class="chip" data-type="meeting" onclick="setType('meeting')">🏛 会议专题</span>
         </div>
         <input type="text" id="searchInput" placeholder="搜索题干、解析或个人笔记..." oninput="applyFilters()" style="margin-bottom:8px;" />
         <div class="switch-row"><label for="swAutoNext">答对自动跳转下一题</label><input type="checkbox" id="swAutoNext" onchange="savePrefs()" /></div>
@@ -596,6 +597,8 @@ function setType(t) {
   applyFilters();
 }
 
+const MEETING_RE = /会议|全会|一大|二大|三大|四大|五大|六大|七大|八大|九大|十大|十一大|十二大|十三大|十四大|十五大|十六大|十七大|十八大|十九大|二十大|政协|人大|遵义|八七|古田|瓦窑堡|洛川|西柏坡|庐山|工作会议|代表大会/;
+
 function applyFilters(restoreLast = false) {
   const ch = document.getElementById("chapterSelect").value;
   const kw = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -604,6 +607,10 @@ function applyFilters(restoreLast = false) {
     if (filterType === "undone" && state.records[q.id]) return false;
     if (filterType === "wrong" && !state.wrong[q.id]) return false;
     if (filterType === "star" && !state.star[q.id]) return false;
+    if (filterType === "meeting") {
+      const fullTxt = q.question + " " + Object.values(q.options || {}).join(" ");
+      if (!MEETING_RE.test(fullTxt)) return false;
+    }
     if (["single", "multiple", "judge"].includes(filterType) && q.type !== filterType) return false;
     if (kw) {
       const note = (state.notes[q.id] || "").toLowerCase();
