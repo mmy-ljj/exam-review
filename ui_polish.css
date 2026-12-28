@@ -1,0 +1,145 @@
+/* 期末复习系统高级 UI 美化与移动端适配样式 */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --card-hover-shadow: 0 12px 32px rgba(37, 99, 235, 0.10);
+}
+[data-theme="dark"] {
+  --glass-bg: rgba(17, 24, 39, 0.78);
+  --card-hover-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+body {
+  background-attachment: fixed;
+  background-image:
+    radial-gradient(circle at 10% 10%, rgba(37, 99, 235, 0.09), transparent 38%),
+    radial-gradient(circle at 90% 15%, rgba(124, 58, 237, 0.07), transparent 36%),
+    radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.06), transparent 40%) !important;
+}
+
+/* 毛玻璃吸顶顶栏 */
+header {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+}
+
+.brand span:nth-of-type(2), .brand span:first-child {
+  letter-spacing: -0.2px;
+}
+
+/* 卡片质感与圆角升级 */
+.card {
+  border-radius: 16px !important;
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+.card:hover {
+  box-shadow: var(--card-hover-shadow) !important;
+}
+
+/* 按钮渐变与微动效 */
+.btn {
+  border-radius: 10px !important;
+  transition: all .18s cubic-bezier(.4, 0, .2, 1) !important;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn.primary, .btn.active {
+  background: linear-gradient(135deg, #2563eb, #4f46e5) !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+.btn.primary:hover, .btn.active:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.36);
+}
+
+/* 统计卡片升级 */
+.stat-box {
+  border-radius: 12px !important;
+  padding: 10px 6px !important;
+  transition: transform .15s ease;
+}
+.stat-box:hover {
+  transform: translateY(-2px);
+}
+
+/* 选项卡片高级交互 */
+.opt-btn {
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  transition: all .18s ease !important;
+}
+.opt-btn:hover {
+  transform: translateX(3px);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+}
+.opt-btn.selected {
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+}
+.opt-key {
+  border-radius: 8px !important;
+  font-weight: 800 !important;
+}
+
+/* 解析框升级 */
+.exp-box {
+  border-radius: 12px !important;
+  padding: 16px 18px !important;
+}
+
+/* 答题卡格子 */
+.sheet-item {
+  border-radius: 8px !important;
+  font-weight: 600;
+  transition: transform .12s ease;
+}
+.sheet-item:hover {
+  transform: scale(1.08);
+}
+
+/* 移动端深度适配 */
+@media (max-width: 768px) {
+  header {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+  .brand {
+    font-size: 15px !important;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .nav-tabs, .top-actions, .top-tools {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    padding-bottom: 2px;
+  }
+  .btn {
+    white-space: nowrap;
+    padding: 7px 11px !important;
+    font-size: 12.5px !important;
+  }
+  .container, .layout {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .card {
+    padding: 14px !important;
+  }
+  .q-text {
+    font-size: 16px !important;
+  }
+  .opt-btn {
+    padding: 12px 13px !important;
+    font-size: 14.5px !important;
+  }
+  #aiFab {
+    right: 14px !important;
+    bottom: 14px !important;
+    padding: 10px 14px !important;
+    font-size: 13px !important;
+  }
+}

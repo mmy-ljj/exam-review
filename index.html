@@ -8,48 +8,82 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: #f4f6fb; color: #0f172a; min-height: 100vh;
-    display: flex; align-items: center; justify-content: center; padding: 24px;
+    min-height: 100vh; color: #0f172a;
+    background: #f3f6fc;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.14), transparent 40%),
+      radial-gradient(circle at 85% 20%, rgba(185, 28, 28, 0.10), transparent 38%),
+      radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10), transparent 42%);
+    display: flex; align-items: center; justify-content: center; padding: 28px 18px;
   }
-  .wrap { max-width: 780px; width: 100%; }
-  h1 { font-size: 26px; text-align: center; margin-bottom: 8px; color: #1e3a5f; }
-  p.sub { text-align: center; color: #64748b; font-size: 14px; margin-bottom: 28px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .wrap { max-width: 860px; width: 100%; }
+  .hero { text-align: center; margin-bottom: 34px; }
+  .pill {
+    display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    background: rgba(37, 99, 235, 0.1); color: #2563eb; margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 32px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 10px;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb, #7c3aed);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  p.sub { color: #64748b; font-size: 14.5px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; }
   a.card {
-    display: block; text-decoration: none; color: inherit;
-    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
-    padding: 24px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    text-decoration: none; color: inherit; min-height: 215px;
+    background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(14px);
+    border: 1px solid rgba(226, 232, 240, 0.9); border-radius: 20px; padding: 26px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    transition: transform .22s cubic-bezier(.4,0,.2,1), box-shadow .22s ease, border-color .22s ease;
   }
+  a.card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #dc2626, #f59e0b);
+  }
+  a.card.la::before { background: linear-gradient(90deg, #2563eb, #10b981); }
   a.card:hover {
-    transform: translateY(-3px); border-color: #2563eb;
-    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.12);
+    transform: translateY(-5px); border-color: rgba(37, 99, 235, 0.45);
+    box-shadow: 0 18px 40px rgba(37, 99, 235, 0.14);
   }
   .tag {
-    display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px;
-    border-radius: 999px; background: #eff6ff; color: #2563eb; margin-bottom: 12px;
+    display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 11px;
+    border-radius: 999px; background: #fef2f2; color: #dc2626; margin-bottom: 14px;
   }
-  .tag.la { background: #ecfdf5; color: #059669; }
-  .title { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
-  .desc { font-size: 13.5px; color: #475569; line-height: 1.6; }
+  .tag.la { background: #eff6ff; color: #2563eb; }
+  .title { font-size: 21px; font-weight: 800; margin-bottom: 8px; color: #0f172a; }
+  .desc { font-size: 13.8px; color: #475569; line-height: 1.65; margin-bottom: 16px; }
+  .go { font-size: 13.5px; font-weight: 700; color: #2563eb; display: inline-flex; align-items: center; gap: 4px; }
+  footer { text-align: center; margin-top: 28px; font-size: 12.5px; color: #94a3b8; }
 </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>期末复习刷题总入口</h1>
-    <p class="sub">点击下方科目卡片即可直接进入离线刷题与考点复习</p>
+    <div class="hero">
+      <div class="pill">📚 手机 &amp; 电脑全端适配 · 内置免费 AI 助教</div>
+      <h1>期末复习智能刷题系统</h1>
+      <p class="sub">选择下方科目进入刷题、章节测试、考点速查与错题攻坚</p>
+    </div>
     <div class="grid">
       <a class="card" href="./中国近现代史纲要_期末刷题系统.html">
-        <span class="tag">10 章 · 433 题</span>
-        <div class="title">《中国近现代史纲要》</div>
-        <div class="desc">涵盖第 1–10 章全部单选、多选与判断题，附逐题考点解析、练习/背题/模拟考模式与错题本。</div>
+        <div>
+          <span class="tag">10 章 · 433 题 · 章节测试</span>
+          <div class="title">《中国近现代史纲要》</div>
+          <div class="desc">涵盖 1–10 章全部单选、多选与判断题，附逐题考点解析、历史时间轴、模拟考场与错题本一键重做。</div>
+        </div>
+        <div class="go">进入刷题 →</div>
       </a>
-      <a class="card" href="./线性代数_期末复习与刷题系统.html">
-        <span class="tag la">6 章 · 96 题 · 宋浩完整笔记+30例题</span>
-        <div class="title">《线性代数》</div>
-        <div class="desc">整合学校 27 份课件考纲（30 考点 + 96 高频题）与宋浩网课全 6 章 30 小节完整笔记、36 条口诀及 30 道经典母题详解。</div>
+      <a class="card la" href="./线性代数_期末复习与刷题系统.html">
+        <div>
+          <span class="tag la">6 章 · 96 题 · 宋浩完整笔记</span>
+          <div class="title">《线性代数》</div>
+          <div class="desc">整合 27 份课件考纲、30 条大白话公式解读、宋浩全 6 章 30 小节笔记及 30 道经典母题详解。</div>
+        </div>
+        <div class="go">进入复习 →</div>
       </a>
     </div>
+    <footer>进度自动保存在当前浏览器本地 · 祝期末逢考必过</footer>
   </div>
 </body>
 </html>
