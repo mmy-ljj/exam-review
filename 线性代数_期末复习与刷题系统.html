@@ -102,6 +102,13 @@
   .kp-title { font-weight: 700; font-size: 15px; color: var(--primary); margin-bottom: 6px; }
   .kp-content { font-size: 14px; white-space: pre-wrap; margin-bottom: 8px; }
   .kp-pitfall { font-size: 13px; background: var(--warn-soft); color: var(--warn); padding: 8px 12px; border-radius: 8px; }
+  .progress-wrap { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 6px 0 10px; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--primary), var(--success)); width: 0%; transition: width .3s ease; }
+  .switch-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; padding: 4px 0; }
+  .switch-row input { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; }
+  .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
   .hidden { display: none !important; }
 </style>
 <link rel="stylesheet" href="./ui_polish.css" />
@@ -109,14 +116,16 @@
 <body>
 <header>
   <div class="brand">
+    <a href="./index.html" class="btn" style="padding:4px 9px;font-size:12px;text-decoration:none;">← 总入口</a>
     <span>《线性代数》期末复习与刷题系统</span>
     <span class="badge" id="totalBadge">6 章 · 96 题</span>
   </div>
   <div class="top-actions">
-    <button class="btn active" id="tabQuiz" onclick="switchTab('quiz')">交互刷题</button>
-    <button class="btn" id="tabNotes" onclick="switchTab('notes')">考点与公式速查</button>
-    <button class="btn" id="tabSonghao" onclick="switchTab('songhao')">宋浩笔记与经典例题</button>
-    <button class="btn" id="modeStudy" onclick="toggleStudyMode()">背题模式: 关</button>
+    <button class="btn active" id="tabQuiz" onclick="switchTab('quiz')">🎯 交互刷题</button>
+    <button class="btn" id="tabNotes" onclick="switchTab('notes')">💡 考点大白话速查</button>
+    <button class="btn" id="tabSonghao" onclick="switchTab('songhao')">📖 宋浩完整笔记</button>
+    <button class="btn" id="modeStudy" onclick="toggleStudyMode()">背题: 关</button>
+    <button class="btn" onclick="exportLaBackup()">备份</button>
     <button class="btn" onclick="toggleTheme()">深色/浅色</button>
   </div>
 </header>
@@ -126,7 +135,8 @@
   <div class="layout" id="quizView">
     <aside class="sidebar">
       <div class="card">
-        <div class="section-title">刷题统计</div>
+        <div class="section-title" style="display:flex;justify-content:space-between;"><span>刷题进度</span><span id="laPct">0%</span></div>
+        <div class="progress-wrap"><div class="progress-bar" id="laProgressBar"></div></div>
         <div class="stats-grid">
           <div class="stat-box"><div class="stat-val" id="statDone">0</div><div class="stat-lbl">已刷</div></div>
           <div class="stat-box"><div class="stat-val" style="color:var(--success)" id="statRate">0%</div><div class="stat-lbl">正确率</div></div>
@@ -142,12 +152,16 @@
           <span class="chip" data-type="single" onclick="setType('single')">单选</span>
           <span class="chip" data-type="judge" onclick="setType('judge')">判断</span>
           <span class="chip" data-type="calc" onclick="setType('calc')">计算/证明</span>
+          <span class="chip" data-type="undone" onclick="setType('undone')">未做</span>
           <span class="chip" data-type="wrong" onclick="setType('wrong')">错题本</span>
           <span class="chip" data-type="star" onclick="setType('star')">收藏夹</span>
         </div>
         <input type="text" id="searchInput" placeholder="搜索题干/公式/关键词..." oninput="applyFilters()" />
-        <div style="display:flex;gap:6px;">
-          <button class="btn" style="flex:1" onclick="shuffleList()">乱序刷题</button>
+        <div class="switch-row"><label for="swLaAutoNext">答对自动跳下一题</label><input type="checkbox" id="swLaAutoNext" onchange="saveLaPrefs()" /></div>
+        <div class="switch-row"><label for="swLaSound">答题音效反馈</label><input type="checkbox" id="swLaSound" checked onchange="saveLaPrefs()" /></div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button class="btn" style="flex:1" onclick="jumpLaUndone()">跳到未做</button>
+          <button class="btn" style="flex:1" onclick="shuffleList()">乱序</button>
           <button class="btn danger" onclick="resetProgress()">清空</button>
         </div>
       </div>
@@ -155,6 +169,12 @@
       <div class="card">
         <div class="section-title" style="display:flex;justify-content:space-between;">
           <span>答题卡</span><span id="sheetCounter">0 / 0</span>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--success);"></i>答对</span>
+          <span><i style="background:var(--danger);"></i>答错</span>
+          <span><i style="background:var(--surface-2);border:1px solid var(--border);"></i>未做</span>
+          <span><i style="border:2px solid var(--primary);"></i>当前</span>
         </div>
         <div class="sheet-grid" id="sheetGrid"></div>
       </div>
@@ -207,16 +227,55 @@ function saveState() {
   updateStats();
 }
 
+let laPrefs = JSON.parse(localStorage.getItem("la_quiz_prefs_v1") || '{"autoNext":false,"sound":true}');
+function saveLaPrefs() {
+  laPrefs.autoNext = document.getElementById("swLaAutoNext").checked;
+  laPrefs.sound = document.getElementById("swLaSound").checked;
+  localStorage.setItem("la_quiz_prefs_v1", JSON.stringify(laPrefs));
+}
+function playLaTone(ok) {
+  if (!laPrefs.sound) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = ok ? "sine" : "triangle";
+    osc.frequency.setValueAtTime(ok ? 660 : 230, ctx.currentTime);
+    if (ok) osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.09);
+    gain.gain.setValueAtTime(0.07, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.15);
+  } catch {}
+}
+function jumpLaUndone() {
+  const idx = currentList.findIndex(q => !state.records[q.id]);
+  if (idx === -1) { alert("当前列表题目已全部刷完！"); return; }
+  jumpTo(idx);
+}
+function redoLaCurrent() {
+  const q = currentList[currentIndex];
+  if (!q) return;
+  delete state.records[q.id];
+  saveState(); renderAll();
+}
+function exportLaBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "线代刷题进度备份.json"; a.click();
+}
+
 function init() {
   document.getElementById("totalBadge").textContent = `${CHAPTERS.length} 章 · ${ALL_Q.length} 题`;
   document.getElementById("chapterSelect").innerHTML =
     `<option value="all">全部章节（1-6章）</option>` +
     CHAPTERS.map(c => `<option value="${c.chapter}">${c.title}</option>`).join("");
+  document.getElementById("swLaAutoNext").checked = !!laPrefs.autoNext;
+  document.getElementById("swLaSound").checked = laPrefs.sound !== false;
   if (localStorage.getItem("la_theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");
   renderNotes();
   renderSonghao();
   updateStats();
-  applyFilters();
+  applyFilters(true);
 }
 
 function switchTab(tab) {
@@ -323,11 +382,12 @@ function setType(t) {
   applyFilters();
 }
 
-function applyFilters() {
+function applyFilters(restoreLast = false) {
   const ch = document.getElementById("chapterSelect").value;
   const kw = document.getElementById("searchInput").value.trim().toLowerCase();
   currentList = ALL_Q.filter(q => {
     if (ch !== "all" && String(q.chapter) !== ch) return false;
+    if (filterType === "undone" && state.records[q.id]) return false;
     if (filterType === "wrong" && !state.wrong[q.id]) return false;
     if (filterType === "star" && !state.star[q.id]) return false;
     if (["single", "judge", "calc"].includes(filterType) && q.type !== filterType) return false;
@@ -335,6 +395,10 @@ function applyFilters() {
     return true;
   });
   currentIndex = 0;
+  if (restoreLast && state.lastId) {
+    const f = currentList.findIndex(q => q.id === state.lastId);
+    if (f >= 0) currentIndex = f;
+  }
   renderAll();
 }
 
@@ -355,6 +419,9 @@ function updateStats() {
   const recs = Object.values(state.records);
   const done = recs.length;
   const ok = recs.filter(r => r.correct).length;
+  const pct = ALL_Q.length ? Math.round(done * 100 / ALL_Q.length) : 0;
+  document.getElementById("laPct").textContent = pct + "%";
+  document.getElementById("laProgressBar").style.width = pct + "%";
   document.getElementById("statDone").textContent = done;
   document.getElementById("statRate").textContent = done ? Math.round(ok * 100 / done) + "%" : "0%";
   document.getElementById("statWrong").textContent = Object.keys(state.wrong).length;
@@ -364,10 +431,14 @@ function chooseOption(key) {
   const q = currentList[currentIndex];
   if (!q || studyMode) return;
   const ok = key === q.answer;
+  playLaTone(ok);
   state.records[q.id] = { chosen: key, correct: ok };
   if (!ok) state.wrong[q.id] = true;
   saveState();
   renderAll();
+  if (ok && laPrefs.autoNext && currentIndex < currentList.length - 1) {
+    setTimeout(() => { if (currentList[currentIndex]?.id === q.id) nextQ(); }, 460);
+  }
 }
 
 function markCalc(ok) {
@@ -403,11 +474,17 @@ function renderSheet() {
     if (idx === currentIndex) cls += " current";
     const r = state.records[q.id];
     if (r) cls += r.correct ? " ok" : " bad";
-    return `<div class="${cls}" onclick="jumpTo(${idx})">${idx + 1}</div>`;
+    return `<div class="${cls}" id="la_sh_${idx}" onclick="jumpTo(${idx})">${idx + 1}</div>`;
   }).join("");
+  const curEl = document.getElementById(`la_sh_${currentIndex}`);
+  if (curEl) curEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
-function jumpTo(idx) { currentIndex = idx; renderAll(); }
+function jumpTo(idx) {
+  currentIndex = idx;
+  if (currentList[idx]) { state.lastId = currentList[idx].id; saveState(); }
+  renderAll();
+}
 function prevQ() { if (currentIndex > 0) jumpTo(currentIndex - 1); }
 function nextQ() { if (currentIndex < currentList.length - 1) jumpTo(currentIndex + 1); }
 
@@ -461,6 +538,7 @@ function renderQuestion() {
       </div>
       <div style="display:flex;gap:6px;">
         ${filterType === "wrong" ? `<button class="btn primary" onclick="redoAllWrong()">🔄 重做全部错题</button>` : ""}
+        ${rec ? `<button class="btn" onclick="redoLaCurrent()">重做本题</button>` : ""}
         <button class="btn ${state.star[q.id] ? "active" : ""}" onclick="toggleStar('${q.id}')">${state.star[q.id] ? "★ 已收藏" : "☆ 收藏"}</button>
       </div>
     </div>

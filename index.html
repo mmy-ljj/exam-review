@@ -3,57 +3,60 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>期末复习刷题总入口</title>
+<title>期末复习智能备考中心</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    min-height: 100vh; color: #0f172a;
-    background: #f3f6fc;
+    min-height: 100vh; color: #0f172a; background: #f3f6fc;
     background-image:
-      radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.14), transparent 40%),
-      radial-gradient(circle at 85% 20%, rgba(185, 28, 28, 0.10), transparent 38%),
-      radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10), transparent 42%);
+      radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.14), transparent 38%),
+      radial-gradient(circle at 86% 18%, rgba(185, 28, 28, 0.10), transparent 36%),
+      radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.10), transparent 42%);
     display: flex; align-items: center; justify-content: center; padding: 28px 18px;
   }
-  .wrap { max-width: 860px; width: 100%; }
-  .hero { text-align: center; margin-bottom: 34px; }
+  .wrap { max-width: 980px; width: 100%; }
+  .hero { text-align: center; margin-bottom: 30px; }
   .pill {
     display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
     background: rgba(37, 99, 235, 0.1); color: #2563eb; margin-bottom: 12px;
   }
   h1 {
-    font-size: 32px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 10px;
+    font-size: 32px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px;
     background: linear-gradient(135deg, #1e3a8a, #2563eb, #7c3aed);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
   p.sub { color: #64748b; font-size: 14.5px; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
   a.card {
     position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
-    text-decoration: none; color: inherit; min-height: 215px;
-    background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(14px);
-    border: 1px solid rgba(226, 232, 240, 0.9); border-radius: 20px; padding: 26px;
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    text-decoration: none; color: inherit; min-height: 225px;
+    background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(14px);
+    border: 1px solid rgba(226, 232, 240, 0.95); border-radius: 20px; padding: 24px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
     transition: transform .22s cubic-bezier(.4,0,.2,1), box-shadow .22s ease, border-color .22s ease;
   }
-  a.card::before {
-    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
-    background: linear-gradient(90deg, #dc2626, #f59e0b);
-  }
+  a.card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #dc2626, #f59e0b); }
   a.card.la::before { background: linear-gradient(90deg, #2563eb, #10b981); }
-  a.card:hover {
-    transform: translateY(-5px); border-color: rgba(37, 99, 235, 0.45);
-    box-shadow: 0 18px 40px rgba(37, 99, 235, 0.14);
-  }
-  .tag {
-    display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 11px;
-    border-radius: 999px; background: #fef2f2; color: #dc2626; margin-bottom: 14px;
-  }
+  a.card.en::before { background: linear-gradient(90deg, #d97706, #f59e0b); }
+  a.card.viz::before { background: linear-gradient(90deg, #7c3aed, #ec4899); }
+  a.card.sh::before { background: linear-gradient(90deg, #059669, #14b8a6); }
+  a.card:hover { transform: translateY(-5px); border-color: rgba(37, 99, 235, 0.45); box-shadow: 0 18px 40px rgba(37, 99, 235, 0.14); }
+
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #fef2f2; color: #dc2626; margin-bottom: 12px; }
   .tag.la { background: #eff6ff; color: #2563eb; }
-  .title { font-size: 21px; font-weight: 800; margin-bottom: 8px; color: #0f172a; }
-  .desc { font-size: 13.8px; color: #475569; line-height: 1.65; margin-bottom: 16px; }
+  .tag.en { background: #fffbeb; color: #d97706; }
+  .tag.viz { background: #f5f3ff; color: #7c3aed; }
+  .tag.sh { background: #ecfdf5; color: #059669; }
+  .title { font-size: 20px; font-weight: 800; margin-bottom: 7px; color: #0f172a; }
+  .desc { font-size: 13.5px; color: #475569; line-height: 1.6; margin-bottom: 14px; }
+
+  .mini-prog { margin-bottom: 12px; }
+  .mini-prog-txt { display: flex; justify-content: space-between; font-size: 11.5px; color: #64748b; margin-bottom: 4px; font-weight: 600; }
+  .mini-bar-bg { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .mini-bar-fg { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #10b981); width: 0%; transition: width .35s ease; }
+
   .go { font-size: 13.5px; font-weight: 700; color: #2563eb; display: inline-flex; align-items: center; gap: 4px; }
   footer { text-align: center; margin-top: 28px; font-size: 12.5px; color: #94a3b8; }
 </style>
@@ -61,53 +64,96 @@
 <body>
   <div class="wrap">
     <div class="hero">
-      <div class="pill">📚 手机 &amp; 电脑全端适配 · 内置免费 AI 助教</div>
-      <h1>期末复习智能刷题系统</h1>
-      <p class="sub">选择下方科目进入刷题、章节测试、考点速查与错题攻坚</p>
+      <div class="pill">📚 手机 &amp; 电脑全端适配 · 实时记录复习进度 · 内置免费 AI 助教</div>
+      <h1>期末复习智能备考中心</h1>
+      <p class="sub">一站式刷题、易混题同框对比、章节测试、大白话公式与英语听写背词</p>
     </div>
     <div class="grid">
       <a class="card" href="./中国近现代史纲要_期末刷题系统.html">
         <div>
-          <span class="tag">10 章 · 433 题 · 章节测试</span>
+          <span class="tag">433 题 · 易混对比 · 会议专题</span>
           <div class="title">《中国近现代史纲要》</div>
-          <div class="desc">涵盖 1–10 章全部单选、多选与判断题，附逐题考点解析、历史时间轴、模拟考场与错题本一键重做。</div>
+          <div class="desc">涵盖 1–10 章全部单选/多选/判断、39 组双胞胎题干与 18 组相似答案同框对比、84 题会议专题与模拟考场。</div>
         </div>
-        <div class="go">进入刷题 →</div>
+        <div>
+          <div class="mini-prog">
+            <div class="mini-prog-txt"><span>刷题进度</span><span id="pHisTxt">0 / 433</span></div>
+            <div class="mini-bar-bg"><div class="mini-bar-fg" id="pHisBar"></div></div>
+          </div>
+          <div class="go" style="color:#dc2626;">进入刷题 →</div>
+        </div>
       </a>
+
       <a class="card la" href="./线性代数_期末复习与刷题系统.html">
         <div>
-          <span class="tag la">6 章 · 96 题 · 宋浩完整笔记</span>
+          <span class="tag la">96 题 · 大白话解读 · 宋浩笔记</span>
           <div class="title">《线性代数》</div>
-          <div class="desc">整合 27 份课件考纲、30 条大白话公式解读、宋浩全 6 章 30 小节笔记及 30 道经典母题详解。</div>
+          <div class="desc">整合 27 份课件考纲、30 条大白话公式与极简数字例子、宋浩全 6 章 30 小节笔记及 30 道经典母题详解。</div>
         </div>
-        <div class="go">进入复习 →</div>
-      </a>
-      <a class="card la" href="./immersivemath/index.html">
         <div>
-          <span class="tag la" style="background:#f5f3ff;color:#7c3aed;">2D/3D 可拖拽 · 沉浸式图解</span>
+          <div class="mini-prog">
+            <div class="mini-prog-txt"><span>刷题进度</span><span id="pLaTxt">0 / 96</span></div>
+            <div class="mini-bar-bg"><div class="mini-bar-fg" id="pLaBar"></div></div>
+          </div>
+          <div class="go">进入复习 →</div>
+        </div>
+      </a>
+
+      <a class="card en" href="./大学英语_期末背词与重点题系统.html">
+        <div>
+          <span class="tag en">461 词 · 65 重点题 · 52 听力题</span>
+          <div class="title">《大学英语》期末复习</div>
+          <div class="desc">含斩词背诵、Qwerty 拼写打字默写、点词一键填空自测，以及视听说1（U1–U4）16 篇高考型听力点句精听。</div>
+        </div>
+        <div>
+          <div class="mini-prog">
+            <div class="mini-prog-txt"><span>斩词 &amp; 听力进度</span><span id="pEnTxt">0 词 · 0/52 听力</span></div>
+            <div class="mini-bar-bg"><div class="mini-bar-fg" id="pEnBar" style="background:linear-gradient(90deg,#d97706,#10b981);"></div></div>
+          </div>
+          <div class="go" style="color:#d97706;">进入背词刷题 →</div>
+        </div>
+      </a>
+
+      <a class="card viz" href="./immersivemath/index.html">
+        <div>
+          <span class="tag viz">2D/3D 可拖拽 · 沉浸式图解</span>
           <div class="title">《沉浸式线性代数》交互网站</div>
-          <div class="desc">Immersive Linear Algebra 中文版，每一节都内置可手势/鼠标拖拽的动态几何图解，直观理解向量、矩阵与变换。</div>
+          <div class="desc">Immersive Linear Algebra 中文版，每节内置可鼠标/手势拖拽的 2D/3D 几何动态图解，直观理解向量与矩阵变换。</div>
         </div>
         <div class="go" style="color:#7c3aed;">进入交互图解 →</div>
       </a>
-      <a class="card la" href="./songhao-notes/index.html">
+
+      <a class="card sh" href="./songhao-notes/index.html">
         <div>
-          <span class="tag la" style="background:#ecfdf5;color:#059669;">图文笔记 · B站时间轴</span>
+          <span class="tag sh">图文笔记 · B站时间轴</span>
           <div class="title">宋浩《线性代数》网课笔记</div>
-          <div class="desc">收录 Miao-A 开源宋浩网课完整笔记、视频时间点目录与 9 张高清核心公式图解（支持点击放大）。</div>
+          <div class="desc">收录 Miao-A 开源宋浩网课完整图文笔记、B站视频时间点目录与 9 张高清核心公式图解（支持点击放大）。</div>
         </div>
         <div class="go" style="color:#059669;">查看图文笔记 →</div>
       </a>
-      <a class="card" href="./大学英语_期末背词与重点题系统.html">
-        <div>
-          <span class="tag" style="background:#fffbeb;color:#d97706;">461 词 · 65 重点题 · 52 听力题</span>
-          <div class="title">《大学英语》期末复习</div>
-          <div class="desc">含全部核心单词语音朗读、英汉自测、四大单元重点题精讲，以及视听说1（U1–U4）16 篇高考型听力仿真刷题。</div>
-        </div>
-        <div class="go" style="color:#d97706;">进入背词刷题 →</div>
-      </a>
     </div>
-    <footer>进度自动保存在当前浏览器本地 · 祝期末逢考必过</footer>
+    <footer>所有进度自动保存在当前浏览器本地 · 祝期末科科高分</footer>
   </div>
+
+<script>
+try {
+  const his = JSON.parse(localStorage.getItem("gangyao_quiz_state_v1") || "{}");
+  const hDone = Object.keys(his.records || {}).length;
+  document.getElementById("pHisTxt").textContent = `${hDone} / 433 (${Math.round(hDone*100/433)}%)`;
+  document.getElementById("pHisBar").style.width = Math.min(100, Math.round(hDone*100/433)) + "%";
+
+  const la = JSON.parse(localStorage.getItem("la_quiz_state_v1") || "{}");
+  const lDone = Object.keys(la.records || {}).length;
+  document.getElementById("pLaTxt").textContent = `${lDone} / 96 (${Math.round(lDone*100/96)}%)`;
+  document.getElementById("pLaBar").style.width = Math.min(100, Math.round(lDone*100/96)) + "%";
+
+  const en = JSON.parse(localStorage.getItem("en_review_state_v2") || localStorage.getItem("en_review_state_v1") || "{}");
+  const eKnown = Object.keys(en.known || {}).length;
+  const eListen = Object.keys(en.listen || {}).length;
+  const ePct = Math.min(100, Math.round((eKnown + eListen) * 100 / (461 + 52)));
+  document.getElementById("pEnTxt").textContent = `已斩 ${eKnown} 词 · 听力 ${eListen}/52`;
+  document.getElementById("pEnBar").style.width = ePct + "%";
+} catch {}
+</script>
 </body>
 </html>
